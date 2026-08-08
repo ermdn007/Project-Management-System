@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --accent-500: #374151;
+  --accent-600: #111827;
+  --accent-700: #1f2937;
+}
+
+[data-accent="blue"] {
+  --accent-500: #3b82f6;
+  --accent-600: #2563eb;
+  --accent-700: #1d4ed8;
+}
+
+[data-accent="purple"] {
+  --accent-500: #a855f7;
+  --accent-600: #9333ea;
+  --accent-700: #7e22ce;
+}
+
+[data-accent="green"] {
+  --accent-500: #22c55e;
+  --accent-600: #16a34a;
+  --accent-700: #15803d;
+}
+
+[data-accent="orange"] {
+  --accent-500: #f97316;
+  --accent-600: #ea580c;
+  --accent-700: #c2410c;
+}
+
+body {
+  margin: 0;
+  background-color: #f9fafb;
+}
+
+.dark body {
+  background-color: #030712;
+}
+
+/* Printing a task report: hide everything except the report content itself, so the
+   browser's print/PDF output shows only the report, not the app chrome around it. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .report-print-area,
+  .report-print-area * {
+    visibility: visible;
+  }
+
+  .report-print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
