@@ -1,0 +1,34 @@
+# Build output
+bin/
+obj/
+
+# Databases (local dev data, never shared)
+*.db
+*.db-shm
+*.db-wal
+
+# Logs
+*.log
+
+# Uploaded attachments (grows unbounded, may hold real institutional files)
+Backend/Uploads/
+
+# Local backups (see Backend/scripts/backup-database.ps1)
+Backend/backups/
+
+# Frontend
+node_modules/
+dist/
+
+# IDE / OS
+.vs/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Personal working notes — contain local test credentials and scratch planning, not project source
+Notes.txt
+Project Fazs.txt
+
+# Claude Code local-only settings (per-machine permissions, not shared project config)
+.claude/settings.local.json

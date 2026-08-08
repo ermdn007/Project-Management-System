@@ -1,0 +1,144 @@
+using System.Text;
+using System.Text.Json.Serialization;
+using Backend.Common;
+using Backend.Data;
+using Backend.Modules.ActivityLog;
+using Backend.Modules.Auth;
+using Backend.Modules.CustomTable;
+using Backend.Modules.Notifications;
+using Backend.Modules.RoutineWorkLog;
+using Backend.Modules.Tasks;
+using Backend.Modules.TaskNotes;
+using Backend.Modules.Tags;
+using Backend.Modules.Reports;
+using Backend.Modules.Trash;
+using Backend.Modules.Users;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddSwaggerGen();
+
+// "Sqlite" (default, local dev) or "Postgres" (institutional deployment — needs real
+// concurrent-write support that a single-writer SQLite file can't give under multi-user load).
+var databaseProvider = builder.Configuration["Database:Provider"] ?? "Sqlite";
+builder.Services.AddDbContext<AppDbContext>(options =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("Default");
+    if (databaseProvider == "Postgres")
+    {
+        options.UseNpgsql(connectionString);
+    }
+    else
+    {
+        options.UseSqlite(connectionString);
+    }
+});
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<TasksService>();
+builder.Services.AddScoped<StatusesService>();
+builder.Services.AddScoped<CustomTableService>();
+builder.Services.AddScoped<RoutineWorkLogService>();
+builder.Services.AddScoped<NotificationService>();
+builder.Services.AddScoped<ActivityLogService>();
+builder.Services.AddScoped<TrashService>();
+builder.Services.AddScoped<TaskNoteService>();
+builder.Services.AddScoped<TaskGeneralNoteService>();
+builder.Services.AddScoped<TagsService>();
+builder.Services.AddScoped<ReportsService>();
+builder.Services.AddSingleton<FileStorageService>();
+builder.Services.AddHostedService<TrashCleanupService>();
+builder.Services.AddHostedService<TemporaryPermissionService>();
+builder.Services.AddHostedService<NotificationCleanupService>();
+
+var jwtSection = builder.Configuration.GetSection("Jwt");
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtSection["Issuer"],
+            ValidAudience = jwtSection["Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSection["Key"]!)),
+        };
+
+        // <img>/<video>/<a> tags can't send an Authorization header, so attachment
+        // downloads accept the token via query string instead — scoped narrowly to
+        // that one path pattern, every other endpoint still requires the header.
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                if (context.Request.Path.Value?.Contains("/attachments/") == true &&
+                    context.Request.Query.TryGetValue("access_token", out var token))
+                {
+                    context.Token = token;
+                }
+
+                return Task.CompletedTask;
+            },
+        };
+    });
+builder.Services.AddAuthorization();
+
+var frontendOrigin = builder.Configuration["Cors:FrontendOrigin"]!;
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.WithOrigins(frontendOrigin)
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseExceptionHandler(handler =>
+{
+    handler.Run(context =>
+    {
+        var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+        if (exception is ForbiddenException)
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+
+        if (exception is ValidationException validationException)
+        {
+            context.Response.StatusCode = StatusCodes.Status400BadRequest;
+            return context.Response.WriteAsJsonAsync(new { message = validationException.Message });
+        }
+
+        throw exception!;
+    });
+});
+
+app.UseHttpsRedirection();
+app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.Run();
