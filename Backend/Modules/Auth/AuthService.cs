@@ -1,0 +1,73 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using Backend.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+
+namespace Backend.Modules.Auth;
+
+public class AuthService(AppDbContext db, IConfiguration config)
+{
+    public async Task<AuthResponse?> RegisterAsync(RegisterRequest request)
+    {
+        var emailExists = await db.Users.AnyAsync(u => u.Email == request.Email);
+        if (emailExists)
+        {
+            return null;
+        }
+
+        var isFirstUser = !await db.Users.AnyAsync();
+
+        var user = new User
+        {
+            Email = request.Email,
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
+            Role = isFirstUser ? Role.Admin : Role.CalismaYetkisi,
+            FirstName = request.FirstName.Trim(),
+            LastName = request.LastName.Trim(),
+        };
+        user.PhoneNumbers.Add(new UserPhoneNumber { Number = request.Phone.Trim(), User = user });
+
+        db.Users.Add(user);
+        await db.SaveChangesAsync();
+
+        return new AuthResponse(GenerateToken(user), user.Id, user.Email, user.Role);
+    }
+
+    public async Task<AuthResponse?> LoginAsync(LoginRequest request)
+    {
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Email == request.Email);
+        if (user is null || user.AnonymizedAt is not null || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
+        {
+            return null;
+        }
+
+        return new AuthResponse(GenerateToken(user), user.Id, user.Email, user.Role);
+    }
+
+    private string GenerateToken(User user)
+    {
+        var jwtSection = config.GetSection("Jwt");
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSection["Key"]!));
+        var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+        var claims = new[]
+        {
+            new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+            new Claim(JwtRegisteredClaimNames.Email, user.Email),
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new Claim(ClaimTypes.Role, user.Role.ToString()),
+        };
+
+        var token = new JwtSecurityToken(
+            issuer: jwtSection["Issuer"],
+            audience: jwtSection["Audience"],
+            claims: claims,
+            expires: DateTime.UtcNow.AddDays(7),
+            signingCredentials: credentials
+        );
+
+        return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+}
