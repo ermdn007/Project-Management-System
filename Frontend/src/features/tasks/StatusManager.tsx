@@ -1,0 +1,122 @@
+import { useState, type FormEvent } from 'react'
+import axios from 'axios'
+import ColorPicker from '../customtable/ColorPicker'
+import type { Status } from './types'
+
+interface Props {
+  statuses: Status[]
+  onCreate: (name: string) => Promise<void>
+  onRename: (id: number, name: string) => Promise<void>
+  onDelete: (id: number) => Promise<void>
+  onSetColor: (id: number, color: string | null) => Promise<void>
+  onCancel?: () => void
+}
+
+export default function StatusManager({ statuses, onCreate, onRename, onDelete, onSetColor, onCancel }: Props) {
+  const [newName, setNewName] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [openColorId, setOpenColorId] = useState<number | null>(null)
+
+  async function handleAdd(event: FormEvent) {
+    event.preventDefault()
+    if (!newName.trim()) return
+    setError(null)
+    try {
+      await onCreate(newName.trim())
+      setNewName('')
+    } catch {
+      setError('Durum eklenemedi.')
+    }
+  }
+
+  async function handleDelete(id: number) {
+    setError(null)
+    try {
+      await onDelete(id)
+    } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.status === 409) {
+        setError(err.response.data?.message ?? 'Bu durum silinemedi.')
+      } else {
+        setError('Bu durum silinemedi.')
+      }
+    }
+  }
+
+  return (
+    <div className="relative space-y-2 rounded-xl border border-gray-200 bg-white p-4 pr-10 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+      {onCancel && (
+        <button
+          type="button"
+          onClick={onCancel}
+          title="Vazgeç"
+          className="absolute right-2 top-2 rounded px-1.5 py-0.5 text-sm text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-300"
+        >
+          ✕
+        </button>
+      )}
+
+      <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Durumları Yönet</h2>
+
+      {statuses.map((status) => (
+        <div key={status.id} className="space-y-1">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setOpenColorId((prev) => (prev === status.id ? null : status.id))}
+              title="Renk seç"
+              className="h-5 w-5 shrink-0 rounded-full border border-gray-300 dark:border-gray-600"
+              style={{ backgroundColor: status.color ?? '#ffffff' }}
+            />
+            <input
+              defaultValue={status.name}
+              onBlur={(e) => {
+                const value = e.target.value.trim()
+                if (value && value !== status.name) {
+                  onRename(status.id, value)
+                } else {
+                  e.target.value = status.name
+                }
+              }}
+              className="flex-1 rounded-md border border-gray-300 px-2 py-1 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+            />
+            <button
+              type="button"
+              onClick={() => handleDelete(status.id)}
+              className="text-sm text-red-600 hover:underline dark:text-red-400"
+            >
+              Sil
+            </button>
+          </div>
+          {openColorId === status.id && (
+            <div className="rounded-md border border-gray-200 dark:border-gray-700">
+              <ColorPicker
+                currentColor={status.color}
+                onSelect={(color) => {
+                  onSetColor(status.id, color)
+                  setOpenColorId(null)
+                }}
+              />
+            </div>
+          )}
+        </div>
+      ))}
+
+      <form onSubmit={handleAdd} className="flex items-center gap-2 pt-2">
+        <input
+          value={newName}
+          onChange={(e) => setNewName(e.target.value)}
+          placeholder="Yeni durum adı"
+          className="flex-1 rounded-md border border-gray-300 px-2 py-1 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+        />
+        <button
+          type="submit"
+          className="rounded-md bg-[var(--accent-600)] px-3 py-1 text-sm font-medium text-white hover:bg-[var(--accent-700)]"
+        >
+          Ekle
+        </button>
+      </form>
+
+      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+    </div>
+  )
+}
