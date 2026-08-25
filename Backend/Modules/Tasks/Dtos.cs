@@ -1,6 +1,12 @@
+using Backend.Modules.Auth;
 using Backend.Modules.Users;
 
 namespace Backend.Modules.Tasks;
+
+// Role burada sadece Role.TamYetki veya Role.CalismaYetkisi olabilir — bu görev/proje
+// için verilen yetki seviyesi, kullanıcının genel rolünden bağımsızdır. Servis katmanı
+// başka bir değer gelirse reddeder.
+public record EditorGrantDto(int UserId, Role Role);
 
 public record CreateTaskRequest(
     string Title,
@@ -12,7 +18,9 @@ public record CreateTaskRequest(
     int? ParentTaskId = null,
     bool IsRoutine = false,
     string? Description = null,
-    string? DutyDescription = null
+    string? DutyDescription = null,
+    List<EditorGrantDto>? EditorGrants = null,
+    bool IsPrivate = false
 );
 
 public record UpdateTaskRequest(
@@ -37,6 +45,8 @@ public record ResolutionEntryResponse(
     DateTime? ResolvedAt
 );
 
+public record EditorGrantResponse(UserSummary User, Role Role);
+
 public record TaskResponse(
     int Id,
     string Title,
@@ -52,17 +62,18 @@ public record TaskResponse(
     UserSummary? Requester,
     string? Description,
     string? DutyDescription,
-    List<UserSummary> Editors,
+    List<EditorGrantResponse> EditorGrants,
     bool IsResolved,
     string? ResultNote,
     DateTime? ResolvedAt,
     UserSummary? ResolvedBy,
     DateTime? ReopenedAt,
     UserSummary? ReopenedBy,
-    List<ResolutionEntryResponse> Resolutions
+    List<ResolutionEntryResponse> Resolutions,
+    bool IsPrivate
 );
 
-public record SetTaskEditorsRequest(List<int> EditorUserIds);
+public record SetTaskEditorsRequest(List<EditorGrantDto> EditorGrants);
 
 public record SetMyResolutionRequest(bool IsResolved, string? Report = null);
 

@@ -45,7 +45,7 @@ namespace Backend.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("ActivityLogs", (string)null);
+                    b.ToTable("ActivityLogs");
                 });
 
             modelBuilder.Entity("Backend.Modules.Auth.User", b =>
@@ -88,7 +88,7 @@ namespace Backend.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("Backend.Modules.Auth.UserContactEmail", b =>
@@ -108,7 +108,7 @@ namespace Backend.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserContactEmails", (string)null);
+                    b.ToTable("UserContactEmails");
                 });
 
             modelBuilder.Entity("Backend.Modules.Auth.UserPhoneNumber", b =>
@@ -128,7 +128,7 @@ namespace Backend.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserPhoneNumbers", (string)null);
+                    b.ToTable("UserPhoneNumbers");
                 });
 
             modelBuilder.Entity("Backend.Modules.CustomTable.CustomCell", b =>
@@ -156,7 +156,7 @@ namespace Backend.Migrations
                     b.HasIndex("RowId", "ColumnId")
                         .IsUnique();
 
-                    b.ToTable("CustomCells", (string)null);
+                    b.ToTable("CustomCells");
                 });
 
             modelBuilder.Entity("Backend.Modules.CustomTable.CustomColumn", b =>
@@ -190,7 +190,7 @@ namespace Backend.Migrations
 
                     b.HasIndex("TaskItemId");
 
-                    b.ToTable("CustomColumns", (string)null);
+                    b.ToTable("CustomColumns");
                 });
 
             modelBuilder.Entity("Backend.Modules.CustomTable.CustomRow", b =>
@@ -223,7 +223,7 @@ namespace Backend.Migrations
 
                     b.HasIndex("TaskItemId");
 
-                    b.ToTable("CustomRows", (string)null);
+                    b.ToTable("CustomRows");
                 });
 
             modelBuilder.Entity("Backend.Modules.Notifications.Notification", b =>
@@ -257,7 +257,7 @@ namespace Backend.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Notifications", (string)null);
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("Backend.Modules.Reports.TaskReport", b =>
@@ -292,7 +292,7 @@ namespace Backend.Migrations
 
                     b.HasIndex("TaskItemId");
 
-                    b.ToTable("TaskReports", (string)null);
+                    b.ToTable("TaskReports");
                 });
 
             modelBuilder.Entity("Backend.Modules.RoutineWorkLog.RoutineWorkLog", b =>
@@ -353,7 +353,7 @@ namespace Backend.Migrations
 
                     b.HasIndex("TaskItemId");
 
-                    b.ToTable("RoutineWorkLogs", (string)null);
+                    b.ToTable("RoutineWorkLogs");
                 });
 
             modelBuilder.Entity("Backend.Modules.RoutineWorkLog.RoutineWorkLogResolution", b =>
@@ -384,7 +384,7 @@ namespace Backend.Migrations
                     b.HasIndex("RoutineWorkLogId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("RoutineWorkLogResolutions", (string)null);
+                    b.ToTable("RoutineWorkLogResolutions");
                 });
 
             modelBuilder.Entity("Backend.Modules.Tags.Tag", b =>
@@ -413,7 +413,7 @@ namespace Backend.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Tags", (string)null);
+                    b.ToTable("Tags");
                 });
 
             modelBuilder.Entity("Backend.Modules.TaskNotes.TaskGeneralNote", b =>
@@ -452,7 +452,7 @@ namespace Backend.Migrations
 
                     b.HasIndex("TaskItemId");
 
-                    b.ToTable("TaskGeneralNotes", (string)null);
+                    b.ToTable("TaskGeneralNotes");
                 });
 
             modelBuilder.Entity("Backend.Modules.TaskNotes.TaskGeneralNoteAttachment", b =>
@@ -491,7 +491,7 @@ namespace Backend.Migrations
 
                     b.HasIndex("UploadedByUserId");
 
-                    b.ToTable("TaskGeneralNoteAttachments", (string)null);
+                    b.ToTable("TaskGeneralNoteAttachments");
                 });
 
             modelBuilder.Entity("Backend.Modules.TaskNotes.TaskNote", b =>
@@ -530,7 +530,7 @@ namespace Backend.Migrations
 
                     b.HasIndex("RoutineWorkLogId");
 
-                    b.ToTable("TaskNotes", (string)null);
+                    b.ToTable("TaskNotes");
                 });
 
             modelBuilder.Entity("Backend.Modules.TaskNotes.TaskNoteAttachment", b =>
@@ -569,7 +569,7 @@ namespace Backend.Migrations
 
                     b.HasIndex("UploadedByUserId");
 
-                    b.ToTable("TaskNoteAttachments", (string)null);
+                    b.ToTable("TaskNoteAttachments");
                 });
 
             modelBuilder.Entity("Backend.Modules.Tasks.Status", b =>
@@ -590,7 +590,7 @@ namespace Backend.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Statuses", (string)null);
+                    b.ToTable("Statuses");
 
                     b.HasData(
                         new
@@ -611,6 +611,31 @@ namespace Backend.Migrations
                             Name = "Bitti",
                             Order = 3
                         });
+                });
+
+            modelBuilder.Entity("Backend.Modules.Tasks.TaskEditorGrant", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TaskItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("TaskItemId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("TaskEditorGrants");
                 });
 
             modelBuilder.Entity("Backend.Modules.Tasks.TaskItem", b =>
@@ -642,6 +667,9 @@ namespace Backend.Migrations
 
                     b.Property<DateOnly?>("EndDate")
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsPrivate")
+                        .HasColumnType("INTEGER");
 
                     b.Property<bool>("IsResolved")
                         .HasColumnType("INTEGER");
@@ -699,7 +727,7 @@ namespace Backend.Migrations
 
                     b.HasIndex("StatusId");
 
-                    b.ToTable("Tasks", (string)null);
+                    b.ToTable("Tasks");
                 });
 
             modelBuilder.Entity("Backend.Modules.Tasks.TaskResolution", b =>
@@ -730,7 +758,7 @@ namespace Backend.Migrations
                     b.HasIndex("TaskItemId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("TaskResolutions", (string)null);
+                    b.ToTable("TaskResolutions");
                 });
 
             modelBuilder.Entity("CustomCellTag", b =>
@@ -1083,6 +1111,25 @@ namespace Backend.Migrations
                     b.Navigation("UploadedBy");
                 });
 
+            modelBuilder.Entity("Backend.Modules.Tasks.TaskEditorGrant", b =>
+                {
+                    b.HasOne("Backend.Modules.Tasks.TaskItem", "TaskItem")
+                        .WithMany("EditorGrants")
+                        .HasForeignKey("TaskItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Backend.Modules.Auth.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TaskItem");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Backend.Modules.Tasks.TaskItem", b =>
                 {
                     b.HasOne("Backend.Modules.Auth.User", "CreatedBy")
@@ -1241,6 +1288,8 @@ namespace Backend.Migrations
 
             modelBuilder.Entity("Backend.Modules.Tasks.TaskItem", b =>
                 {
+                    b.Navigation("EditorGrants");
+
                     b.Navigation("Resolutions");
 
                     b.Navigation("SubTasks");

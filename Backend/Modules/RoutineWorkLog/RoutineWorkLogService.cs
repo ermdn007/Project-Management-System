@@ -45,10 +45,18 @@ public class RoutineWorkLogService(AppDbContext db, ICurrentUserService currentU
 
     public async Task<List<WorkLogResponse>?> GetForTaskAsync(int taskId)
     {
-        var taskExists = await db.Tasks.AnyAsync(t => t.Id == taskId && t.DeletedAt == null);
-        if (!taskExists)
+        var task = await db.Tasks
+            .Include(t => t.Assignees)
+            .Include(t => t.Editors)
+            .FirstOrDefaultAsync(t => t.Id == taskId && t.DeletedAt == null);
+        if (task is null)
         {
             return null;
+        }
+
+        if (!currentUser.IsAdmin && !TaskVisibility.IsVisibleTo(task, currentUser.UserId))
+        {
+            throw new ForbiddenException();
         }
 
         var logs = await db.RoutineWorkLogs
@@ -433,7 +441,7 @@ public class RoutineWorkLogService(AppDbContext db, ICurrentUserService currentU
             log.ReopenedAt,
             log.ReopenedByUserId,
             DisplayName(log.ReopenedBy),
-            effectiveAssignees.Select(a => new UserSummary(a.Id, a.Email, a.FirstName, a.LastName)).ToList(),
+            effectiveAssignees.Select(a => new UserSummary(a.Id, a.Email, a.FirstName, a.LastName, a.Role)).ToList(),
             effectiveAssignees.Select(a =>
             {
                 var resolution = log.Resolutions.FirstOrDefault(r => r.UserId == a.Id);

@@ -18,6 +18,7 @@ export interface UserSummary {
   email: string
   firstName: string | null
   lastName: string | null
+  role: 'Admin' | 'TamYetki' | 'CalismaYetkisi' | 'Ziyaretci'
 }
 
 export interface UserPermission {
@@ -39,6 +40,14 @@ export interface ResolutionEntry {
   resolvedAt: string | null
 }
 
+/** A "Yetkilendir" grant is always scoped to one task — it never touches the user's global role. */
+export type EditorRole = 'TamYetki' | 'CalismaYetkisi'
+
+export interface EditorGrant {
+  user: UserSummary
+  role: EditorRole
+}
+
 export interface TaskItem {
   id: number
   title: string
@@ -54,7 +63,7 @@ export interface TaskItem {
   requester: UserSummary | null
   description: string | null
   dutyDescription: string | null
-  editors: UserSummary[]
+  editorGrants: EditorGrant[]
   isResolved: boolean
   resultNote: string | null
   resolvedAt: string | null
@@ -62,6 +71,7 @@ export interface TaskItem {
   reopenedAt: string | null
   reopenedBy: UserSummary | null
   resolutions: ResolutionEntry[]
+  isPrivate: boolean
 }
 
 export interface TaskPayload {
@@ -76,6 +86,8 @@ export interface TaskPayload {
   requesterUserId?: number | null
   description?: string | null
   dutyDescription?: string | null
+  editorGrants?: { userId: number; role: EditorRole }[]
+  isPrivate?: boolean
 }
 
 export interface RoutineWorkLog {

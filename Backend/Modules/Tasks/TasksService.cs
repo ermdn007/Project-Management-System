@@ -22,6 +22,7 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
             .Include(t => t.Assignees)
             .Include(t => t.Requester)
             .Include(t => t.Editors)
+            .Include(t => t.EditorGrants).ThenInclude(g => g.User)
             .Include(t => t.ResolvedBy)
             .Include(t => t.ReopenedBy)
             .Include(t => t.Resolutions).ThenInclude(r => r.User)
@@ -35,10 +36,7 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
 
         if (!currentUser.IsAdmin)
         {
-            query = query.Where(t =>
-                t.CreatedByUserId == currentUser.UserId ||
-                t.Assignees.Any(a => a.Id == currentUser.UserId) ||
-                t.Editors.Any(e => e.Id == currentUser.UserId));
+            query = query.Where(TaskVisibility.VisibleTo(currentUser.UserId));
         }
 
         var tasks = await query.OrderByDescending(t => t.CreatedAt).ToListAsync();
@@ -53,6 +51,7 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
             .Include(t => t.Assignees)
             .Include(t => t.Requester)
             .Include(t => t.Editors)
+            .Include(t => t.EditorGrants).ThenInclude(g => g.User)
             .Include(t => t.ResolvedBy)
             .Include(t => t.ReopenedBy)
             .Include(t => t.Resolutions).ThenInclude(r => r.User)
@@ -73,6 +72,7 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
         var parent = await db.Tasks
             .Include(t => t.Assignees)
             .Include(t => t.Editors)
+            .Include(t => t.EditorGrants).ThenInclude(g => g.User)
             .FirstOrDefaultAsync(t => t.Id == parentId && t.DeletedAt == null);
 
         if (parent is null)
@@ -91,6 +91,7 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
             .Include(t => t.Assignees)
             .Include(t => t.Requester)
             .Include(t => t.Editors)
+            .Include(t => t.EditorGrants).ThenInclude(g => g.User)
             .Include(t => t.ResolvedBy)
             .Include(t => t.ReopenedBy)
             .Include(t => t.Resolutions).ThenInclude(r => r.User)
@@ -99,10 +100,7 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
 
         if (!currentUser.IsAdmin)
         {
-            query = query.Where(t =>
-                t.CreatedByUserId == currentUser.UserId ||
-                t.Assignees.Any(a => a.Id == currentUser.UserId) ||
-                t.Editors.Any(e => e.Id == currentUser.UserId));
+            query = query.Where(TaskVisibility.VisibleTo(currentUser.UserId));
         }
 
         var subtasks = await query.OrderByDescending(t => t.CreatedAt).ToListAsync();
@@ -110,22 +108,52 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
     }
 
     private bool IsDirectlyVisible(TaskItem task) =>
-        currentUser.IsAdmin ||
-        task.CreatedByUserId == currentUser.UserId ||
-        task.Assignees.Any(a => a.Id == currentUser.UserId) ||
-        task.Editors.Any(e => e.Id == currentUser.UserId);
+        currentUser.IsAdmin || TaskVisibility.IsVisibleTo(task, currentUser.UserId);
 
-    private async Task<bool> HasVisibleChildAsync(int taskId) =>
-        await db.Tasks.AnyAsync(c =>
-            c.ParentTaskId == taskId &&
-            c.DeletedAt == null &&
-            (c.CreatedByUserId == currentUser.UserId ||
-             c.Assignees.Any(a => a.Id == currentUser.UserId) ||
-             c.Editors.Any(e => e.Id == currentUser.UserId)));
+    private async Task<bool> HasVisibleChildAsync(int taskId)
+    {
+        if (currentUser.IsAdmin)
+        {
+            return await db.Tasks.AnyAsync(c => c.ParentTaskId == taskId && c.DeletedAt == null);
+        }
+
+        return await db.Tasks
+            .Where(c => c.ParentTaskId == taskId && c.DeletedAt == null)
+            .Where(TaskVisibility.VisibleTo(currentUser.UserId))
+            .AnyAsync();
+    }
+
+    // Bir "Yetkilendir" ataması sadece Tam Yetki veya Çalışma Yetkisi seviyesinde olabilir
+    // — bu, kullanıcının o görevde alacağı yetki seviyesidir, genel rolüyle karıştırılmamalı.
+    private static List<EditorGrantDto> ValidateEditorGrants(List<EditorGrantDto>? grants)
+    {
+        if (grants is not { Count: > 0 })
+        {
+            return [];
+        }
+
+        foreach (var grant in grants)
+        {
+            if (grant.Role != Role.TamYetki && grant.Role != Role.CalismaYetkisi)
+            {
+                throw new ValidationException("Yetkilendirme sadece Tam Yetki veya Çalışma Yetkisi olabilir.");
+            }
+        }
+
+        return grants.GroupBy(g => g.UserId).Select(g => g.Last()).ToList();
+    }
 
     public async Task<TaskResponse?> CreateAsync(CreateTaskRequest request)
     {
         if (!currentUser.CanManageContent)
+        {
+            throw new ForbiddenException();
+        }
+
+        // Özel (private) görev/proje kategorisi sadece Admin tarafından açılabilir —
+        // görünürlüğü kısıtlayan bir ayar olduğu için Tam Yetki dahil kimse başkası
+        // adına bunu işaretleyemez.
+        if (request.IsPrivate && !currentUser.IsAdmin)
         {
             throw new ForbiddenException();
         }
@@ -155,6 +183,12 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
             .Where(u => request.AssigneeUserIds.Contains(u.Id))
             .ToListAsync();
 
+        var editorGrantRequests = ValidateEditorGrants(request.EditorGrants);
+        var editorUserIds = editorGrantRequests.Select(g => g.UserId).ToList();
+        var editors = editorUserIds.Count > 0
+            ? await db.Users.Where(u => editorUserIds.Contains(u.Id)).ToListAsync()
+            : new List<User>();
+
         var task = new TaskItem
         {
             Title = request.Title,
@@ -163,12 +197,14 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
             StartDate = request.StartDate,
             EndDate = request.EndDate,
             Assignees = assignees,
+            Editors = editors,
             CreatedByUserId = currentUser.UserId,
             ParentTaskId = request.ParentTaskId,
             IsRoutine = request.IsRoutine,
             Description = request.Description,
             DutyDescription = request.DutyDescription,
             RequesterUserId = request.IsRoutine ? currentUser.UserId : null,
+            IsPrivate = request.IsPrivate,
         };
 
         db.Tasks.Add(task);
@@ -185,9 +221,32 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
             db.CustomRows.Add(new CustomRow { TaskItemId = task.Id, Order = 1 });
         }
 
+        var editorsById = editors.ToDictionary(e => e.Id);
+        foreach (var grant in editorGrantRequests)
+        {
+            if (!editorsById.TryGetValue(grant.UserId, out var editorUser))
+            {
+                continue;
+            }
+
+            // Sadece Add yeterli: task da izlenen bir varlık olduğundan EF Core'un ilişki
+            // "fixup"ı bu satırı otomatik olarak task.EditorGrants'e de ekliyor — ayrıca
+            // elle eklemek (önceki haliyle olduğu gibi) koleksiyonda çift kayda yol açıyordu.
+            db.TaskEditorGrants.Add(new TaskEditorGrant { TaskItemId = task.Id, UserId = grant.UserId, Role = grant.Role, User = editorUser });
+        }
+
         var itemLabel = task.IsRoutine ? "günlük görev" : "görev";
+        // Özel görevde atandığını/yetkilendirildiğini bilmek daha önemli: sadece bu kişiler
+        // görebiliyor, bu yüzden bildirim metninde ayrıca belirtiliyor.
+        var privateSuffix = task.IsPrivate ? " (özel — sadece seçilenler görebilir)" : "";
         var assigneeRecipientIds = assignees.Select(a => a.Id).Where(aid => aid != currentUser.UserId);
-        notificationService.NotifyMany(assigneeRecipientIds, $"\"{task.Title}\" {itemLabel}ine atandınız.", NotificationCategory.Assignment, task.Id);
+        notificationService.NotifyMany(assigneeRecipientIds, $"\"{task.Title}\" {itemLabel}ine atandınız{privateSuffix}.", NotificationCategory.Assignment, task.Id);
+
+        if (editors.Count > 0)
+        {
+            var editorRecipientIds = editors.Select(e => e.Id).Where(eid => eid != currentUser.UserId);
+            notificationService.NotifyMany(editorRecipientIds, $"\"{task.Title}\" {itemLabel}inde düzenleme yetkisi verildi{privateSuffix}.", NotificationCategory.Permission, task.Id);
+        }
 
         if (parent is not null && parent.CreatedByUserId is int parentOwnerId && parentOwnerId != currentUser.UserId)
         {
@@ -209,6 +268,7 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
             .Include(t => t.Assignees)
             .Include(t => t.Requester)
             .Include(t => t.Editors)
+            .Include(t => t.EditorGrants).ThenInclude(g => g.User)
             .Include(t => t.ResolvedBy)
             .Include(t => t.ReopenedBy)
             .Include(t => t.Resolutions).ThenInclude(r => r.User)
@@ -220,10 +280,13 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
         }
 
         // Görev detaylarını (başlık/tarih/öncelik/açıklama vb.) tam olarak düzenleme yetkisi:
-        // Admin ve Tam Yetki her zaman, Çalışma Yetkisi sadece kendi oluşturduğu ya da
-        // editörü olduğu görevlerde, Ziyaretçi hiçbir zaman.
+        // Admin ve Tam Yetki her zaman; başka herkes sadece kendi oluşturduğu ya da bu
+        // görevde "Yetkilendir" ile editör yapıldığı görevlerde (hangi seviyede
+        // yetkilendirildiği önemli değil — ikisi de görev detaylarını düzenleyebilir,
+        // seviye farkı sadece Özel Tablo'da sütun adı değiştirmede devreye giriyor).
         var canEditFull = currentUser.IsAdmin || currentUser.IsFullAccess ||
-            (currentUser.IsWorkAccess && (task.CreatedByUserId == currentUser.UserId || task.Editors.Any(e => e.Id == currentUser.UserId)));
+            task.CreatedByUserId == currentUser.UserId ||
+            task.Editors.Any(e => e.Id == currentUser.UserId);
 
         if (!canEditFull)
         {
@@ -374,6 +437,7 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
             .Include(t => t.Assignees)
             .Include(t => t.Requester)
             .Include(t => t.Editors)
+            .Include(t => t.EditorGrants).ThenInclude(g => g.User)
             .Include(t => t.ResolvedBy)
             .Include(t => t.ReopenedBy)
             .Include(t => t.Resolutions).ThenInclude(r => r.User)
@@ -384,9 +448,11 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
             return null;
         }
 
-        var editors = await db.Users
-            .Where(u => request.EditorUserIds.Contains(u.Id))
-            .ToListAsync();
+        var editorGrantRequests = ValidateEditorGrants(request.EditorGrants);
+        var editorUserIds = editorGrantRequests.Select(g => g.UserId).ToList();
+        var editors = editorUserIds.Count > 0
+            ? await db.Users.Where(u => editorUserIds.Contains(u.Id)).ToListAsync()
+            : new List<User>();
 
         var previousEditorIds = task.Editors.Select(e => e.Id).ToHashSet();
 
@@ -394,6 +460,21 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
         foreach (var editor in editors)
         {
             task.Editors.Add(editor);
+        }
+
+        var oldGrants = await db.TaskEditorGrants.Where(g => g.TaskItemId == id).ToListAsync();
+        db.TaskEditorGrants.RemoveRange(oldGrants);
+        task.EditorGrants.Clear();
+        var editorsById = editors.ToDictionary(e => e.Id);
+        foreach (var grant in editorGrantRequests)
+        {
+            if (!editorsById.TryGetValue(grant.UserId, out var editorUser))
+            {
+                continue;
+            }
+
+            // EF Core'un ilişki fixup'ı bunu task.EditorGrants'e otomatik ekliyor (bkz. CreateAsync'teki not).
+            db.TaskEditorGrants.Add(new TaskEditorGrant { TaskItemId = id, UserId = grant.UserId, Role = grant.Role, User = editorUser });
         }
 
         var newlyAddedIds = editors.Select(e => e.Id).Where(eid => !previousEditorIds.Contains(eid) && eid != currentUser.UserId);
@@ -415,6 +496,7 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
             .Include(t => t.Assignees)
             .Include(t => t.Requester)
             .Include(t => t.Editors)
+            .Include(t => t.EditorGrants).ThenInclude(g => g.User)
             .Include(t => t.ResolvedBy)
             .Include(t => t.ReopenedBy)
             .Include(t => t.Resolutions).ThenInclude(r => r.User)
@@ -496,6 +578,7 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
             .Include(t => t.Assignees)
             .Include(t => t.Requester)
             .Include(t => t.Editors)
+            .Include(t => t.EditorGrants).ThenInclude(g => g.User)
             .Include(t => t.ResolvedBy)
             .Include(t => t.ReopenedBy)
             .Include(t => t.Resolutions).ThenInclude(r => r.User)
@@ -564,25 +647,29 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
         task.Priority,
         task.StartDate,
         task.EndDate,
-        task.Assignees.Select(a => new UserSummary(a.Id, a.Email, a.FirstName, a.LastName)).ToList(),
+        task.Assignees.Select(a => new UserSummary(a.Id, a.Email, a.FirstName, a.LastName, a.Role)).ToList(),
         task.CreatedAt,
         task.CreatedByUserId,
         task.ParentTaskId,
         task.IsRoutine,
-        task.Requester is null ? null : new UserSummary(task.Requester.Id, task.Requester.Email, task.Requester.FirstName, task.Requester.LastName),
+        task.Requester is null ? null : new UserSummary(task.Requester.Id, task.Requester.Email, task.Requester.FirstName, task.Requester.LastName, task.Requester.Role),
         task.Description,
         task.DutyDescription,
-        task.Editors.Select(e => new UserSummary(e.Id, e.Email, e.FirstName, e.LastName)).ToList(),
+        task.EditorGrants
+            .Where(g => g.User is not null)
+            .Select(g => new EditorGrantResponse(new UserSummary(g.User!.Id, g.User.Email, g.User.FirstName, g.User.LastName, g.User.Role), g.Role))
+            .ToList(),
         task.IsResolved,
         task.ResultNote,
         task.ResolvedAt,
-        task.ResolvedBy is null ? null : new UserSummary(task.ResolvedBy.Id, task.ResolvedBy.Email, task.ResolvedBy.FirstName, task.ResolvedBy.LastName),
+        task.ResolvedBy is null ? null : new UserSummary(task.ResolvedBy.Id, task.ResolvedBy.Email, task.ResolvedBy.FirstName, task.ResolvedBy.LastName, task.ResolvedBy.Role),
         task.ReopenedAt,
-        task.ReopenedBy is null ? null : new UserSummary(task.ReopenedBy.Id, task.ReopenedBy.Email, task.ReopenedBy.FirstName, task.ReopenedBy.LastName),
+        task.ReopenedBy is null ? null : new UserSummary(task.ReopenedBy.Id, task.ReopenedBy.Email, task.ReopenedBy.FirstName, task.ReopenedBy.LastName, task.ReopenedBy.Role),
         task.Assignees.Select(a =>
         {
             var resolution = task.Resolutions.FirstOrDefault(r => r.UserId == a.Id);
             return new ResolutionEntryResponse(a.Id, DisplayName(a), resolution?.IsResolved ?? false, resolution?.Report, resolution?.ResolvedAt);
-        }).ToList()
+        }).ToList(),
+        task.IsPrivate
     );
 }

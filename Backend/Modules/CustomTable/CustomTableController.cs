@@ -179,6 +179,25 @@ public class CustomTableController(CustomTableService tableService) : Controller
         return Ok(result);
     }
 
+    [HttpPost("import")]
+    public async Task<ActionResult<CustomTableResponse>> Import(int taskId, ImportTableRequest request)
+    {
+        var result = await tableService.ImportAsync(taskId, request.FileName, new RestoreTableRequest(request.Columns, request.Rows));
+        if (result is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(result);
+    }
+
+    [HttpPost("export-log")]
+    public async Task<IActionResult> LogExport(int taskId, ExportLogRequest request)
+    {
+        var success = await tableService.LogExportAsync(taskId, request.FileName);
+        return success ? NoContent() : NotFound();
+    }
+
     [HttpGet("rows/{rowId:int}/subtable")]
     public async Task<ActionResult<CustomTableResponse>> GetSubTable(int taskId, int rowId)
     {

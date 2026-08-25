@@ -26,7 +26,7 @@ public class UsersController(
         var users = await db.Users
             .Where(u => u.AnonymizedAt == null)
             .OrderBy(u => u.Email)
-            .Select(u => new UserSummary(u.Id, u.Email, u.FirstName, u.LastName))
+            .Select(u => new UserSummary(u.Id, u.Email, u.FirstName, u.LastName, u.Role))
             .ToListAsync();
 
         return Ok(users);

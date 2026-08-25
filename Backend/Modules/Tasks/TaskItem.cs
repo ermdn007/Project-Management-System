@@ -13,7 +13,11 @@ public class TaskItem
     public DateOnly? EndDate { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public ICollection<User> Assignees { get; set; } = new List<User>();
+    // "Is this person an editor" — visibility/general-edit checks read this. The tier
+    // (Tam Yetki vs Çalışma Yetkisi, scoped to this task) lives in EditorGrants instead;
+    // the two are kept in sync whenever editors are set.
     public ICollection<User> Editors { get; set; } = new List<User>();
+    public ICollection<TaskEditorGrant> EditorGrants { get; set; } = new List<TaskEditorGrant>();
     public int? CreatedByUserId { get; set; }
     public User? CreatedBy { get; set; }
     public int? ParentTaskId { get; set; }
@@ -21,6 +25,9 @@ public class TaskItem
     public ICollection<TaskItem> SubTasks { get; set; } = new List<TaskItem>();
     public bool IsRoutine { get; set; } = false;
     public string? CustomTableName { get; set; }
+    // Sadece Admin işaretleyebilir: doğruysa görev/proje sadece oluşturan, atananlar ve
+    // yetkilendirilenler (Editors) tarafından görülebilir — herkese açık değildir.
+    public bool IsPrivate { get; set; } = false;
     public int? RequesterUserId { get; set; }
     public User? Requester { get; set; }
     public string? Description { get; set; }

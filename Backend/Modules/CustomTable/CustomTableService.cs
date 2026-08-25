@@ -4,6 +4,7 @@ using Backend.Data;
 using Backend.Modules.ActivityLog;
 using Backend.Modules.Auth;
 using Backend.Modules.Tags;
+using Backend.Modules.Tasks;
 using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Modules.CustomTable;
@@ -23,17 +24,54 @@ public class CustomTableService(AppDbContext db, ICurrentUserService currentUser
             throw new ForbiddenException();
         }
 
-        if (currentUser.IsAdmin)
+        // Tam Yetki, Admin gibi her görevin tablosunu (sütun adı değiştirme dahil) tam
+        // kontrol edebilir — canEditTask (frontend) zaten bunu varsayıyor, burada da
+        // aynı kural geçerli olmalı ki "Düzenle" butonu her zaman gerçekten çalışsın.
+        if (currentUser.IsAdmin || currentUser.IsFullAccess)
         {
             return;
         }
 
-        var createdByUserId = await db.Tasks
+        // Çalışma Yetkisi: sadece kendi oluşturduğu ya da "Yetkilendir" listesine
+        // eklendiği görevde satır/hücre düzenleyebilir. Editör olmak, o göreve özel yetki
+        // vermek demektir — kullanıcının genel rolü değişmez, sadece bu görevde geçerlidir
+        // (RoutineWorkLogService ile aynı kural). Sütun adı değiştirme ayrıca
+        // EnsureCanRenameColumnsAsync ile kontrol edilir — editörün bu görevde hangi
+        // seviyede (Tam Yetki/Çalışma Yetkisi) yetkilendirildiğine bakar.
+        var task = await db.Tasks
+            .Include(t => t.Editors)
             .Where(t => t.Id == taskId)
-            .Select(t => t.CreatedByUserId)
             .FirstOrDefaultAsync();
 
-        if (createdByUserId != currentUser.UserId)
+        var isCreator = task?.CreatedByUserId == currentUser.UserId;
+        var isEditor = task?.Editors.Any(e => e.Id == currentUser.UserId) ?? false;
+
+        if (!isCreator && !isEditor)
+        {
+            throw new ForbiddenException();
+        }
+    }
+
+    // Sütun adı değiştirmek yapısal bir işlem: editör olarak Çalışma Yetkisi seviyesinde
+    // yetkilendirilen biri hücre/satır düzenleyebilir ama sütun adına dokunamaz — bu
+    // sadece Admin/Tam Yetki'de (ya da bu görevde Tam Yetki seviyesinde yetkilendirilmiş
+    // bir editörde) mümkün. EnsureCanEditTaskAsync'in çağrıldığı, yani en azından
+    // creator/editor olduğu zaten doğrulanmış olmalı.
+    private async Task EnsureCanRenameColumnsAsync(int taskId)
+    {
+        if (currentUser.IsAdmin || currentUser.IsFullAccess)
+        {
+            return;
+        }
+
+        var task = await db.Tasks.FirstOrDefaultAsync(t => t.Id == taskId);
+        if (task?.CreatedByUserId == currentUser.UserId)
+        {
+            return;
+        }
+
+        var grant = await db.TaskEditorGrants.FirstOrDefaultAsync(g => g.TaskItemId == taskId && g.UserId == currentUser.UserId);
+        if (grant?.Role != Role.TamYetki)
         {
             throw new ForbiddenException();
         }
@@ -41,10 +79,18 @@ public class CustomTableService(AppDbContext db, ICurrentUserService currentUser
 
     public async Task<CustomTableResponse?> GetForTaskAsync(int taskId)
     {
-        var task = await db.Tasks.FirstOrDefaultAsync(t => t.Id == taskId && t.DeletedAt == null);
+        var task = await db.Tasks
+            .Include(t => t.Assignees)
+            .Include(t => t.Editors)
+            .FirstOrDefaultAsync(t => t.Id == taskId && t.DeletedAt == null);
         if (task is null)
         {
             return null;
+        }
+
+        if (!currentUser.IsAdmin && !TaskVisibility.IsVisibleTo(task, currentUser.UserId))
+        {
+            throw new ForbiddenException();
         }
 
         return await BuildTableResponseAsync(
@@ -269,13 +315,7 @@ public class CustomTableService(AppDbContext db, ICurrentUserService currentUser
         }
 
         await EnsureCanEditTaskAsync(column.TaskItemId);
-
-        // Sütun isimlerini değiştirmek yapısal bir işlem: Çalışma Yetkisi hücre/satır
-        // düzenleyebilir ama sütun adlarına dokunamaz, bu sadece Admin/Tam Yetki'de.
-        if (currentUser.IsWorkAccess)
-        {
-            throw new ForbiddenException();
-        }
+        await EnsureCanRenameColumnsAsync(column.TaskItemId);
 
         var oldName = column.Name;
         column.Name = name;
@@ -660,6 +700,39 @@ public class CustomTableService(AppDbContext db, ICurrentUserService currentUser
 
         await RestoreInternalAsync(taskId, null, request);
         return await GetForTaskAsync(taskId);
+    }
+
+    public async Task<CustomTableResponse?> ImportAsync(int taskId, string? fileName, RestoreTableRequest request)
+    {
+        var taskExists = await db.Tasks.AnyAsync(t => t.Id == taskId && t.DeletedAt == null);
+        if (!taskExists)
+        {
+            return null;
+        }
+
+        await EnsureCanEditTaskAsync(taskId);
+
+        var taskTitle = await GetTaskTitleAsync(taskId);
+        var fileSuffix = string.IsNullOrWhiteSpace(fileName) ? "" : $" (\"{fileName}\")";
+        activityLog.Log(currentUser.UserId, $"\"{taskTitle}\" tablosunu Excel dosyasından içe aktardı{fileSuffix}.", ActivityCategory.Import, taskId);
+
+        await RestoreInternalAsync(taskId, null, request);
+        return await GetForTaskAsync(taskId);
+    }
+
+    public async Task<bool> LogExportAsync(int taskId, string? fileName)
+    {
+        var taskExists = await db.Tasks.AnyAsync(t => t.Id == taskId && t.DeletedAt == null);
+        if (!taskExists)
+        {
+            return false;
+        }
+
+        var taskTitle = await GetTaskTitleAsync(taskId);
+        var fileSuffix = string.IsNullOrWhiteSpace(fileName) ? "" : $" (\"{fileName}\")";
+        activityLog.Log(currentUser.UserId, $"\"{taskTitle}\" tablosunu Excel olarak dışa aktardı{fileSuffix}.", ActivityCategory.Export, taskId);
+        await db.SaveChangesAsync();
+        return true;
     }
 
     public async Task<CustomTableResponse?> RestoreSubTableAsync(int rowId, RestoreTableRequest request)

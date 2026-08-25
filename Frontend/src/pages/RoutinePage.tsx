@@ -48,6 +48,7 @@ export default function RoutinePage() {
     const { data } = await tasksApi.createTask(payload)
     setTasks((prev) => [data, ...prev])
     setShowAddForm(false)
+    return data
   }
 
   async function handleDelete(id: number) {

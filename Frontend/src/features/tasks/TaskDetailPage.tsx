@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Lock } from 'lucide-react'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import DateField from '../../components/DateField'
 import { useAuth } from '../../context/AuthContext'
@@ -10,15 +11,16 @@ import { scrollToTaskSection, type TaskSection } from '../../lib/taskSection'
 import { displayName } from '../../lib/userDisplay'
 import TaskActivityLog from '../activityLog/TaskActivityLog'
 import AddTaskForm from './AddTaskForm'
-import AssigneeMultiSelect from './AssigneeMultiSelect'
+import EditorAssignSelect from './EditorAssignSelect'
 import RoutineWorkLogSection from './RoutineWorkLogSection'
 import TaskList from './TaskList'
 import TaskNotesSection from './TaskNotesSection'
 import * as statusesApi from './statusesApi'
 import * as tasksApi from './tasksApi'
 import { taskToPayload as toPayload } from './taskPayload'
-import { canEditTask } from './taskPermissions'
-import { PRIORITY_LABELS, type Priority, type Status, type TaskItem, type TaskPayload, type UserSummary } from './types'
+import { canEditTask, canRenameTableColumns } from './taskPermissions'
+import { PRIORITY_LABELS, type EditorRole, type Priority, type Status, type TaskItem, type TaskPayload, type UserSummary } from './types'
+import { ROLE_LABELS } from '../../lib/roleLabels'
 import { useTaskOrder } from './useTaskOrder'
 import * as usersApi from '../users/usersApi'
 import CustomTableEditor from '../customtable/CustomTableEditor'
@@ -84,6 +86,7 @@ export default function TaskDetailPage() {
   }, [task, location.state, location.key])
 
   const canEdit = task !== null && canEditTask(task, role, userId)
+  const canRenameColumns = task !== null && canRenameTableColumns(task, role, userId)
   const canChangeStatus =
     canEdit || (task !== null && task.isRoutine && task.assignees.some((a) => a.id === userId))
   const canAddSubtask = canEdit && canManageContent
@@ -122,9 +125,9 @@ export default function TaskDetailPage() {
     setReportModal(data)
   }
 
-  async function handleSetEditors(editorUserIds: number[]) {
+  async function handleSetEditors(editorGrants: { userId: number; role: EditorRole }[]) {
     if (!task || !canManageContent) return
-    const { data } = await tasksApi.setTaskEditors(task.id, editorUserIds)
+    const { data } = await tasksApi.setTaskEditors(task.id, editorGrants)
     setTask(data)
   }
 
@@ -138,6 +141,7 @@ export default function TaskDetailPage() {
     const { data } = await tasksApi.createTask(payload)
     setSubtasks((prev) => [data, ...prev])
     setShowAddSubtask(false)
+    return data
   }
 
   async function handleDeleteSubtask(subId: number) {
@@ -255,7 +259,18 @@ export default function TaskDetailPage() {
                 className="min-w-0 flex-1 rounded-md border border-gray-300 px-3 py-1.5 text-lg font-semibold text-gray-900 focus:border-gray-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
               />
             ) : (
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{task.title}</h2>
+              <h2 className="flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-gray-100">
+                {task.title}
+                {task.isPrivate && (
+                  <span
+                    title="Özel görev/proje — sadece atananlar ve yetkilendirilenler görebilir"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400"
+                  >
+                    <Lock size={11} strokeWidth={2} />
+                    Özel
+                  </span>
+                )}
+              </h2>
             )}
             {canToggleEdit && (
               <button
@@ -326,17 +341,13 @@ export default function TaskDetailPage() {
                   </>
                 )}
                 <div className="flex items-start justify-between gap-4 py-2">
-                  <span className="shrink-0 text-gray-500 dark:text-gray-400">{task.isRoutine ? 'Sorumlular' : 'Atananlar'}</span>
+                  <span className="shrink-0 text-gray-500 dark:text-gray-400">Yetkililer</span>
                   <span className="text-right text-gray-900 dark:text-gray-100">
-                    {task.assignees.length > 0 ? task.assignees.map((a) => displayName(a)).join(', ') : 'Atanan yok'}
+                    {task.editorGrants.length > 0
+                      ? task.editorGrants.map((g) => `${displayName(g.user)} (${ROLE_LABELS[g.role]})`).join(', ')
+                      : 'Yetkili yok'}
                   </span>
                 </div>
-                {task.editors.length > 0 && (
-                  <div className="flex items-start justify-between gap-4 py-2">
-                    <span className="shrink-0 text-gray-500 dark:text-gray-400">Yetkilendirilenler</span>
-                    <span className="text-right text-gray-900 dark:text-gray-100">{task.editors.map((e) => displayName(e)).join(', ')}</span>
-                  </div>
-                )}
               </div>
             </div>
           ) : (
@@ -461,25 +472,15 @@ export default function TaskDetailPage() {
                 </>
               )}
 
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{task.isRoutine ? 'Sorumlular' : 'Atananlar'}</label>
-                <AssigneeMultiSelect
-                  users={users}
-                  selectedIds={task.assignees.map((a) => a.id)}
-                  disabled={!canEdit}
-                  onChange={(ids) => handleUpdate({ ...toPayload(task), assigneeUserIds: ids })}
-                />
-              </div>
-
               {canManageContent && (
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Yetkilendir</label>
+                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Yetkililer</label>
                   <p className="text-xs text-gray-400 dark:text-gray-500">
-                    Seçilen kişiler bu görevi (oluşturan/admin gibi) tam olarak düzenleyebilir.
+                    Seçilen kişiler bu görevde seçilen seviyede (Tam Yetki/Çalışma Yetkisi) yetkili olur — sadece bu görevde, genel rolleri değişmez.
                   </p>
-                  <AssigneeMultiSelect
+                  <EditorAssignSelect
                     users={users}
-                    selectedIds={task.editors.map((e) => e.id)}
+                    grants={task.editorGrants.map((g) => ({ userId: g.user.id, role: g.role }))}
                     onChange={handleSetEditors}
                   />
                 </div>
@@ -487,9 +488,7 @@ export default function TaskDetailPage() {
             </div>
           )}
 
-          {task.isRoutine && (
-            <TaskNotesSection taskId={task.id} userId={userId} taskResolved={task.isResolved} isAdmin={isAdmin} />
-          )}
+          <TaskNotesSection taskId={task.id} userId={userId} taskResolved={task.isResolved} isAdmin={isAdmin} />
 
           {task.isRoutine && <div ref={setResolutionPortalNode} />}
         </div>
@@ -563,7 +562,7 @@ export default function TaskDetailPage() {
 
       {!task.isRoutine && (
         <div className="mt-4 w-full" id="custom-table-section">
-          <CustomTableEditor taskId={task.id} canEdit={canEdit} />
+          <CustomTableEditor taskId={task.id} canEdit={canEdit} canRenameColumns={canRenameColumns} />
         </div>
       )}
     </div>

@@ -1,4 +1,4 @@
-import { CheckCircle2, Pencil, Plus, RefreshCw, Tag, Trash2, type LucideIcon } from 'lucide-react'
+import { CheckCircle2, Download, Pencil, Plus, RefreshCw, Tag, Trash2, Upload, type LucideIcon } from 'lucide-react'
 import type { ActivityCategory } from './types'
 
 interface CategoryStyle {
@@ -14,4 +14,6 @@ export const ACTIVITY_CATEGORY_STYLES: Record<ActivityCategory, CategoryStyle> =
   Status: { icon: RefreshCw, color: '#d97706', label: 'Durum değişikliği' },
   Delete: { icon: Trash2, color: '#e11d48', label: 'Silme' },
   Resolve: { icon: CheckCircle2, color: '#0d9488', label: 'Sonuçlandırma' },
+  Import: { icon: Upload, color: '#4f46e5', label: 'İçe aktarma' },
+  Export: { icon: Download, color: '#0891b2', label: 'Dışa aktarma' },
 }

@@ -477,6 +477,7 @@ export default function RoutineWorkLogSection({
   const [showAddForm, setShowAddForm] = useState(false)
   const [newNote, setNewNote] = useState('')
   const [newDescription, setNewDescription] = useState('')
+  const [newFiles, setNewFiles] = useState<FileList | null>(null)
   const [extraAssigneeIds, setExtraAssigneeIds] = useState<number[]>([])
   const [submitting, setSubmitting] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
@@ -512,6 +513,7 @@ export default function RoutineWorkLogSection({
   function resetAddForm() {
     setNewNote('')
     setNewDescription('')
+    setNewFiles(null)
     setExtraAssigneeIds([])
     setShowAddForm(false)
   }
@@ -535,7 +537,13 @@ export default function RoutineWorkLogSection({
         newDescription.trim() || null,
         extraAssigneeIds,
       )
-      setLogs((prev) => [data, ...prev])
+      let created = data
+      if (newFiles && newFiles.length > 0) {
+        const { data: note } = await routineWorkLogApi.createLogNote(taskId, data.id, newNote.trim())
+        const { data: attachments } = await routineWorkLogApi.uploadLogNoteAttachments(taskId, data.id, note.id, newFiles)
+        created = { ...data, notes: [{ ...note, attachments }, ...data.notes] }
+      }
+      setLogs((prev) => [created, ...prev])
       if (extraAssigneeIds.length > 0) {
         onAssigneesAdded?.(users.filter((u) => extraAssigneeIds.includes(u.id)))
       }
@@ -872,6 +880,16 @@ export default function RoutineWorkLogSection({
                     rows={2}
                     placeholder="Detaylar (opsiyonel)..."
                     className="rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:border-gray-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Dosya (opsiyonel)</label>
+                  <input
+                    type="file"
+                    multiple
+                    onChange={(e) => setNewFiles(e.target.files)}
+                    className="text-xs text-gray-600 file:mr-2 file:rounded-md file:border file:border-gray-300 file:bg-white file:px-2 file:py-1 file:text-xs file:font-medium file:text-gray-700 hover:file:bg-gray-100 dark:text-gray-400 dark:file:border-gray-700 dark:file:bg-gray-800 dark:file:text-gray-300"
                   />
                 </div>
 

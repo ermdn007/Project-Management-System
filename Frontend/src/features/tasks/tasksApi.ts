@@ -1,5 +1,5 @@
 import { api } from '../../lib/api'
-import type { TaskItem, TaskPayload } from './types'
+import type { EditorRole, TaskItem, TaskPayload } from './types'
 
 export function getTasks(includeSubtasks?: boolean) {
   return api.get<TaskItem[]>('/api/tasks', { params: { includeSubtasks } })
@@ -25,8 +25,8 @@ export function deleteTask(id: number) {
   return api.delete(`/api/tasks/${id}`)
 }
 
-export function setTaskEditors(id: number, editorUserIds: number[]) {
-  return api.put<TaskItem>(`/api/tasks/${id}/editors`, { editorUserIds })
+export function setTaskEditors(id: number, editorGrants: { userId: number; role: EditorRole }[]) {
+  return api.put<TaskItem>(`/api/tasks/${id}/editors`, { editorGrants })
 }
 
 export function setMyTaskResolution(id: number, isResolved: boolean, report?: string | null) {

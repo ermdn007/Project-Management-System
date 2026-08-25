@@ -33,3 +33,7 @@ public record RestoreCellDto(string? Value, string? Color, List<string>? TagName
 public record RestoreRowDto(int? Id, List<RestoreCellDto> Cells, string? Color);
 
 public record RestoreTableRequest(List<RestoreColumnDto> Columns, List<RestoreRowDto> Rows);
+
+public record ImportTableRequest(string? FileName, List<RestoreColumnDto> Columns, List<RestoreRowDto> Rows);
+
+public record ExportLogRequest(string? FileName);

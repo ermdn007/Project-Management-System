@@ -1,5 +1,6 @@
 using Backend.Data;
 using Backend.Modules.Auth;
+using Backend.Modules.Tasks;
 using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Modules.Tags;
@@ -19,10 +20,7 @@ public class TagsService(AppDbContext db, ICurrentUserService currentUser)
         var taskQuery = db.Tasks.Where(t => t.DeletedAt == null).AsQueryable();
         if (!currentUser.IsAdmin)
         {
-            taskQuery = taskQuery.Where(t =>
-                t.CreatedByUserId == currentUser.UserId ||
-                t.Assignees.Any(a => a.Id == currentUser.UserId) ||
-                t.Editors.Any(e => e.Id == currentUser.UserId));
+            taskQuery = taskQuery.Where(TaskVisibility.VisibleTo(currentUser.UserId));
         }
 
         var visibleTasks = await taskQuery.Select(t => new { t.Id, t.Title }).ToListAsync();

@@ -1,4 +1,4 @@
-export type ActivityCategory = 'Create' | 'Edit' | 'Rename' | 'Status' | 'Delete' | 'Resolve'
+export type ActivityCategory = 'Create' | 'Edit' | 'Rename' | 'Status' | 'Delete' | 'Resolve' | 'Import' | 'Export'
 
 export interface ActivityLogEntry {
   id: number

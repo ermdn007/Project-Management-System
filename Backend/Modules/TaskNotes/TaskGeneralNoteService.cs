@@ -1,6 +1,7 @@
 using Backend.Common;
 using Backend.Data;
 using Backend.Modules.Auth;
+using Backend.Modules.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,11 +22,7 @@ public class TaskGeneralNoteService(AppDbContext db, ICurrentUserService current
             .Where(t => t.Id == taskId && t.DeletedAt == null)
             .FirstOrDefaultAsync();
 
-        var isCreator = task?.CreatedByUserId == currentUser.UserId;
-        var isAssignee = task?.Assignees.Any(a => a.Id == currentUser.UserId) ?? false;
-        var isEditor = task?.Editors.Any(e => e.Id == currentUser.UserId) ?? false;
-
-        if (!isCreator && !isAssignee && !isEditor)
+        if (task is null || !TaskVisibility.IsVisibleTo(task, currentUser.UserId))
         {
             throw new ForbiddenException();
         }

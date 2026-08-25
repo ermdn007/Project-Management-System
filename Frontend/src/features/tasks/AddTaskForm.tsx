@@ -1,12 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import DateField from '../../components/DateField'
-import AssigneeMultiSelect from './AssigneeMultiSelect'
-import { PRIORITY_LABELS, type Priority, type Status, type TaskPayload, type UserSummary } from './types'
+import { useAuth } from '../../context/AuthContext'
+import * as taskNotesApi from './taskNotesApi'
+import EditorAssignSelect from './EditorAssignSelect'
+import { PRIORITY_LABELS, type EditorRole, type Priority, type Status, type TaskItem, type TaskPayload, type UserSummary } from './types'
 
 interface Props {
   statuses: Status[]
   users: UserSummary[]
-  onCreate: (payload: TaskPayload) => Promise<void>
+  onCreate: (payload: TaskPayload) => Promise<TaskItem>
   onCancel?: () => void
   hideStatusAndPriority?: boolean
   fixedStatusId?: number
@@ -22,14 +24,17 @@ export default function AddTaskForm({
   fixedStatusId,
   parentTaskId,
 }: Props) {
+  const { isAdmin } = useAuth()
   const [title, setTitle] = useState('')
   const [statusId, setStatusId] = useState<number | ''>('')
   const [priority, setPriority] = useState<Priority>('Orta')
   const [startDate, setStartDate] = useState<string | null>(null)
   const [endDate, setEndDate] = useState<string | null>(null)
-  const [assigneeIds, setAssigneeIds] = useState<number[]>([])
+  const [editorGrants, setEditorGrants] = useState<{ userId: number; role: EditorRole }[]>([])
   const [description, setDescription] = useState('')
   const [dutyDescription, setDutyDescription] = useState('')
+  const [files, setFiles] = useState<FileList | null>(null)
+  const [isPrivate, setIsPrivate] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
   const effectiveStatusId = hideStatusAndPriority
@@ -46,26 +51,36 @@ export default function AddTaskForm({
 
     setSubmitting(true)
     try {
-      await onCreate({
+      const created = await onCreate({
         title: title.trim(),
         statusId: effectiveStatusId,
         priority,
         startDate,
         endDate,
-        assigneeUserIds: assigneeIds,
+        assigneeUserIds: [],
+        editorGrants,
         ...(parentTaskId !== undefined ? { parentTaskId } : {}),
         isRoutine: hideStatusAndPriority,
+        ...(isAdmin ? { isPrivate } : {}),
         ...(hideStatusAndPriority
           ? { description: description.trim() || null, dutyDescription: dutyDescription.trim() || null }
           : {}),
       })
+
+      if (files && files.length > 0) {
+        const { data: note } = await taskNotesApi.createNote(created.id, 'Dosya eki')
+        await taskNotesApi.uploadAttachments(created.id, note.id, files)
+      }
+
       setTitle('')
       setPriority('Orta')
       setStartDate(null)
       setEndDate(null)
-      setAssigneeIds([])
+      setEditorGrants([])
       setDescription('')
       setDutyDescription('')
+      setFiles(null)
+      setIsPrivate(false)
     } finally {
       setSubmitting(false)
     }
@@ -145,8 +160,10 @@ export default function AddTaskForm({
       </div>
 
       <div className="flex w-40 flex-col gap-1">
-        <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Atananlar</label>
-        <AssigneeMultiSelect users={users} selectedIds={assigneeIds} onChange={setAssigneeIds} />
+        <label className="text-xs font-medium text-gray-600 dark:text-gray-400" title="Seçilen kişiler bu görevde seçtiğin seviyede (Tam Yetki/Çalışma Yetkisi) yetkili olur — sadece bu görevde, genel rolleri değişmez.">
+          Yetkilendir (opsiyonel)
+        </label>
+        <EditorAssignSelect users={users} grants={editorGrants} onChange={setEditorGrants} />
       </div>
 
       {hideStatusAndPriority && (
@@ -171,6 +188,26 @@ export default function AddTaskForm({
             />
           </div>
         </>
+      )}
+
+      <div className="flex flex-col gap-1">
+        <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Dosya (opsiyonel)</label>
+        <input
+          type="file"
+          multiple
+          onChange={(e) => setFiles(e.target.files)}
+          className="text-xs text-gray-600 file:mr-2 file:rounded-md file:border file:border-gray-300 file:bg-white file:px-2 file:py-1 file:text-xs file:font-medium file:text-gray-700 hover:file:bg-gray-100 dark:text-gray-400 dark:file:border-gray-700 dark:file:bg-gray-800 dark:file:text-gray-300"
+        />
+      </div>
+
+      {isAdmin && (
+        <label
+          className="flex items-center gap-1.5 text-xs font-medium text-gray-600 dark:text-gray-400"
+          title="İşaretlenirse bu görev/proje sadece atananlar ve yetkilendirilenler tarafından görülebilir — diğer herkesten gizlenir."
+        >
+          <input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} />
+          Özel görev/proje
+        </label>
       )}
 
       <button

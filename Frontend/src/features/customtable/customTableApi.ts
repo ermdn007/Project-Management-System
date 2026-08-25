@@ -76,6 +76,27 @@ export function restoreTable(taskId: number, snapshot: CustomTable) {
   return api.put<CustomTable>(`/api/tasks/${taskId}/table`, toRestorePayload(snapshot))
 }
 
+function toImportPayload(fileName: string, columnNames: string[], rows: (string | null)[][]) {
+  return {
+    fileName,
+    columns: columnNames.map((name) => ({ name, color: null })),
+    rows: rows.map((cells) => ({
+      cells: cells.map((value) => ({ value, color: null, tagNames: [] })),
+      color: null,
+    })),
+  }
+}
+
+/** Replaces the whole table with the contents of an imported Excel sheet (first row = column names). */
+export function importTable(taskId: number, fileName: string, columnNames: string[], rows: (string | null)[][]) {
+  return api.post<CustomTable>(`/api/tasks/${taskId}/table/import`, toImportPayload(fileName, columnNames, rows))
+}
+
+/** Records an activity-log entry for a client-side Excel export (the file itself never touches the backend). */
+export function logExport(taskId: number, fileName: string) {
+  return api.post(`/api/tasks/${taskId}/table/export-log`, { fileName })
+}
+
 export function setColumnColor(taskId: number, columnId: number, color: string | null) {
   return api.put<Column>(`/api/tasks/${taskId}/table/columns/${columnId}/color`, { color })
 }

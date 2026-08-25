@@ -1,6 +1,6 @@
 import { useRef, useState, type DragEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Circle } from 'lucide-react'
+import { Circle, Lock } from 'lucide-react'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { useTheme } from '../../context/ThemeContext'
 import { paletteTint } from '../../lib/colorAdapt'
@@ -96,9 +96,10 @@ export default function TaskList({
       <Link
         to={`/tasks/${task.id}`}
         draggable={false}
-        className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900 hover:underline dark:text-gray-100"
+        className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-sm font-medium text-gray-900 hover:underline dark:text-gray-100"
       >
-        {task.title}
+        {task.isPrivate && <Lock size={12} strokeWidth={2} className="shrink-0 text-gray-400 dark:text-gray-500" />}
+        <span className="truncate">{task.title}</span>
       </Link>
       <div className="flex shrink-0 items-center gap-2">
         <Link
@@ -145,9 +146,10 @@ export default function TaskList({
               <Link
                 to={`/tasks/${task.id}`}
                 draggable={false}
-                className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900 hover:underline dark:text-gray-100"
+                className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-sm font-medium text-gray-900 hover:underline dark:text-gray-100"
               >
-                {task.title}
+                {task.isPrivate && <Lock size={12} strokeWidth={2} className="shrink-0 text-gray-400 dark:text-gray-500" />}
+                <span className="truncate">{task.title}</span>
               </Link>
               <div className="flex shrink-0 items-center gap-2">
                 <Link
@@ -192,9 +194,10 @@ export default function TaskList({
               <Link
                 to={`/tasks/${task.id}`}
                 draggable={false}
-                className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900 hover:underline dark:text-gray-100"
+                className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-sm font-medium text-gray-900 hover:underline dark:text-gray-100"
               >
-                {task.title}
+                {task.isPrivate && <Lock size={12} strokeWidth={2} className="shrink-0 text-gray-400 dark:text-gray-500" />}
+                <span className="truncate">{task.title}</span>
               </Link>
               {task.assignees.length > 0 && (
                 <div className="hidden shrink-0 -space-x-1.5 sm:flex">

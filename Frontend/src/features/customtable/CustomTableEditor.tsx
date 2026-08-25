@@ -1,6 +1,5 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
 import ConfirmDialog from '../../components/ConfirmDialog'
-import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
 import { paletteSwatch } from '../../lib/colorAdapt'
 import * as tagsApi from '../tags/tagsApi'
@@ -15,6 +14,9 @@ import type { Cell, Column, CustomTable, Row } from './types'
 interface Props {
   taskId: number
   canEdit: boolean
+  /** Column rename is a structural change: Admin/Tam Yetki always, everyone else only
+   *  when granted the Tam Yetki tier specifically on this task via "Yetkilendir". */
+  canRenameColumns: boolean
   rowId?: number
   parentKey?: string
   onDeleted?: () => void
@@ -36,6 +38,7 @@ function cloneTable(table: CustomTable): CustomTable {
 export default function CustomTableEditor({
   taskId,
   canEdit,
+  canRenameColumns,
   rowId,
   parentKey,
   onDeleted,
@@ -44,7 +47,6 @@ export default function CustomTableEditor({
   const isSubTable = rowId !== undefined
   const undoKey = isSubTable ? `row:${rowId}` : `task:${taskId}`
   const { mode } = useTheme()
-  const { canManageContent } = useAuth()
   const isDark = mode === 'dark'
   const { pushSnapshot: pushSnapshotEntry, pushSubTableCreated, pushSubTableDeleted, registerTable } = useTableUndo()
   const [table, setTable] = useState<CustomTable | null>(null)
@@ -58,8 +60,11 @@ export default function CustomTableEditor({
   const [expandedSubTables, setExpandedSubTables] = useState<Set<number>>(new Set())
   const [confirmDeleteTable, setConfirmDeleteTable] = useState(false)
   const [confirmDeleteSubTable, setConfirmDeleteSubTable] = useState(false)
+  const [pendingImportFile, setPendingImportFile] = useState<File | null>(null)
+  const [importing, setImporting] = useState(false)
   const draggedColumnId = useRef<number | null>(null)
   const draggedRowId = useRef<number | null>(null)
+  const importFileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     const request = isSubTable ? customTableApi.getSubTable(taskId, rowId) : customTableApi.getTable(taskId)
@@ -156,6 +161,47 @@ export default function CustomTableEditor({
     setTable({ ...table, columns: [], rows: [] })
   }
 
+  async function handleExportExcel() {
+    if (!table || isSubTable) return
+    const XLSX = await import('xlsx')
+    const header = table.columns.map((c) => c.name)
+    const rows = table.rows.map((row) => table.columns.map((c) => row.cells[c.id]?.value ?? ''))
+    const worksheet = XLSX.utils.aoa_to_sheet([header, ...rows])
+    const workbook = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Tablo')
+    const fileName = `${table.name || 'tablo'}.xlsx`
+    XLSX.writeFile(workbook, fileName)
+    await customTableApi.logExport(taskId, fileName)
+  }
+
+  async function handleImportExcel() {
+    if (!table || isSubTable || !canEdit || !isEditing || !pendingImportFile) return
+    setImporting(true)
+    try {
+      const XLSX = await import('xlsx')
+      const buffer = await pendingImportFile.arrayBuffer()
+      const workbook = XLSX.read(buffer, { type: 'array' })
+      const sheet = workbook.Sheets[workbook.SheetNames[0]]
+      const sheetRows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: null })
+      const [headerRow, ...dataRows] = sheetRows
+      if (!headerRow || headerRow.length === 0) return
+
+      const columnNames = headerRow.map((value, i) =>
+        value !== null && String(value).trim() ? String(value).trim() : `Kolon ${i + 1}`,
+      )
+      const rows = dataRows
+        .filter((row) => row.some((value) => value !== null && value !== undefined && String(value).trim() !== ''))
+        .map((row) => columnNames.map((_, i) => (row[i] !== null && row[i] !== undefined ? String(row[i]) : null)))
+
+      pushSnapshot()
+      const { data } = await customTableApi.importTable(taskId, pendingImportFile.name, columnNames, rows)
+      setTable(data)
+    } finally {
+      setImporting(false)
+      setPendingImportFile(null)
+    }
+  }
+
   async function handleAddColumn(event: FormEvent) {
     event.preventDefault()
     if (!table || !canEdit || !isEditing) return
@@ -169,7 +215,7 @@ export default function CustomTableEditor({
   }
 
   async function handleRenameColumn(columnId: number, name: string) {
-    if (!table || !canEdit || !isEditing || !canManageContent) return
+    if (!table || !canEdit || !isEditing || !canRenameColumns) return
     pushSnapshot()
     await customTableApi.renameColumn(taskId, columnId, name)
     setTable({
@@ -433,6 +479,15 @@ export default function CustomTableEditor({
           }}
         />
       )}
+      {pendingImportFile && (
+        <ConfirmDialog
+          title="Excel dosyasını içe aktar"
+          message={`"${pendingImportFile.name}" dosyasındaki veriler bu tablonun yerine geçecek. Mevcut kolon ve satırlar değiştirilecek (Geri Al ile eski haline dönebilirsin). Devam edilsin mi?`}
+          confirmLabel={importing ? 'Aktarılıyor...' : 'İçe Aktar'}
+          onCancel={() => setPendingImportFile(null)}
+          onConfirm={handleImportExcel}
+        />
+      )}
       <div className="flex items-center justify-between gap-3">
         {isEditing ? (
           <input
@@ -458,6 +513,37 @@ export default function CustomTableEditor({
               className="text-xs text-red-600 hover:underline dark:text-red-400"
             >
               Alt Tabloyu Sil
+            </button>
+          )}
+          {!isSubTable && canInteract && (
+            <>
+              <input
+                ref={importFileInputRef}
+                type="file"
+                accept=".xlsx,.xls,.csv"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null
+                  setPendingImportFile(file)
+                  e.target.value = ''
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => importFileInputRef.current?.click()}
+                className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+              >
+                İçe Aktar
+              </button>
+            </>
+          )}
+          {!isSubTable && canInteract && hasColumns && (
+            <button
+              type="button"
+              onClick={handleExportExcel}
+              className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+            >
+              Dışa Aktar
             </button>
           )}
           {!isSubTable && canInteract && hasColumns && (
@@ -514,10 +600,10 @@ export default function CustomTableEditor({
                         key={column.name}
                         defaultValue={column.name}
                         placeholder="Kolon adı"
-                        readOnly={!canInteract || !canManageContent}
-                        title={!canManageContent ? 'Sütun adını değiştirme yetkin yok.' : undefined}
+                        readOnly={!canInteract || !canRenameColumns}
+                        title={!canRenameColumns ? 'Sütun adını değiştirme yetkin yok.' : undefined}
                         onBlur={(e) => {
-                          if (!canInteract || !canManageContent) return
+                          if (!canInteract || !canRenameColumns) return
                           const value = e.target.value.trim()
                           if (value && value !== column.name) {
                             handleRenameColumn(column.id, value)
@@ -634,6 +720,7 @@ export default function CustomTableEditor({
                             <CustomTableEditor
                               taskId={taskId}
                               canEdit={canEdit}
+                              canRenameColumns={canRenameColumns}
                               rowId={row.id}
                               parentKey={undoKey}
                               onDeleted={() => handleRowSubTableFlag(row.id, false)}

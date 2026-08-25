@@ -85,7 +85,8 @@ public class ReportsService(
             query = query.Where(r =>
                 r.GeneratedByUserId == currentUser.UserId ||
                 (r.TaskItem != null &&
-                    (r.TaskItem.CreatedByUserId == currentUser.UserId ||
+                    (!r.TaskItem.IsPrivate ||
+                     r.TaskItem.CreatedByUserId == currentUser.UserId ||
                      r.TaskItem.Assignees.Any(a => a.Id == currentUser.UserId) ||
                      r.TaskItem.Editors.Any(e => e.Id == currentUser.UserId))));
         }
@@ -113,10 +114,7 @@ public class ReportsService(
         if (!currentUser.IsAdmin && report.GeneratedByUserId != currentUser.UserId)
         {
             var task = report.TaskItem;
-            var isVisible = task is not null &&
-                (task.CreatedByUserId == currentUser.UserId ||
-                 task.Assignees.Any(a => a.Id == currentUser.UserId) ||
-                 task.Editors.Any(e => e.Id == currentUser.UserId));
+            var isVisible = task is not null && TaskVisibility.IsVisibleTo(task, currentUser.UserId);
 
             if (!isVisible)
             {

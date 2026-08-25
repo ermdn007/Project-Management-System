@@ -33,6 +33,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Tag> Tags => Set<Tag>();
     public DbSet<TaskReport> TaskReports => Set<TaskReport>();
     public DbSet<ActivityLog> ActivityLogs => Set<ActivityLog>();
+    public DbSet<TaskEditorGrant> TaskEditorGrants => Set<TaskEditorGrant>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -55,6 +56,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             .HasMany(t => t.Editors)
             .WithMany()
             .UsingEntity(j => j.ToTable("TaskEditors"));
+
+        modelBuilder.Entity<TaskEditorGrant>()
+            .HasOne(g => g.TaskItem)
+            .WithMany(t => t.EditorGrants)
+            .HasForeignKey(g => g.TaskItemId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<TaskEditorGrant>()
+            .HasOne(g => g.User)
+            .WithMany()
+            .HasForeignKey(g => g.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<TaskEditorGrant>()
+            .HasIndex(g => new { g.TaskItemId, g.UserId })
+            .IsUnique();
 
         modelBuilder.Entity<TaskItem>()
             .HasOne(t => t.CreatedBy)

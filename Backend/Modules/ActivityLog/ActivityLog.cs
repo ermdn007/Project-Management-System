@@ -14,6 +14,8 @@ public enum ActivityCategory
     Status,
     Delete,
     Resolve,
+    Import,
+    Export,
 }
 
 public class ActivityLog
