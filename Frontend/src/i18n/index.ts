@@ -1,7 +1,5 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import en from './locales/en.json'
-import tr from './locales/tr.json'
 
 export type Language = 'en' | 'tr'
 export const LANGUAGES: { value: Language; label: string }[] = [
@@ -10,6 +8,14 @@ export const LANGUAGES: { value: Language; label: string }[] = [
 ]
 
 const STORAGE_KEY = 'language'
+
+// Every file in locales/<lang>/ is one screen/area (settings.json, sidebar.json, ...) and holds
+// its own top-level key(s). Vite merges them here, so adding a screen = adding one file per language.
+function loadLocale(files: Record<string, { default: Record<string, unknown> }>) {
+  return Object.values(files).reduce<Record<string, unknown>>((all, file) => Object.assign(all, file.default), {})
+}
+const en = loadLocale(import.meta.glob('./locales/en/*.json', { eager: true }))
+const tr = loadLocale(import.meta.glob('./locales/tr/*.json', { eager: true }))
 
 function loadLanguage(): Language {
   const stored = localStorage.getItem(STORAGE_KEY)
