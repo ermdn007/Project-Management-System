@@ -1,0 +1,7 @@
+başlık: {'alg': 'HS256', 'typ': 'JWT'} | rol alanı: ['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] | imza uzunluğu (bayt): 32
+1 meşru Çalışma Yetkisi token'ı ile hesap açma (403 beklenir) => 403
+2 payload'da rol=Admin yapıldı, ORİJİNAL imza korundu (401 beklenir) => 401
+3 alg=none, imzasız, rol=Admin (401 beklenir) => 401
+4 tahmin edilen anahtarla ('secret') HS256 imzalı, rol=Admin (401 beklenir) => 401
+5 imzanın son baytı bozuldu (401 beklenir) => 401
+6 kontrol: gerçek Admin token'ı ile hesap açma (200 beklenir) => 200

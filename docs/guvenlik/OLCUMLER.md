@@ -2,6 +2,17 @@
 
 Önce/sonra ölçümü ve tarama özetleri. Her ölçüm tarih + commit ile; tekrar koşulunca üzerine yazılır. Ham çıktı: `kanit/`.
 
+## Kriptografi gösterimi (21 Aralık 2026)
+
+Hocanın hedefi "kriptografi temellerini göster". İki küçük, tekrarlanabilir gösterim; ikisi de yalnız uydurma hesaplara / izole lab'a karşı. Ham çıktı: `kanit/kripto_cikti.txt`, `kanit/probe10_cikti.txt`.
+
+- **Parola saklama** (`kanit/kripto_demo/`, `dotnet run`; projedeki `BCrypt.Net.BCrypt.HashPassword` çağrısıyla aynı paket sürümü 4.2.0): aynı 6 uydurma kullanıcı tuzsuz SHA-256 ve BCrypt ile saklanır.
+  - Aynı parolayı kullanan iki kullanıcının SHA-256 özeti **aynı**, BCrypt özeti **farklı** (tuz). BCrypt önekinden okunan iş faktörü **11** (`$2a$11$`): kütüphane varsayılanı, projede açıkça ayarlanmadı.
+  - 30 kelimelik küçük bir sözlükle **iki biçimde de aynı 4/6 hesap kırıldı** (zayıf parolalar sözlükte). Yani BCrypt zayıf parolayı korumaz; fark **tahmin başına maliyettir** (bu makinede tek çekirdek, ölçüldü): SHA-256 ≈ 6,36 milyon tahmin/sn, BCrypt ≈ 9,6 tahmin/sn, oran ≈ 6,6 × 10^5 kat (iki ayrı koşuda 661 bin ve 663 bin). 1 milyar tahminin ekstrapolasyonu: SHA-256 ≈ 157 sn, BCrypt ≈ 3,3 yıl (tek çekirdek). **Ölçülmeyen:** GPU / özel donanım, çok çekirdek.
+  - İş faktörü +1 → süre ≈ 2 katı (iş faktörü 10 / 11 / 12 / 13 için 52 / 105 / 208 / 417 ms).
+  - Çıkarım (rapor): doğru algoritma + zayıf parola yine kırılır; bu yüzden parola politikası (B-02, en az 10 karakter) ve hız sınırı (B-03) tamamlayıcıdır.
+- **JWT imza bütünlüğü** (`kanit/probe10_jwt_imza.py`, lab): token HS256, imza 32 bayt. Meşru Çalışma Yetkisi token'ıyla yönetici işlemi → 403. Payload'da rol `Admin` yapılıp orijinal imza korunursa → **401**; `alg: none` imzasız → **401**; tahmin edilen anahtarla ("secret") imzalı → **401**; imzanın bir baytı bozulursa → **401**; kontrol: gerçek Admin token'ı → 200. Sınır: yalnız bu 4 sahtecilik türü denendi; algoritma karışıklığı (RS256 → HS256) uygulanmadı çünkü uygulama asimetrik anahtar kullanmıyor; gerçek bir anahtar kırma denenmedi (anahtar yapılandırmadan gelir, boş bırakılmaz).
+
 ## OWASP ZAP aktif tarama (21 Aralık 2026)
 
 - **Ne:** ZAP 2.17.1 (resmi GitHub sürümü, taşınabilir `Core.zip`, SHA-256 GitHub'ın bildirdiğiyle birebir; `automation`, `openapi`, `replacer` eklentileri ZAP'ın kendi deposundan) otomasyon planıyla koşuldu: Swagger belgesinden 96 adres içe aktarıldı, sonra aktif tarama. **Yalnız izole lab** (`localhost:5199`, boş veritabanı, Admin jetonuyla). Plan: `kanit/zap_plan.yaml`, çalıştırma: `kanit/zap_calistir.sh`, rapor: `kanit/zap_cikti/zap_rapor.{json,html}`.

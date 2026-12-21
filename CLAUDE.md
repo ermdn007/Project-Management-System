@@ -63,7 +63,7 @@ Karar / bulgu / ölçüm **çıktığı mesajda** evine yazılır. **Dosya yaln�
 | Zafiyet / bulgu kaydı (B-01…: ne, nerede, risk, durum) | `docs/guvenlik/BULGULAR.md` | ilk bulguyla açılır |
 | Risk tablosu (olasılık × etki) | `docs/guvenlik/RISK_TABLOSU.md` | bulgular oturunca |
 | Önce/sonra ölçümü, ZAP / test özeti (tarih + commit; tekrarda üzerine yaz) | `docs/guvenlik/OLCUMLER.md` | var |
-| Okunan kaynak / makale (doğrulandı mı) | `docs/guvenlik/KAYNAKLAR.md` | ilk kaynakla açılır |
+| Okunan kaynak / makale (doğrulandı mı) | `docs/guvenlik/KAYNAKLAR.md` | var |
 | Ham çıktı, ekran görüntüsü (rapora girecek kanıt) | `docs/guvenlik/kanit/` | ilk kanıtla açılır |
 | Güvenlik mekanizmaları: ne var, nerede, neye dokunulmaz (kod yazmadan / değiştirmeden önce oku) | `docs/guvenlik/MEKANIZMALAR.md` | var |
 | Dil seçeneği (i18n) notları | `docs/dil/` | gerekirse |

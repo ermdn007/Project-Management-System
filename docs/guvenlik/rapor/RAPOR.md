@@ -48,7 +48,7 @@ PDF üretimi: henüz seçilmedi (Markdown -> PDF aracı geliştiriciyle konuşul
 <!-- EN AZ 5 AKADEMİK KAYNAK (APA veya IEEE). [TODO] Geliştirici kaynakları bulup doğrular; ben uydurmam.
      Önerilen konu başlıkları (kaynak aranacak): (a) web uygulaması zafiyet sınıfları ve sıklıkları, (b) oturum / token tabanlı kimlik doğrulama güvenliği (JWT), (c) parola saklama (adaptif hash), (d) dosya yükleme güvenliği, (e) risk değerlendirme yöntemleri (olasılık × etki), (f) otomatik güvenlik tarayıcılarının etkinliği. -->
 
-[TODO: >= 5 doğrulanmış akademik kaynak, konu başlıklarıyla]
+[TODO: kaynaklar KAYNAKLAR.md'de aday olarak hazır (8 akademik, 4 destekleyici); geliştirici doğruladıktan sonra buraya IEEE / APA künyesiyle taşınır ve her biri metinde atıf alır]
 
 ## 5. Methodology
 
@@ -99,7 +99,7 @@ PDF üretimi: henüz seçilmedi (Markdown -> PDF aracı geliştiriciyle konuşul
 
 ## 10. Implementation / demonstration
 
-<!-- Her bulgu için "önce" ve "sonra" kanıtı (kanit/probe*_once / _sonra çıktıları), güvenli kodlama çözümü (kod özeti, tam kod değil). Örnek akış: B-04 önce: rolü düşürülen kullanıcının eski token'ı görev oluşturdu (200); sonra 403 / 401. Ekran görüntüleri [TODO: kanit/ klasörüne alınacak; görev detay sayfasında ekran görüntüsü aracı takılıyor, notlara bak]. -->
+<!-- Kriptografi gösterimleri (hocanın hedefi): kanit/kripto_demo (SHA-256 tuzsuz vs BCrypt, tahmin başına maliyet, +1 iş faktörü ≈ 2×; küçük sözlükle iki biçimde de aynı 4/6 kırıldı = zayıf parola BCrypt ile korunmaz) ve probe10 (JWT imza sahteciliği reddi). Sonuçlar OLCUMLER.md'de, sınırlarıyla. Her bulgu için "önce" ve "sonra" kanıtı (kanit/probe*_once / _sonra çıktıları), güvenli kodlama çözümü (kod özeti, tam kod değil). Örnek akış: B-04 önce: rolü düşürülen kullanıcının eski token'ı görev oluşturdu (200); sonra 403 / 401. Ekran görüntüleri [TODO: kanit/ klasörüne alınacak; görev detay sayfasında ekran görüntüsü aracı takılıyor, notlara bak]. -->
 
 ### 10.1 Attack demonstrations (laboratory only)
 ### 10.2 Security implementation (secure-coding solutions)

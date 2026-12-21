@@ -1,0 +1,28 @@
+=== 1. Saklama biçimleri (aynı 6 kullanıcı) ===
+alice  SHA-256: ef92b778bafe771e89245b89…   BCrypt: $2a$11$UEY1JIZcv7tz/JmhXHv/YuWDQ72huH6FFzuGdjc59RIw8Qsk5.pVy
+bob    SHA-256: ef92b778bafe771e89245b89…   BCrypt: $2a$11$Pz/hC1A4fbp9CzeVdgTZVurlLKRFgG6xYs24AltQhT3RKi75B62ZS
+carol  SHA-256: 7f24cc5d7da8e20a857b903d…   BCrypt: $2a$11$WaqcNwtE6SPvWX3PJtssUuNYfHZk57Pyc7SBuYTCxwb745ZUrDEES
+dave   SHA-256: 3c4d16b8352624625fb59aca…   BCrypt: $2a$11$553MePfTPma3m0bR6kt7legN1I96E2oRakLQeBGMar7E9bqS99jJm
+erin   SHA-256: f6af667ee6440fa942e527f1…   BCrypt: $2a$11$hRlzhLT1yvfiWlo2coTjzO43j9PbGHvwnE6vmhZ9XuMOFxLnKd2NW
+frank  SHA-256: 65e84be33532fb784c481296…   BCrypt: $2a$11$bcdxiO0SXJUd18WV1y5XOeXqoBqsnssfv2U0dWQ.pduD1eGFQhSG.
+alice ve bob aynı parolayı kullanıyor -> SHA-256 özetleri aynı mı? True; BCrypt özetleri aynı mı? False
+Projenin BCrypt önekinden okunan sürüm / maliyet: $2a$11$  (iş faktörü = 11, yani 2^11 tur; kütüphane varsayılanı, projede açıkça ayarlanmadı)
+
+=== 2. Sözlük saldırısı: tuzsuz SHA-256 ===
+30 özet hesaplandı, 1,67 ms; kırılan: 4/6 -> alice, bob, carol, frank
+
+=== 3. Aynı sözlük saldırısı: BCrypt (tuzlu, maliyetli) ===
+152 doğrulama (her kullanıcı için ayrı, tuz yüzünden önceden hesaplanamaz), 15,9 sn; kırılan: 4/6 -> alice, bob, carol, frank
+Not: sözlükte olmayan 'dave' ve 'erin' iki biçimde de bu sözlükle kırılmadı; fark, tahmin başına maliyet ve tuzdur (bölüm 4).
+
+=== 4. Tahmin başına maliyet (bu makinede ölçüldü, tek çekirdek) ===
+SHA-256: 6.358.435 tahmin/sn   BCrypt (iş faktörü 11): 9,6 tahmin/sn   oran: yaklaşık 662.778 kat
+1 milyar tahmin (tek çekirdek, ekstrapolasyon): SHA-256 ~ 157 sn; BCrypt ~ 3,3 yıl
+Ölçülmeyen: GPU / özel donanım hızları, çok çekirdekli saldırı. Bu sayılar yalnızca bu makinedeki tek çekirdek ölçümüdür.
+
+=== 5. İş faktörü maliyeti (tek hash süresi) ===
+iş faktörü 10: 52 ms
+iş faktörü 11: 105 ms
+iş faktörü 12: 208 ms
+iş faktörü 13: 417 ms
+Her +1 maliyeti yaklaşık ikiye katlar; saldırgan için de, giriş yapan kullanıcı için de.

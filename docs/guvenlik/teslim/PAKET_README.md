@@ -12,7 +12,7 @@ This package accompanies the technical report (`Report.pdf`). It contains the so
 | `Backend/` | ASP.NET Core (net9.0) API, EF Core migrations, security components (`Backend/Common/`) |
 | `Backend.Tests/` | xUnit tests (255 at submission time) |
 | `Frontend/` | React 19 + TypeScript + Vite client; Vitest tests in `Frontend/src/lib/` (14) |
-| `docs/guvenlik/kanit/` | Evidence: laboratory setup (`lab_kur.sh`), attack / verification scripts (`probe*.py`, `bench_*.py`), recorded before / after outputs (`*_once_*`, `*_sonra_*`), OWASP ZAP plan, runner and report (`zap_*`) |
+| `docs/guvenlik/kanit/` | Evidence: laboratory setup (`lab_kur.sh`), attack / verification scripts (`probe*.py`, `bench_*.py`), recorded before / after outputs (`*_once_*`, `*_sonra_*`), OWASP ZAP plan, runner and report (`zap_*`), cryptography demonstrations (`kripto_demo/` password hashing: unsalted SHA-256 vs BCrypt; `probe10_jwt_imza.py` JWT signature integrity) |
 | `.github/dependabot.yml` | Automated dependency-vulnerability monitoring configuration |
 
 Folder and file names under `docs/guvenlik/kanit/` are in Turkish (working language of the project): `once` = before the fix, `sonra` = after the fix, `cikti` = output, `kanit` = evidence.
