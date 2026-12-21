@@ -59,6 +59,7 @@ Karar / bulgu / ölçüm **çıktığı mesajda** evine yazılır. **Dosya yaln�
 | Geliştirici kararı + nedeni | `docs/KARARLAR.md` | var |
 | Ders gereksinimi, rubrik | `docs/guvenlik/PLAN.md` | var |
 | Rapor taslağı (İngilizce, bölüm bölüm; veri kaynağı notları yorum satırında) | `docs/guvenlik/rapor/RAPOR.md` | var (iskelet) |
+| Sunum (PowerPoint, 10 slayt, konuşma notlu; üretici betik) | `docs/guvenlik/sunum/sunum_olustur.js` → `Presentation.pptx` (git'e girmez, yeniden üretilir) | var |
 | Hocaya gidecek paket: içerik / dışlama, komutlar, kontrol listesi, açık kararlar | `docs/guvenlik/TESLIM.md` (+ `kanit/paket_hazirla.py`, `teslim/PAKET_README.md`) | var |
 | Zafiyet / bulgu kaydı (B-01…: ne, nerede, risk, durum) | `docs/guvenlik/BULGULAR.md` | ilk bulguyla açılır |
 | Risk tablosu (olasılık × etki) | `docs/guvenlik/RISK_TABLOSU.md` | bulgular oturunca |

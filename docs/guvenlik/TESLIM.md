@@ -64,7 +64,7 @@ cd ../Frontend && npm install && npm test && npm run build && npm audit
 - [ ] Raporda her bulgunun kanıt dosyası pakette mevcut (B-01…B-14 ↔ `kanit/`)
 - [ ] Rapor: kapak tarihi girildi, kaynaklar (>= 5 akademik) doğrulandı, risk puanlarını geliştirici gözden geçirdi, [TODO]'lar kalmadı
 - [ ] Paket temiz klasörde derleniyor (adım 3)
-- [ ] Sunum: problem → tehdit → demo → çözüm → bulgular (7-10 dk); demo için lab önceden kurulu (`lab_kur.sh`), yedek olarak kayıtlı çıktılar (`*_once` / `*_sonra`)
+- [ ] Sunum: `docs/guvenlik/sunum/Presentation.pptx` hazır (10 slayt, ~9 dk, notlar yorum sütununda); PowerPoint'te aç, slayt 8'deki grafiği ve düzeni gözle kontrol et, prova yap (süre!). Demo için lab önceden kurulu (`lab_kur.sh`), yedek olarak kayıtlı çıktılar (`*_once` / `*_sonra`)
 
 ## Bilinen sınırlar (rapora da girer)
 

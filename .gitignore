@@ -36,3 +36,5 @@ Project Fazs.txt
 # Rapor ara dosyaları (PDF yeniden üretilebilir; docs/guvenlik/rapor/pdf_olustur.mjs)
 docs/guvenlik/rapor/_rapor_gecici.html
 docs/guvenlik/rapor/Report.pdf
+docs/guvenlik/sunum/Presentation.pptx
+docs/guvenlik/sunum/_onizleme/
