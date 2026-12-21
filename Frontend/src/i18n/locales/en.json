@@ -1,0 +1,36 @@
+{
+  "settings": {
+    "title": "Settings",
+    "language": {
+      "title": "Language",
+      "description": "Choose the language of the interface."
+    },
+    "theme": {
+      "title": "Theme",
+      "description": "Choose whether the interface uses a light or dark appearance.",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "accent": {
+      "title": "Accent color",
+      "description": "Choose the color used for buttons and active items.",
+      "gray": "Gray",
+      "blue": "Blue",
+      "purple": "Purple",
+      "green": "Green",
+      "orange": "Orange"
+    },
+    "dateFormat": {
+      "title": "Date format",
+      "description": "Choose the order of the boxes when entering task dates.",
+      "DMY": "Day/Month/Year (DD.MM.YYYY)",
+      "MDY": "Month/Day/Year (MM.DD.YYYY)"
+    },
+    "timeFormat": {
+      "title": "Time format",
+      "description": "Choose whether task times are shown in 24-hour or 12-hour (AM/PM) style.",
+      "24": "24 hours (14:30)",
+      "12": "12 hours (02:30 PM)"
+    }
+  }
+}

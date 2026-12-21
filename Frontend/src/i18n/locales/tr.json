@@ -1,0 +1,36 @@
+{
+  "settings": {
+    "title": "Ayarlar",
+    "language": {
+      "title": "Dil",
+      "description": "Arayüzün dilini seç."
+    },
+    "theme": {
+      "title": "Tema",
+      "description": "Arayüzün açık veya koyu görünümde olacağını seç.",
+      "light": "Açık",
+      "dark": "Koyu"
+    },
+    "accent": {
+      "title": "Vurgu Rengi",
+      "description": "Butonlar ve aktif öğeler için kullanılacak rengi seç.",
+      "gray": "Gri",
+      "blue": "Mavi",
+      "purple": "Mor",
+      "green": "Yeşil",
+      "orange": "Turuncu"
+    },
+    "dateFormat": {
+      "title": "Tarih Formatı",
+      "description": "Görev tarihlerini girerken kutucukların hangi sırada olacağını seç.",
+      "DMY": "Gün/Ay/Yıl (GG.AA.YYYY)",
+      "MDY": "Ay/Gün/Yıl (AA.GG.YYYY)"
+    },
+    "timeFormat": {
+      "title": "Saat Formatı",
+      "description": "Görev saatlerinin 24 saat mi yoksa 12 saat (ÖÖ/ÖS) düzeninde mi gösterileceğini seç.",
+      "24": "24 Saat (14:30)",
+      "12": "12 Saat (02:30 ÖS)"
+    }
+  }
+}
