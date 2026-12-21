@@ -1,6 +1,13 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { useTheme } from '../../context/ThemeContext'
+import {
+  IMPORT_ACCEPT,
+  UnsupportedSpreadsheetError,
+  cellToText,
+  downloadXlsx,
+  readSpreadsheetRows,
+} from '../../lib/spreadsheetFiles'
 import { paletteSwatch } from '../../lib/colorAdapt'
 import * as tagsApi from '../tags/tagsApi'
 import type { Tag } from '../tags/types'
@@ -61,6 +68,7 @@ export default function CustomTableEditor({
   const [confirmDeleteTable, setConfirmDeleteTable] = useState(false)
   const [confirmDeleteSubTable, setConfirmDeleteSubTable] = useState(false)
   const [pendingImportFile, setPendingImportFile] = useState<File | null>(null)
+  const [importError, setImportError] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
   const draggedColumnId = useRef<number | null>(null)
   const draggedRowId = useRef<number | null>(null)
@@ -163,14 +171,10 @@ export default function CustomTableEditor({
 
   async function handleExportExcel() {
     if (!table || isSubTable) return
-    const XLSX = await import('xlsx')
     const header = table.columns.map((c) => c.name)
     const rows = table.rows.map((row) => table.columns.map((c) => row.cells[c.id]?.value ?? ''))
-    const worksheet = XLSX.utils.aoa_to_sheet([header, ...rows])
-    const workbook = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Tablo')
     const fileName = `${table.name || 'tablo'}.xlsx`
-    XLSX.writeFile(workbook, fileName)
+    await downloadXlsx([header, ...rows], fileName, 'Tablo')
     await customTableApi.logExport(taskId, fileName)
   }
 
@@ -178,24 +182,24 @@ export default function CustomTableEditor({
     if (!table || isSubTable || !canEdit || !isEditing || !pendingImportFile) return
     setImporting(true)
     try {
-      const XLSX = await import('xlsx')
-      const buffer = await pendingImportFile.arrayBuffer()
-      const workbook = XLSX.read(buffer, { type: 'array' })
-      const sheet = workbook.Sheets[workbook.SheetNames[0]]
-      const sheetRows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: null })
+      const sheetRows = await readSpreadsheetRows(pendingImportFile)
       const [headerRow, ...dataRows] = sheetRows
       if (!headerRow || headerRow.length === 0) return
 
-      const columnNames = headerRow.map((value, i) =>
-        value !== null && String(value).trim() ? String(value).trim() : `Kolon ${i + 1}`,
-      )
+      const columnNames = headerRow.map((value, i) => cellToText(value)?.trim() || `Kolon ${i + 1}`)
       const rows = dataRows
-        .filter((row) => row.some((value) => value !== null && value !== undefined && String(value).trim() !== ''))
-        .map((row) => columnNames.map((_, i) => (row[i] !== null && row[i] !== undefined ? String(row[i]) : null)))
+        .filter((row) => row.some((value) => (cellToText(value) ?? '').trim() !== ''))
+        .map((row) => columnNames.map((_, i) => cellToText(row[i]) || null))
 
       pushSnapshot()
       const { data } = await customTableApi.importTable(taskId, pendingImportFile.name, columnNames, rows)
       setTable(data)
+    } catch (error) {
+      setImportError(
+        error instanceof UnsupportedSpreadsheetError
+          ? error.message
+          : 'Dosya okunamadı. Geçerli bir .xlsx veya .csv dosyası seçtiğinden emin ol.',
+      )
     } finally {
       setImporting(false)
       setPendingImportFile(null)
@@ -520,10 +524,11 @@ export default function CustomTableEditor({
               <input
                 ref={importFileInputRef}
                 type="file"
-                accept=".xlsx,.xls,.csv"
+                accept={IMPORT_ACCEPT}
                 className="hidden"
                 onChange={(e) => {
                   const file = e.target.files?.[0] ?? null
+                  setImportError(null)
                   setPendingImportFile(file)
                   e.target.value = ''
                 }}
@@ -566,6 +571,11 @@ export default function CustomTableEditor({
           )}
         </div>
       </div>
+      {importError && (
+        <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+          {importError}
+        </p>
+      )}
 
       {!hasColumns ? (
         <p className="text-sm text-gray-500 dark:text-gray-400">Önce bir kolon ekle.</p>
