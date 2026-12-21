@@ -1,0 +1,12 @@
+# Bağımlılık açıklarını GitHub kendisi izler ve güncelleme PR'ı açar (B-08, kalıcı izleme).
+# Etkisi depo GitHub'a push edilince başlar.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /Frontend
+    schedule:
+      interval: weekly
+  - package-ecosystem: nuget
+    directory: /Backend
+    schedule:
+      interval: weekly
