@@ -25,9 +25,9 @@ Ankara Sanayi Odası için görev / proje takip sistemi (öğrenme projesi olara
 | Backend çalıştır | `cd Backend && dotnet run` (http://localhost:5132, https 7207) |
 | Frontend çalıştır | `cd Frontend && npm run dev` (http://localhost:5173) |
 | Sunucuları kapat | `Get-NetTCPConnection -LocalPort 5173,5132,7207 -State Listen \| % { Stop-Process -Id $_.OwningProcess -Force }` (PowerShell) |
-| Backend testleri | `cd Backend.Tests && dotnet test` (255 test; son koşu geçti). **Önce çalışan backend'i kapat** (`Backend.dll` kilitli kalır, derleme düşer) |
+| Backend testleri | `cd Backend.Tests && dotnet test` (258 test; son koşu geçti). **Önce çalışan backend'i kapat** (`Backend.dll` kilitli kalır, derleme düşer) |
 | Frontend derleme + tip | `cd Frontend && npm run build` |
-| Frontend testleri | `cd Frontend && npm test` (Vitest, 14 test; yalnız `src/lib/spreadsheetFiles.ts` kapsanıyor) |
+| Frontend testleri | `cd Frontend && npm test` (Vitest, 90 test; çeviri dosyaları, `apiError.ts` ve `spreadsheetFiles.ts` kapsanıyor) |
 | ZAP taraması (yalnız izole lab) | `sh docs/guvenlik/kanit/lab_kur.sh` sonra `sh docs/guvenlik/kanit/zap_calistir.sh` (ZAP `C:\Users\erdem\zap-tools\`; bkz. `docs/guvenlik/OLCUMLER.md`) |
 | Frontend lint | `cd Frontend && npm run lint` (oxlint) |
 | Yedek | `Backend/scripts/backup-database.ps1` |
