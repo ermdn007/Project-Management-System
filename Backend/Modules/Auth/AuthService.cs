@@ -11,6 +11,8 @@ public class AuthService(AppDbContext db, IConfiguration config)
 {
     public async Task<AuthResponse?> RegisterAsync(RegisterRequest request)
     {
+        AccountInputValidator.Validate(request.Email, request.Password, request.FirstName, request.LastName, request.Phone);
+
         var emailExists = await db.Users.AnyAsync(u => u.Email == request.Email);
         if (emailExists)
         {
