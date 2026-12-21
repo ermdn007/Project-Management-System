@@ -45,8 +45,11 @@ Doğrulandı (21 Aralık 2026, `git ls-files` + `git grep`): izlenen dosyalarda 
 # 1) Ne girecek, ne dışlanacak (hiçbir şey yazmaz)
 python -I docs/guvenlik/kanit/paket_hazirla.py --out "C:/Users/erdem/Desktop/COEN423_Proje_Teslim" --dry-run
 
+# 1b) Rapor PDF'ini üret (Markdown -> HTML -> Chrome; araç proje dışında: ~/pdf-tools, 'npm install marked')
+node docs/guvenlik/rapor/pdf_olustur.mjs docs/guvenlik/rapor/Report.pdf
+
 # 2) Paketi üret (klasör boş / yok olmalı; rapor hazırsa --report ekle)
-python -I docs/guvenlik/kanit/paket_hazirla.py --out "C:/Users/erdem/Desktop/COEN423_Proje_Teslim" --report "<rapor.pdf>"
+python -I docs/guvenlik/kanit/paket_hazirla.py --out "C:/Users/erdem/Desktop/COEN423_Proje_Teslim" --report docs/guvenlik/rapor/Report.pdf
 
 # 3) Pakette doğrulama (temiz kopyada testlerin geçtiğini göstermek için; çalışan backend'i önce kapat)
 cd "C:/Users/erdem/Desktop/COEN423_Proje_Teslim/Backend.Tests" && dotnet test

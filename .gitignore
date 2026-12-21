@@ -32,3 +32,7 @@ Project Fazs.txt
 
 # Claude Code local-only settings (per-machine permissions, not shared project config)
 .claude/settings.local.json
+
+# Rapor ara dosyaları (PDF yeniden üretilebilir; docs/guvenlik/rapor/pdf_olustur.mjs)
+docs/guvenlik/rapor/_rapor_gecici.html
+docs/guvenlik/rapor/Report.pdf
