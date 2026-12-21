@@ -1,0 +1,4 @@
+# probe8 Ã–NCE (B-05 dÃ¼zeltmesinden Ã¶nce): commit 72620e1, izole lab
+B-05 baþlýkla indirme (Authorization)       -> 200
+B-05 adreste token (?access_token=), baþlýksýz -> 200 (200 = adreste token kabul ediliyor)
+B-05 tokensiz                                -> 401

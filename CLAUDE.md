@@ -61,7 +61,10 @@ Karar / bulgu / ölçüm **çıktığı mesajda** evine yazılır. **Dosya yaln�
 | Önce/sonra ölçümü, ZAP / test özeti (tarih + commit; tekrarda üzerine yaz) | `docs/guvenlik/OLCUMLER.md` | ilk ölçümle açılır |
 | Okunan kaynak / makale (doğrulandı mı) | `docs/guvenlik/KAYNAKLAR.md` | ilk kaynakla açılır |
 | Ham çıktı, ekran görüntüsü (rapora girecek kanıt) | `docs/guvenlik/kanit/` | ilk kanıtla açılır |
+| Güvenlik mekanizmaları: ne var, nerede, neye dokunulmaz (kod yazmadan / değiştirmeden önce oku) | `docs/guvenlik/MEKANIZMALAR.md` | var |
 | Dil seçeneği (i18n) notları | `docs/dil/` | gerekirse |
 | Çalışma biçimi sözü, geliştirici bilgisi | hafıza (feedback / user) | var |
+
+**Auth, yetki, dosya yükleme, token ya da başlıklara dokunan her değişiklikten önce `docs/guvenlik/MEKANIZMALAR.md` okunur** (rol token'dan değil veritabanından alınır, ek türü izin listesiyle sınırlıdır, herkese açık kayıt yoktur vb. kurallar orada).
 
 Oturum başında: `DURUM.md` oku; konu açılırsa yalnızca ilgili dosyayı. Kararlar ve bulgular DURUM.md'ye kopyalanmaz, işaret edilir.

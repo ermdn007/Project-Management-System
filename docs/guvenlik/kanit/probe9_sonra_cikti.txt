@@ -1,0 +1,10 @@
+# probe9 SONRA (B-07 dÃ¼zeltmesinden sonra): Ã§alÄ±ÅŸma aÄŸacÄ±, izole lab. Ã–NCE durumu iÃ§in bkz. probe7_dev_cikti.txt (html/.exe/tÃ¼r taklidi kabul ediliyordu)
+sayfa.html                 istemci türü=text/html                  -> 400 | Bu dosya türüne izin verilmiyor. Ýzin verilenler: .png, .jpg, .jpeg, .gif, .webp, .mp4, .webm, .pdf, .doc, .xls, .ppt, .docx, .xlsx, .pptx, .zip, .txt, .csv.
+kotu.exe                   istemci türü=application/x-msdownload   -> 400 | Bu dosya türüne izin verilmiyor. Ýzin verilenler: .png, .jpg, .jpeg, .gif, .webp, .mp4, .webm, .pdf, .doc, .xls, .ppt, .docx, .xlsx, .pptx, .zip, .txt, .csv.
+resim.svg                  istemci türü=image/svg+xml              -> 400 | Bu dosya türüne izin verilmiyor. Ýzin verilenler: .png, .jpg, .jpeg, .gif, .webp, .mp4, .webm, .pdf, .doc, .xls, .ppt, .docx, .xlsx, .pptx, .zip, .txt, .csv.
+sahte.png (içerik .exe)    istemci türü=image/png                  -> 400 | Dosya içeriði uzantýsýyla uyuþmuyor.
+gercek.png                 istemci türü=application/x-whatever     -> 200 | sunucu türü=image/png
+rapor.pdf                  istemci türü=text/html                  -> 200 | sunucu türü=application/pdf
+not.txt                    istemci türü=image/png                  -> 200 | sunucu türü=text/plain
+uzantisiz                  istemci türü=text/plain                 -> 400 | Bu dosya türüne izin verilmiyor. Ýzin verilenler: .png, .jpg, .jpeg, .gif, .webp, .mp4, .webm, .pdf, .doc, .xls, .ppt, .docx, .xlsx, .pptx, .zip, .txt, .csv.
+a.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx istemci türü=text/plain                 -> 400 | Bu dosya türüne izin verilmiyor. Ýzin verilenler: .png, .jpg, .jpeg, .gif, .webp, .mp4, .webm, .pdf, .doc, .xls, .ppt, .docx, .xlsx, .pptx, .zip, .txt, .csv.
