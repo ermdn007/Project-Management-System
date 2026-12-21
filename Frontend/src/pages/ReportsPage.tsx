@@ -10,6 +10,7 @@ import type { TagReportItem } from '../features/tags/types'
 import TaskReportModal from '../features/taskReports/TaskReportModal'
 import * as taskReportsApi from '../features/taskReports/taskReportsApi'
 import type { TaskReportDetail, TaskReportSummary } from '../features/taskReports/types'
+import { dateLocale } from '../lib/dateLocale'
 
 export default function ReportsPage() {
   const { t } = useTranslation()
@@ -30,7 +31,7 @@ export default function ReportsPage() {
   }, [])
 
   function formatDateTime(value: string) {
-    return new Date(value).toLocaleString('tr-TR', {
+    return new Date(value).toLocaleString(dateLocale(), {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',

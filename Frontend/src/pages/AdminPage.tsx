@@ -9,11 +9,12 @@ import * as usersApi from '../features/users/usersApi'
 import CreateUserForm from '../features/users/CreateUserForm'
 import { displayName } from '../lib/userDisplay'
 import { ROLE_LABEL_KEYS } from '../lib/roleLabels'
+import { dateLocale } from '../lib/dateLocale'
 
 const ASSIGNABLE_ROLES: Role[] = ['TamYetki', 'CalismaYetkisi', 'Ziyaretci']
 
 function formatDatePart(value: string) {
-  return new Date(value).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+  return new Date(value).toLocaleDateString(dateLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
 
 export default function AdminPage() {

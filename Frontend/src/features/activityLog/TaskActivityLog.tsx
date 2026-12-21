@@ -7,6 +7,7 @@ import { deriveTaskSection, scrollToTaskSection } from '../../lib/taskSection'
 import ActivityEntryList from './ActivityEntryList'
 import * as activityLogApi from './activityLogApi'
 import type { ActivityLogEntry } from './types'
+import { dateLocale } from '../../lib/dateLocale'
 
 const PAGE_SIZE = 20
 
@@ -68,7 +69,7 @@ export default function TaskActivityLog({ taskId }: Props) {
   }
 
   function formatTime(value: string) {
-    return new Date(value).toLocaleString('tr-TR', {
+    return new Date(value).toLocaleString(dateLocale(), {
       hour: '2-digit',
       minute: '2-digit',
       hour12: timeFormat === '12',
@@ -76,7 +77,7 @@ export default function TaskActivityLog({ taskId }: Props) {
   }
 
   function dateLabel(value: string) {
-    return new Date(value).toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' })
+    return new Date(value).toLocaleDateString(dateLocale(), { day: '2-digit', month: 'long', year: 'numeric' })
   }
 
   // Already on the right task here, so "go to the change" means scrolling this same

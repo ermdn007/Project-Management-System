@@ -5,6 +5,7 @@ import { paletteSwatch } from '../../lib/colorAdapt'
 import { displayName } from '../../lib/userDisplay'
 import { PRIORITY_LABELS } from '../tasks/types'
 import type { TaskReportDetail } from './types'
+import { dateLocale } from '../../lib/dateLocale'
 
 interface Props {
   report: TaskReportDetail
@@ -34,7 +35,7 @@ export default function TaskReportModal({ report, onClose }: Props) {
   }
 
   function formatDateTime(value: string) {
-    return new Date(value).toLocaleString('tr-TR', {
+    return new Date(value).toLocaleString(dateLocale(), {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',

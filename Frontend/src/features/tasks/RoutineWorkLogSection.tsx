@@ -10,6 +10,7 @@ import NoteAttachments from './NoteAttachments'
 import * as routineWorkLogApi from './routineWorkLogApi'
 import * as tasksApi from './tasksApi'
 import type { ResolutionEntry, RoutineWorkLog, TaskItem, TaskNote, UserSummary } from './types'
+import { dateLocale } from '../../lib/dateLocale'
 
 interface Props {
   taskId: number
@@ -33,7 +34,7 @@ function ResolutionList({ resolutions }: { resolutions: ResolutionEntry[] }) {
   if (resolutions.length === 0) return null
 
   function formatDateTime(value: string) {
-    return new Date(value).toLocaleString('tr-TR', {
+    return new Date(value).toLocaleString(dateLocale(), {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -264,7 +265,7 @@ function LogNotes({
   const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null)
 
   function formatDateTime(value: string) {
-    return new Date(value).toLocaleString('tr-TR', {
+    return new Date(value).toLocaleString(dateLocale(), {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -503,7 +504,7 @@ export default function RoutineWorkLogSection({
   const [deleteLogTargetId, setDeleteLogTargetId] = useState<number | null>(null)
 
   function formatDateTime(value: string) {
-    return new Date(value).toLocaleString('tr-TR', {
+    return new Date(value).toLocaleString(dateLocale(), {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',

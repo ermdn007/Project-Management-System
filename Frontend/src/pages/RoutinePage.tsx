@@ -12,6 +12,7 @@ import { displayName } from '../lib/userDisplay'
 import type { Status, TaskItem, TaskPayload, UserSummary } from '../features/tasks/types'
 import { useTaskOrder } from '../features/tasks/useTaskOrder'
 import * as usersApi from '../features/users/usersApi'
+import { dateLocale } from '../lib/dateLocale'
 
 export default function RoutinePage() {
   const { t } = useTranslation()
@@ -163,7 +164,7 @@ export default function RoutinePage() {
                       </Link>
                       <span className="hidden shrink-0 text-xs text-gray-400 dark:text-gray-500 sm:inline">
                         {task.resolvedBy ? displayName(task.resolvedBy) : '—'}
-                        {task.resolvedAt ? ` · ${new Date(task.resolvedAt).toLocaleDateString('tr-TR')}` : ''}
+                        {task.resolvedAt ? ` · ${new Date(task.resolvedAt).toLocaleDateString(dateLocale())}` : ''}
                       </span>
                       <Link
                         to={`/tasks/${task.id}`}

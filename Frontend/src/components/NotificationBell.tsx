@@ -7,6 +7,7 @@ import { NOTIFICATION_CATEGORY_STYLES } from '../features/notifications/notifica
 import * as notificationsApi from '../features/notifications/notificationsApi'
 import type { Notification } from '../features/notifications/types'
 import { deriveTaskSection } from '../lib/taskSection'
+import { dateLocale } from '../lib/dateLocale'
 
 const POLL_INTERVAL_MS = 30000
 
@@ -22,7 +23,7 @@ function formatRelative(value: string, t: TFunction) {
   const diffDay = Math.floor(diffHour / 24)
   if (diffDay === 1) return t('notifications.time.yesterday')
   if (diffDay < 7) return t('notifications.time.daysAgo', { count: diffDay })
-  return new Date(value).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+  return new Date(value).toLocaleDateString(dateLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
 
 export default function NotificationBell() {

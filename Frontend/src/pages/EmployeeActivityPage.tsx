@@ -12,6 +12,7 @@ import type { UserPermission } from '../features/tasks/types'
 import { displayName, initials } from '../lib/userDisplay'
 import { ROLE_LABELS } from '../lib/roleLabels'
 import { deriveTaskSection } from '../lib/taskSection'
+import { dateLocale } from '../lib/dateLocale'
 
 const PAGE_SIZE = 50
 
@@ -88,7 +89,7 @@ export default function EmployeeActivityPage() {
   }
 
   function formatTime(value: string) {
-    return new Date(value).toLocaleString('tr-TR', {
+    return new Date(value).toLocaleString(dateLocale(), {
       hour: '2-digit',
       minute: '2-digit',
       hour12: timeFormat === '12',
@@ -96,7 +97,7 @@ export default function EmployeeActivityPage() {
   }
 
   function dateLabel(value: string) {
-    return new Date(value).toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' })
+    return new Date(value).toLocaleDateString(dateLocale(), { day: '2-digit', month: 'long', year: 'numeric' })
   }
 
   function openDateFilter() {

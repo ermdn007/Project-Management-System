@@ -6,6 +6,7 @@ import DateField from '../components/DateField'
 import { useDateFormat } from '../context/DateFormatContext'
 import * as trashApi from '../features/trash/trashApi'
 import type { TrashItem, TrashItemType } from '../features/trash/types'
+import { dateLocale } from '../lib/dateLocale'
 
 const TYPE_ICON: Record<TrashItemType, LucideIcon> = {
   Task: ClipboardList,
@@ -208,7 +209,7 @@ export default function TrashPage() {
   }, [])
 
   function formatDateTime(value: string) {
-    return new Date(value).toLocaleString('tr-TR', {
+    return new Date(value).toLocaleString(dateLocale(), {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',

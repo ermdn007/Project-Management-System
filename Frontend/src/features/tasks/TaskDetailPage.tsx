@@ -29,6 +29,7 @@ import { TableUndoProvider, UndoButton } from '../customtable/TableUndoContext'
 import TaskReportModal from '../taskReports/TaskReportModal'
 import * as taskReportsApi from '../taskReports/taskReportsApi'
 import type { TaskReportDetail } from '../taskReports/types'
+import { dateLocale } from '../../lib/dateLocale'
 
 export default function TaskDetailPage() {
   const { t } = useTranslation()
@@ -105,7 +106,7 @@ export default function TaskDetailPage() {
   }
 
   function formatDateTime(value: string) {
-    return new Date(value).toLocaleString('tr-TR', {
+    return new Date(value).toLocaleString(dateLocale(), {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',

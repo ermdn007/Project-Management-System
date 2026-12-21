@@ -7,6 +7,7 @@ import { useDateFormat } from '../../context/DateFormatContext'
 import NoteAttachments from './NoteAttachments'
 import * as taskNotesApi from './taskNotesApi'
 import type { TaskNote } from './types'
+import { dateLocale } from '../../lib/dateLocale'
 
 interface Props {
   taskId: number
@@ -32,7 +33,7 @@ export default function TaskNotesSection({ taskId, userId, taskResolved, isAdmin
   const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null)
 
   function formatDateTime(value: string) {
-    return new Date(value).toLocaleString('tr-TR', {
+    return new Date(value).toLocaleString(dateLocale(), {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
