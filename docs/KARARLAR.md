@@ -4,6 +4,9 @@ Geliştiricinin kararları ve nedenleri; yeni karar en üste. Karar alındığı
 
 ## 21 Aralık 2026
 
+- **Güvenlik düzeltmeleri ana dalda** (ayrı `security-lab` dalı yok; bulgular yeterli).
+- **Kayıt (B-01):** herkese açık kayıt kaldırıldı; hesabı Admin açar ve ilk parolayı kişiye iletir (kurumsal kullanım, e-posta / doğrulama altyapısı gerekmesin). İlk Admin yapılandırmadan. Parola ≥ 10 karakter (en çok 72 bayt: BCrypt sınırı); giriş ucuna IP başına dakikada 10 deneme; hesap kilidi bilerek yok.
+
 - **Canlıya çıkış şimdilik yok.** Proje iki ders için hazırlanıyor; canlı / satış ihtimali sonra düşünülür. `CLAUDE.md` ve hafızadaki "production readiness" sırası (Postgres, dağıtım, yedek zamanlama) **beklemede**; ders işi önce.
 - **Design Engineering Project:** hoca projeyi zaten beğendi, ek iş yok. Tek eksik: **İngilizce dil seçeneği** (arayüze).
 - **COEN423 Security of Computer Systems & Networks:** **Option 3 (Web Application Security Analysis)**, **bireysel**. Teslim tarihini geliştirici takip ediyor. Gereksinimler: `docs/guvenlik/PLAN.md`.

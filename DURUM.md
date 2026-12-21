@@ -31,12 +31,14 @@ Yeni oturum yalnızca bu dosya + `CLAUDE.md` ile kaldığı yerden devam edebilm
 
 ## Sıradaki iş
 
-**Güvenlik projesi, 2. adım yapıldı (21 Aralık):** izole lab örneğinde doğrulama turu; sonuçlar `docs/guvenlik/BULGULAR.md` (B-01…B-08 doğrulandı, IDOR tahmini çürüdü).
-Lab: `localhost:5199`, boş DB, scratchpad'de (geçici; gerekirse betiği yeniden kur: `dotnet ef database update --connection ...` + `ConnectionStrings__Default`, `Jwt__Key` ortam değişkenleriyle `dotnet run --no-launch-profile`). **Gerçek `projetakip.db` kullanılmaz.** Test yüklemeleri `Backend/Uploads`'a düşer, işten sonra silinir.
+Test yüklemeleri `Backend/Uploads`'a düşer, işten sonra silinir.
+
+**Bitti (21 Aralık):** B-02, B-03, B-01 düzeltildi, test (backend 200/200), build, lab ölçümü ve tarayıcı denemesi tamam; kanıt `docs/guvenlik/kanit/probe2_*`, ayrıntı `docs/guvenlik/BULGULAR.md`. Lab (5174 / 5199) kapatıldı; gerekirse yeniden kurma: `dotnet ef database update --connection <yol>` + ortam değişkenleri (`ConnectionStrings__Default`, `Jwt__Key`, `Bootstrap__AdminEmail/Password`, `Cors__FrontendOrigin`) ile `dotnet run --no-launch-profile`. **Gerçek `projetakip.db` kullanılmaz.**
 
 Sıradaki:
+0. B-09 (parola değiştirme yok): geliştiriciye sorulacak, eklensin mi (backend `PUT /api/users/me/password` + Profil sayfası).
 1. Kalan denemeler (BULGULAR "Henüz denenmedi"): XSS, Excel içe aktarma, yatay yetki, hata sızması; ZAP kurulumu geliştiriciye sorulacak (Java var, Docker yok).
-2. Risk tablosu (`docs/guvenlik/RISK_TABLOSU.md`, olasılık × etki), düzeltmelerin kapsamı için geliştiriciye sorulacaklar: ana dal mı `security-lab` dalı mı, kayıt akışı (B-01) bilerek mi, parola politikası / hız sınırı eklensin mi.
+2. Kalan bulgular (B-04 token iptali, B-05 token URL'de, B-06 başlıklar, B-07 dosya türü, B-08 bağımlılıklar) için sıra / kapsam geliştiriciyle konuşulur; sonra risk tablosu (`docs/guvenlik/RISK_TABLOSU.md`, olasılık × etki).
 3. Düzelt, önce/sonra ölç, test ekle; sonra rapor (İngilizce PDF) + sunum; İngilizce dil seçeneği (kütüphane seçimi öncesi sorulur).
 
 Bekleyen (ders işi sonrası): tarih aralığı kontrolü (UI'ye bakıp sorulacak), Postgres/Docker, dağıtım.

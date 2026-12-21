@@ -15,6 +15,15 @@ Puanlama (olasılık × etki) risk tablosu açılınca oraya girer; buradaki "et
 - **B-07 Dosya yüklemede tür denetimi yok.** `secret.html` (`text/html`, içinde `<script>`) kabul edildi; `ContentType` istemciden alınıp saklanıyor. Hafifletici: indirme `Content-Disposition: attachment` ile veriliyor, tarayıcıda doğrudan çalışmaz.
 - **B-08 Zafiyetli bağımlılıklar.** `npm audit`: 7 uyarı (1 kritik: `vite`; 5 yüksek: `axios`, `follow-redirects`, `react-router`, `source-map-js`, `xlsx`; 1 orta: `react-router-dom`). `xlsx` için düzeltme yok ve `CustomTableEditor.tsx` içinde kullanılıyor (Excel içe aktarma). NuGet: geçişli `SQLitePCLRaw.lib.e_sqlite3 2.1.10` (yüksek). Kullanılabilirlik / gerçek etki **doğrulanmadı** (`vite` büyük olasılıkla yalnız geliştirme sunucusunu ilgilendirir; varsayım).
 
+- **B-09 (yeni, kod okuması).** Kullanıcı kendi parolasını değiştiremiyor: backend'de ve arayüzde parola değiştirme akışı yok. B-01 çözümünde hesabı Admin açıp ilk parolayı kişiye ilettiği için Admin o kişinin parolasını bilir ve kişi bunu değiştiremez. Yönetici-bilinen kalıcı parola, denetim izi (kim ne yaptı) güvenilirliğini zayıflatır.
+
+## Düzeltme durumu (21 Aralık 2026)
+
+- **B-02:** düzeltildi ve commitlendi (`626f100`); `AccountInputValidator`, 11 yeni test. Lab: 4 geçersiz girdi → 400.
+- **B-03:** `login` ucuna IP başına dakikada 10 deneme (`RateLimit:LoginPerMinute`); lab: 60 yanlış denemede 8 × 401 sonra 52 × 429, doğru parola da sınır doluyken 429. Otomatik test yok (projede entegrasyon testi altyapısı yok), kanıt lab ölçümü. **Sınırı:** aynı IP'yi paylaşan (NAT / vekil) kullanıcılar birbirini etkiler; hesap bazlı kilit bilerek eklenmedi (başkasının hesabını kilitleme riski).
+- **B-01:** herkese açık `/api/auth/register` kaldırıldı (lab: 404); hesabı yalnız Admin açar (`POST /api/users`: Admin dışı 403, token yok 401, Admin rolü verilemez 400, tekrar e-posta 409); ilk Admin `Bootstrap:AdminEmail/AdminPassword` yapılandırmasından, yalnız boş veritabanında. 10 yeni test. Arayüz: kayıt sayfası silindi, Yönetim sayfasına "Kullanıcı ekle" formu eklendi; **tarayıcıda denendi** (lab, 21 Aralık): `/register` girişe yönleniyor, çift e-posta uyarısı, backend doğrulama mesajı (`a@b`), başarılı oluşturma + liste güncellenmesi, yeni hesapla giriş, yönetici olmayanda Yönetim menüsü yok ve `/admin` ana sayfaya dönüyor.
+- Kanıt: `kanit/probe2_duzeltme_sonrasi.py` + `kanit/probe2_cikti.txt`.
+
 ## Çürütülenler (iyi haber, raporda "savunma çalışıyor" olarak kullanılır)
 
 - **IDOR adayı (özel görevin ek dosyası):** yetkisiz kullanıcı özel görevi okuyamadı (404) ve ek indirmeyi deneyince 403 aldı; yanlış görev/not ID'siyle gerçek ek ID'si de 403. İlk tahmin yanlıştı.

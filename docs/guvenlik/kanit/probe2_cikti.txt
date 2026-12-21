@@ -1,0 +1,16 @@
+# probe2 çıktısı (düzeltmelerden SONRA): 21 Aralık 2026, çalışma ağacı (henüz commitlenmedi), izole lab, boş DB + Bootstrap yöneticisi
+B-01 POST /api/auth/register (was 200) => 404
+B-01 bootstrap admin login => (200, 'Admin')
+B-01 admin creates user => (200, 'CalismaYetkisi')
+B-01 new user logs in => 200
+B-01 non-admin POST /api/users => 403
+B-01 no token POST /api/users => 401
+B-01 admin creates Admin => 400
+B-01 duplicate email => 409
+B-02 password '1' => (400, 'Parola en az 10 karakter olmal�.')
+B-02 bad email => (400, 'Ge�erli bir e-posta adresi girin.')
+B-02 blank names => (400, 'Ad ve soyad bo� olamaz.')
+B-02 73-byte password => (400, 'Parola en fazla 72 bayt (yakla��k 72 karakter) olabilir.')
+B-03 60 wrong logins => {401: 8, 429: 52}
+B-03 first 12 codes => [401, 401, 401, 401, 401, 401, 401, 401, 429, 429, 429, 429]
+B-03 correct password while limited => 429
