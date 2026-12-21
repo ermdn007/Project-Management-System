@@ -80,6 +80,20 @@ def main():
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / f, dest)
 
+    # Kök .gitignore geliştiricinin özel not dosyalarının adlarını anar; pakete o bölüm olmadan girer.
+    gi = out / ".gitignore"
+    if gi.exists():
+        kept, skip = [], False
+        for line in gi.read_text(encoding="utf-8").splitlines():
+            if line.startswith("# Personal working notes"):
+                skip = True
+                continue
+            if skip and line.strip() == "":
+                skip = False
+            if not skip:
+                kept.append(line)
+        gi.write_text("\n".join(kept) + "\n", encoding="utf-8")
+
     if README_TEMPLATE.exists():
         shutil.copy2(README_TEMPLATE, out / "README.md")
     else:
