@@ -1,4 +1,4 @@
-import { api, fileUrl } from '../../lib/api'
+import { api } from '../../lib/api'
 import type { Attachment, TaskNote } from './types'
 
 export function getNotes(taskId: number) {
@@ -27,6 +27,6 @@ export function deleteAttachment(taskId: number, noteId: number, attachmentId: n
   return api.delete(`/api/tasks/${taskId}/notes/${noteId}/attachments/${attachmentId}`)
 }
 
-export function attachmentDownloadUrl(taskId: number, noteId: number, attachmentId: number) {
-  return fileUrl(`/api/tasks/${taskId}/notes/${noteId}/attachments/${attachmentId}/download`)
+export function attachmentDownloadPath(taskId: number, noteId: number, attachmentId: number) {
+  return `/api/tasks/${taskId}/notes/${noteId}/attachments/${attachmentId}/download`
 }

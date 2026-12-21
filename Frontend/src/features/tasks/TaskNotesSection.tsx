@@ -170,7 +170,7 @@ export default function TaskNotesSection({ taskId, userId, taskResolved, isAdmin
                       canUpload={isAuthor && editingId === note.id}
                       onUpload={(files) => handleUploadAttachments(note.id, files)}
                       onDelete={(attachmentId) => handleDeleteAttachment(note.id, attachmentId)}
-                      downloadUrl={(attachmentId) => taskNotesApi.attachmentDownloadUrl(taskId, note.id, attachmentId)}
+                      downloadPath={(attachmentId) => taskNotesApi.attachmentDownloadPath(taskId, note.id, attachmentId)}
                     />
 
                     {(canEditNote || canDeleteNote) && editingId !== note.id && (

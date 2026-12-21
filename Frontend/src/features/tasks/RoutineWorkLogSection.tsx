@@ -367,7 +367,7 @@ function LogNotes({
                   canUpload={isAuthor && editingId === note.id}
                   onUpload={(files) => handleUploadAttachments(note.id, files)}
                   onDelete={(attachmentId) => handleDeleteAttachment(note.id, attachmentId)}
-                  downloadUrl={(attachmentId) => routineWorkLogApi.logNoteAttachmentDownloadUrl(taskId, logId, note.id, attachmentId)}
+                  downloadPath={(attachmentId) => routineWorkLogApi.logNoteAttachmentDownloadPath(taskId, logId, note.id, attachmentId)}
                 />
                 {(canEditNote || canDeleteNote) && editingId !== note.id && (
                   <div className="flex justify-end gap-3">

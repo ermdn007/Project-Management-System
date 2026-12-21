@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react'
 import { FileText, Paperclip } from 'lucide-react'
+import { fetchFileBlob } from '../../lib/api'
+import { useBlobUrl } from './useBlobUrl'
 import type { Attachment } from './types'
 
 interface Props {
@@ -8,7 +10,7 @@ interface Props {
   canUpload: boolean
   onUpload: (files: FileList) => Promise<void>
   onDelete: (attachmentId: number) => Promise<void>
-  downloadUrl: (attachmentId: number) => string
+  downloadPath: (attachmentId: number) => string
 }
 
 function formatSize(bytes: number) {
@@ -17,7 +19,39 @@ function formatSize(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-export default function NoteAttachments({ attachments, canManage, canUpload, onUpload, onDelete, downloadUrl }: Props) {
+// Önizlenebilen ek (resim / video): dosya başlıkla indirilip blob adresiyle gösterilir (B-05).
+function MediaAttachment({ attachment, path, kind }: { attachment: Attachment; path: string; kind: 'image' | 'video' }) {
+  const { url, failed } = useBlobUrl(path)
+  const box = 'flex h-20 w-20 items-center justify-center rounded-md border border-gray-200 text-[10px] text-gray-400 dark:border-gray-700'
+
+  if (failed) return <div className={box}>Yüklenemedi</div>
+  if (!url) return <div className={box}>...</div>
+
+  return kind === 'image' ? (
+    <a href={url} target="_blank" rel="noreferrer">
+      <img
+        src={url}
+        alt={attachment.fileName}
+        className="h-20 w-20 rounded-md border border-gray-200 object-cover dark:border-gray-700"
+      />
+    </a>
+  ) : (
+    <video controls src={url} className="h-28 max-w-[10rem] rounded-md border border-gray-200 dark:border-gray-700" />
+  )
+}
+
+// Diğer dosyalar: tıklanınca başlıkla indirilir, blob adresiyle kaydedilir.
+async function downloadAttachment(path: string, fileName: string) {
+  const blob = await fetchFileBlob(path)
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+export default function NoteAttachments({ attachments, canManage, canUpload, onUpload, onDelete, downloadPath }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
 
@@ -44,30 +78,24 @@ export default function NoteAttachments({ attachments, canManage, canUpload, onU
           {attachments.map((a) => {
             const isImage = a.contentType.startsWith('image/') && a.contentType !== 'image/svg+xml'
             const isVideo = a.contentType.startsWith('video/')
-            const url = downloadUrl(a.id)
+            const path = downloadPath(a.id)
 
             return (
               <div key={a.id} className="group relative">
                 {isImage ? (
-                  <a href={url} target="_blank" rel="noreferrer">
-                    <img
-                      src={url}
-                      alt={a.fileName}
-                      className="h-20 w-20 rounded-md border border-gray-200 object-cover dark:border-gray-700"
-                    />
-                  </a>
+                  <MediaAttachment attachment={a} path={path} kind="image" />
                 ) : isVideo ? (
-                  <video controls src={url} className="h-28 max-w-[10rem] rounded-md border border-gray-200 dark:border-gray-700" />
+                  <MediaAttachment attachment={a} path={path} kind="video" />
                 ) : (
-                  <a
-                    href={url}
-                    download={a.fileName}
+                  <button
+                    type="button"
+                    onClick={() => downloadAttachment(path, a.fileName)}
                     className="flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2 py-1.5 text-xs text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
                   >
                     <FileText size={14} strokeWidth={2} className="shrink-0 text-gray-400 dark:text-gray-500" />
                     <span className="max-w-[8rem] truncate">{a.fileName}</span>
                     <span className="text-gray-400 dark:text-gray-500">({formatSize(a.sizeBytes)})</span>
-                  </a>
+                  </button>
                 )}
                 {canManage && (
                   <button

@@ -32,9 +32,9 @@ api.interceptors.response.use(
   },
 )
 
-// <img>/<video>/<a> tags can't attach an Authorization header, so file downloads
-// carry the JWT as a query param instead (backend accepts it only on that route).
-export function fileUrl(path: string) {
-  const token = localStorage.getItem('token')
-  return `${api.defaults.baseURL}${path}?access_token=${token ?? ''}`
+// B-05: dosyalar (ekler) Authorization başlığıyla indirilip Blob olarak alınır. Eskiden <img>/<video>
+// adresine ?access_token=<JWT> ekleniyordu; adres geçmişe ve sunucu günlüklerine düştüğü için kaldırıldı.
+export async function fetchFileBlob(path: string): Promise<Blob> {
+  const { data } = await api.get<Blob>(path, { responseType: 'blob' })
+  return data
 }

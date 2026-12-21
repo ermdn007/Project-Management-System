@@ -1,4 +1,4 @@
-import { api, fileUrl } from '../../lib/api'
+import { api } from '../../lib/api'
 import type { Attachment, RoutineWorkLog, TaskNote } from './types'
 
 export function getWorkLogs(taskId: number) {
@@ -58,6 +58,6 @@ export function deleteLogNoteAttachment(taskId: number, logId: number, noteId: n
   return api.delete(`/api/tasks/${taskId}/worklogs/${logId}/notes/${noteId}/attachments/${attachmentId}`)
 }
 
-export function logNoteAttachmentDownloadUrl(taskId: number, logId: number, noteId: number, attachmentId: number) {
-  return fileUrl(`/api/tasks/${taskId}/worklogs/${logId}/notes/${noteId}/attachments/${attachmentId}/download`)
+export function logNoteAttachmentDownloadPath(taskId: number, logId: number, noteId: number, attachmentId: number) {
+  return `/api/tasks/${taskId}/worklogs/${logId}/notes/${noteId}/attachments/${attachmentId}/download`
 }

@@ -87,9 +87,8 @@ builder.Services
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSection["Key"]!)),
         };
 
-        // <img>/<video>/<a> tags can't send an Authorization header, so attachment
-        // downloads accept the token via query string instead — scoped narrowly to
-        // that one path pattern, every other endpoint still requires the header.
+        // B-05: eskiden ek indirmede token adresteki ?access_token= ile kabul ediliyordu (adres geçmişe ve
+        // günlüklere düşer). Kaldırıldı: arayüz ekleri Authorization başlığıyla indirip Blob olarak gösterir.
         options.Events = new JwtBearerEvents
         {
             // B-04: imza ve süre geçerli olsa bile kullanıcı kaydıyla karşılaştır (iptal + güncel rol).
@@ -112,16 +111,6 @@ builder.Services
 
                     identity.AddClaim(new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role, currentRole.Value.ToString()));
                 }
-            },
-            OnMessageReceived = context =>
-            {
-                if (context.Request.Path.Value?.Contains("/attachments/") == true &&
-                    context.Request.Query.TryGetValue("access_token", out var token))
-                {
-                    context.Token = token;
-                }
-
-                return Task.CompletedTask;
             },
         };
     });
