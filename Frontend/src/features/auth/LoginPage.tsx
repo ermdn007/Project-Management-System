@@ -78,10 +78,7 @@ export default function LoginPage() {
         </button>
 
         <p className="text-center text-sm text-gray-500 dark:text-gray-400">
-          Hesabın yok mu?{' '}
-          <Link to="/register" className="font-medium text-gray-900 underline dark:text-gray-100">
-            Kayıt ol
-          </Link>
+          Hesabın yok mu? Hesabı yöneticin oluşturur ve sana iletir.
         </p>
         <p className="text-center text-xs text-gray-400 dark:text-gray-600">
           <Link to="/gizlilik" className="underline hover:text-gray-600 dark:hover:text-gray-400">

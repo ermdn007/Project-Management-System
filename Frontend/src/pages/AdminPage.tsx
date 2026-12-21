@@ -5,6 +5,7 @@ import DateField from '../components/DateField'
 import { useAuth, type Role } from '../context/AuthContext'
 import type { UserPermission } from '../features/tasks/types'
 import * as usersApi from '../features/users/usersApi'
+import CreateUserForm from '../features/users/CreateUserForm'
 import { displayName } from '../lib/userDisplay'
 import { ROLE_LABELS } from '../lib/roleLabels'
 
@@ -98,6 +99,8 @@ export default function AdminPage() {
           <p className="text-sm text-gray-500 dark:text-gray-400">Yükleniyor...</p>
         ) : (
           <>
+            <CreateUserForm onCreated={(created) => setUsers((prev) => [...prev, created])} />
+
             <div className="space-y-2 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
               <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Yetkilendir</h2>
               <p className="text-xs text-gray-500 dark:text-gray-400">

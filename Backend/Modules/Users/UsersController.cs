@@ -15,7 +15,8 @@ public class UsersController(
     AppDbContext db,
     ICurrentUserService currentUser,
     NotificationService notificationService,
-    ActivityLogService activityLog
+    ActivityLogService activityLog,
+    AuthService authService
 ) : ControllerBase
 {
     [HttpGet]
@@ -30,6 +31,31 @@ public class UsersController(
             .ToListAsync();
 
         return Ok(users);
+    }
+
+    // B-01: herkese açık kayıt yok; kurumda hesabı Admin açar, e-posta + ilk parolayı kişiye teslim eder.
+    [HttpPost]
+    [Authorize(Roles = "Admin")]
+    public async Task<ActionResult<UserPermissionResponse>> CreateUser(CreateUserApiRequest request)
+    {
+        var role = request.Role ?? Role.CalismaYetkisi;
+        if (role == Role.Admin)
+        {
+            return BadRequest("Bu ekrandan Admin hesabı oluşturulamaz.");
+        }
+
+        var user = await authService.CreateUserAsync(
+            new CreateUserRequest(request.Email, request.Password, request.FirstName, request.LastName, request.Phone),
+            role);
+        if (user is null)
+        {
+            return Conflict(new { message = "Bu e-posta adresi zaten kayıtlı." });
+        }
+
+        activityLog.Log(currentUser.UserId, $"{user.Email} için yeni kullanıcı hesabı oluşturdu.", ActivityCategory.Create);
+        await db.SaveChangesAsync();
+
+        return Ok(ToPermissionResponse(user));
     }
 
     [HttpGet("permissions")]

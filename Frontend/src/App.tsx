@@ -2,7 +2,6 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/AppLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 import LoginPage from './features/auth/LoginPage'
-import RegisterPage from './features/auth/RegisterPage'
 import TaskDetailPage from './features/tasks/TaskDetailPage'
 import ActivityPage from './pages/ActivityPage'
 import AdminPage from './pages/AdminPage'
@@ -21,7 +20,6 @@ function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
       <Route path="/gizlilik" element={<PrivacyNoticePage />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>

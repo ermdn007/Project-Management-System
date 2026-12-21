@@ -15,6 +15,9 @@ public record UserPermissionResponse(
 
 public record SetUserPermissionRequest(Role Role);
 
+// Admin'in hesap açma isteği; rol verilmezse Çalışma Yetkisi (Admin burada verilemez).
+public record CreateUserApiRequest(string Email, string Password, string FirstName, string LastName, string Phone, Role? Role);
+
 public record SetTemporaryPermissionRequest(Role Role, DateTime ExpiresAt);
 
 public record UserProfileResponse(

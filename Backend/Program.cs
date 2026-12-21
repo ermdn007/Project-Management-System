@@ -14,6 +14,7 @@ using Backend.Modules.Reports;
 using Backend.Modules.Trash;
 using Backend.Modules.Users;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -94,6 +95,24 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
+// B-03: giriş ucunda kaba kuvvet denemelerini yavaşlatır. İstemci IP'si başına sabit pencere;
+// IP başına sınırlandığı için bir saldırgan başkasının hesabını kilitleyemez (hesap kilidinin yan etkisi).
+// Ters vekil (reverse proxy) arkasında IP'nin doğru okunması için ForwardedHeaders gerekir (dağıtımda eklenecek).
+var loginPermitLimit = builder.Configuration.GetValue("RateLimit:LoginPerMinute", 10);
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("login", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = loginPermitLimit,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+            }));
+});
+
 var frontendOrigin = builder.Configuration["Cors:FrontendOrigin"]!;
 builder.Services.AddCors(options =>
 {
@@ -106,6 +125,27 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+// B-01: boş veritabanında ilk Admin yapılandırmadan (Bootstrap__AdminEmail / Bootstrap__AdminPassword,
+// gerçek değerler user-secrets / ortam değişkeninde; git'e girmez) oluşturulur. Veritabanı şeması
+// henüz yoksa (migration uygulanmamış) sessizce atlanır, uygulama açılışı bozulmaz.
+using (var scope = app.Services.CreateScope())
+{
+    var bootstrapAuth = scope.ServiceProvider.GetRequiredService<AuthService>();
+    try
+    {
+        var created = await bootstrapAuth.EnsureBootstrapAdminAsync(
+            app.Configuration["Bootstrap:AdminEmail"], app.Configuration["Bootstrap:AdminPassword"]);
+        if (created)
+        {
+            app.Logger.LogInformation("Bootstrap: ilk Admin hesabı oluşturuldu.");
+        }
+    }
+    catch (Microsoft.Data.Sqlite.SqliteException ex)
+    {
+        app.Logger.LogWarning(ex, "Bootstrap atlandı: veritabanı şeması hazır değil (dotnet ef database update).");
+    }
+}
 
 if (app.Environment.IsDevelopment())
 {
@@ -136,6 +176,7 @@ app.UseExceptionHandler(handler =>
 
 app.UseHttpsRedirection();
 app.UseCors();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

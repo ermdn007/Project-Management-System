@@ -14,6 +14,19 @@ export interface UserDataExport {
   activityLog: { message: string; category: string; createdAt: string }[]
 }
 
+export interface CreateUserInput {
+  email: string
+  password: string
+  firstName: string
+  lastName: string
+  phone: string
+  role: Role
+}
+
+export function createUser(input: CreateUserInput) {
+  return api.post<UserPermission>('/api/users', input)
+}
+
 export function getUsers() {
   return api.get<UserSummary[]>('/api/users')
 }

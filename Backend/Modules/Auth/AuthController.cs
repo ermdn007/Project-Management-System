@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Backend.Modules.Auth;
 
@@ -6,19 +7,8 @@ namespace Backend.Modules.Auth;
 [Route("api/auth")]
 public class AuthController(AuthService authService) : ControllerBase
 {
-    [HttpPost("register")]
-    public async Task<ActionResult<AuthResponse>> Register(RegisterRequest request)
-    {
-        var result = await authService.RegisterAsync(request);
-        if (result is null)
-        {
-            return Conflict(new { message = "Bu e-posta adresi zaten kayıtlı." });
-        }
-
-        return Ok(result);
-    }
-
     [HttpPost("login")]
+    [EnableRateLimiting("login")]
     public async Task<ActionResult<AuthResponse>> Login(LoginRequest request)
     {
         var result = await authService.LoginAsync(request);

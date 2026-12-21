@@ -9,7 +9,9 @@ namespace Backend.Modules.Auth;
 
 public class AuthService(AppDbContext db, IConfiguration config)
 {
-    public async Task<AuthResponse?> RegisterAsync(RegisterRequest request)
+    // B-01: kullanıcıyı yalnızca Admin oluşturur (UsersController) ya da ilk kurulumda
+    // EnsureBootstrapAdminAsync; herkese açık kayıt yok. E-posta zaten varsa null döner.
+    public async Task<User?> CreateUserAsync(CreateUserRequest request, Role role)
     {
         AccountInputValidator.Validate(request.Email, request.Password, request.FirstName, request.LastName, request.Phone);
 
@@ -19,13 +21,11 @@ public class AuthService(AppDbContext db, IConfiguration config)
             return null;
         }
 
-        var isFirstUser = !await db.Users.AnyAsync();
-
         var user = new User
         {
             Email = request.Email,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
-            Role = isFirstUser ? Role.Admin : Role.CalismaYetkisi,
+            Role = role,
             FirstName = request.FirstName.Trim(),
             LastName = request.LastName.Trim(),
         };
@@ -34,7 +34,21 @@ public class AuthService(AppDbContext db, IConfiguration config)
         db.Users.Add(user);
         await db.SaveChangesAsync();
 
-        return new AuthResponse(GenerateToken(user), user.Id, user.Email, user.Role);
+        return user;
+    }
+
+    // Boş veritabanında ilk Admin'i yapılandırmadan (Bootstrap:AdminEmail / AdminPassword) oluşturur.
+    // Kullanıcı varsa ya da ayar eksikse hiçbir şey yapmaz; true yalnızca hesap oluştuğunda döner.
+    public async Task<bool> EnsureBootstrapAdminAsync(string? email, string? password)
+    {
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password) || await db.Users.AnyAsync())
+        {
+            return false;
+        }
+
+        // Ad/soyad/telefon yer tutucudur; Admin profil sayfasından değiştirir.
+        var user = await CreateUserAsync(new CreateUserRequest(email, password, "Sistem", "Yöneticisi", "-"), Role.Admin);
+        return user is not null;
     }
 
     public async Task<AuthResponse?> LoginAsync(LoginRequest request)

@@ -6,39 +6,95 @@ namespace Backend.Tests;
 
 public class AuthServiceTests
 {
+    // B-01 (docs/guvenlik/BULGULAR.md): herkese açık kayıt ve "ilk kayıt Admin olur" kuralı
+    // kalktı; hesabı Admin açar, ilk Admin yapılandırmadan gelir.
     [Fact]
-    public async Task Register_FirstUser_BecomesAdmin()
+    public async Task CreateUser_UsesTheGivenRole_NeverAdminByDefault()
     {
         using var test = new TestDatabase();
         var auth = new AuthService(test.Db, TestConfig.Jwt());
 
-        var response = await auth.RegisterAsync(new RegisterRequest("first@test.local", "Password123!", "First", "User", "5551112233"));
+        var first = await auth.CreateUserAsync(new CreateUserRequest("first@test.local", "Password123!", "First", "User", "5551112233"), Role.CalismaYetkisi);
+        var second = await auth.CreateUserAsync(new CreateUserRequest("second@test.local", "Password123!", "Second", "User", "5551112244"), Role.Ziyaretci);
 
-        Assert.NotNull(response);
-        Assert.Equal(Role.Admin, response!.Role);
+        Assert.Equal(Role.CalismaYetkisi, first!.Role);
+        Assert.Equal(Role.Ziyaretci, second!.Role);
     }
 
     [Fact]
-    public async Task Register_SecondUser_IsNotAdmin()
+    public async Task CreateUser_StoresHashedPasswordAndPhone()
     {
         using var test = new TestDatabase();
         var auth = new AuthService(test.Db, TestConfig.Jwt());
 
-        await auth.RegisterAsync(new RegisterRequest("first@test.local", "Password123!", "First", "User", "5551112233"));
-        var second = await auth.RegisterAsync(new RegisterRequest("second@test.local", "Password123!", "Second", "User", "5551112244"));
+        var user = await auth.CreateUserAsync(new CreateUserRequest("a@test.local", "Password123!", " Ada ", "User", " 5551112233 "), Role.CalismaYetkisi);
 
-        Assert.NotNull(second);
-        Assert.Equal(Role.CalismaYetkisi, second!.Role);
+        var stored = test.Db.Users.Single(u => u.Id == user!.Id);
+        Assert.NotEqual("Password123!", stored.PasswordHash);
+        Assert.True(BCrypt.Net.BCrypt.Verify("Password123!", stored.PasswordHash));
+        Assert.Equal("Ada", stored.FirstName);
+        Assert.Equal("5551112233", test.Db.Set<UserPhoneNumber>().Single(n => n.UserId == stored.Id).Number);
     }
 
     [Fact]
-    public async Task Register_DuplicateEmail_ReturnsNull()
+    public async Task EnsureBootstrapAdmin_EmptyDatabase_CreatesAdminThatCanLogIn()
     {
         using var test = new TestDatabase();
         var auth = new AuthService(test.Db, TestConfig.Jwt());
 
-        await auth.RegisterAsync(new RegisterRequest("dup@test.local", "Password123!", "First", "User", "5551112233"));
-        var second = await auth.RegisterAsync(new RegisterRequest("dup@test.local", "Password123!", "Second", "User", "5551112244"));
+        var created = await auth.EnsureBootstrapAdminAsync("root@test.local", "Password123!");
+
+        Assert.True(created);
+        var login = await auth.LoginAsync(new LoginRequest("root@test.local", "Password123!"));
+        Assert.Equal(Role.Admin, login!.Role);
+    }
+
+    [Fact]
+    public async Task EnsureBootstrapAdmin_WhenUsersExist_DoesNothing()
+    {
+        using var test = new TestDatabase();
+        var auth = new AuthService(test.Db, TestConfig.Jwt());
+        await auth.CreateUserAsync(new CreateUserRequest("first@test.local", "Password123!", "First", "User", "5551112233"), Role.CalismaYetkisi);
+
+        var created = await auth.EnsureBootstrapAdminAsync("root@test.local", "Password123!");
+
+        Assert.False(created);
+        Assert.Equal(1, test.Db.Users.Count());
+    }
+
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("root@test.local", null)]
+    [InlineData("", "Password123!")]
+    public async Task EnsureBootstrapAdmin_WithoutConfig_DoesNothing(string? email, string? password)
+    {
+        using var test = new TestDatabase();
+        var auth = new AuthService(test.Db, TestConfig.Jwt());
+
+        var created = await auth.EnsureBootstrapAdminAsync(email, password);
+
+        Assert.False(created);
+        Assert.False(test.Db.Users.Any());
+    }
+
+    [Fact]
+    public async Task EnsureBootstrapAdmin_WeakPassword_Throws()
+    {
+        using var test = new TestDatabase();
+        var auth = new AuthService(test.Db, TestConfig.Jwt());
+
+        await Assert.ThrowsAsync<ValidationException>(() => auth.EnsureBootstrapAdminAsync("root@test.local", "short"));
+        Assert.False(test.Db.Users.Any());
+    }
+
+    [Fact]
+    public async Task CreateUser_DuplicateEmail_ReturnsNull()
+    {
+        using var test = new TestDatabase();
+        var auth = new AuthService(test.Db, TestConfig.Jwt());
+
+        await auth.CreateUserAsync(new CreateUserRequest("dup@test.local", "Password123!", "First", "User", "5551112233"), Role.CalismaYetkisi);
+        var second = await auth.CreateUserAsync(new CreateUserRequest("dup@test.local", "Password123!", "Second", "User", "5551112244"), Role.CalismaYetkisi);
 
         Assert.Null(second);
     }
@@ -48,7 +104,7 @@ public class AuthServiceTests
     {
         using var test = new TestDatabase();
         var auth = new AuthService(test.Db, TestConfig.Jwt());
-        await auth.RegisterAsync(new RegisterRequest("user@test.local", "CorrectPassword1!", "First", "User", "5551112233"));
+        await auth.CreateUserAsync(new CreateUserRequest("user@test.local", "CorrectPassword1!", "First", "User", "5551112233"), Role.CalismaYetkisi);
 
         var result = await auth.LoginAsync(new LoginRequest("user@test.local", "WrongPassword"));
 
@@ -60,7 +116,7 @@ public class AuthServiceTests
     {
         using var test = new TestDatabase();
         var auth = new AuthService(test.Db, TestConfig.Jwt());
-        await auth.RegisterAsync(new RegisterRequest("user@test.local", "CorrectPassword1!", "First", "User", "5551112233"));
+        await auth.CreateUserAsync(new CreateUserRequest("user@test.local", "CorrectPassword1!", "First", "User", "5551112233"), Role.CalismaYetkisi);
 
         var result = await auth.LoginAsync(new LoginRequest("user@test.local", "CorrectPassword1!"));
 
@@ -75,7 +131,7 @@ public class AuthServiceTests
     {
         using var test = new TestDatabase();
         var auth = new AuthService(test.Db, TestConfig.Jwt());
-        var registered = await auth.RegisterAsync(new RegisterRequest("erased@test.local", "CorrectPassword1!", "First", "User", "5551112233"));
+        var registered = await auth.CreateUserAsync(new CreateUserRequest("erased@test.local", "CorrectPassword1!", "First", "User", "5551112233"), Role.CalismaYetkisi);
 
         var user = await test.Db.Users.FindAsync(registered!.Id);
         user!.AnonymizedAt = DateTime.UtcNow;
@@ -91,25 +147,25 @@ public class AuthServiceTests
     [Theory]
     [InlineData("1")]
     [InlineData("short123")]
-    public async Task Register_ShortPassword_Throws(string password)
+    public async Task CreateUser_ShortPassword_Throws(string password)
     {
         using var test = new TestDatabase();
         var auth = new AuthService(test.Db, TestConfig.Jwt());
 
         await Assert.ThrowsAsync<ValidationException>(() =>
-            auth.RegisterAsync(new RegisterRequest("a@test.local", password, "First", "User", "5551112233")));
+            auth.CreateUserAsync(new CreateUserRequest("a@test.local", password, "First", "User", "5551112233"), Role.CalismaYetkisi));
         Assert.False(test.Db.Users.Any());
     }
 
     [Fact]
-    public async Task Register_PasswordOver72Bytes_Throws()
+    public async Task CreateUser_PasswordOver72Bytes_Throws()
     {
         using var test = new TestDatabase();
         var auth = new AuthService(test.Db, TestConfig.Jwt());
 
         // BCrypt yalnızca ilk 72 baytı kullanır; fazlası sessizce yok sayılırdı.
         await Assert.ThrowsAsync<ValidationException>(() =>
-            auth.RegisterAsync(new RegisterRequest("a@test.local", new string('x', 73), "First", "User", "5551112233")));
+            auth.CreateUserAsync(new CreateUserRequest("a@test.local", new string('x', 73), "First", "User", "5551112233"), Role.CalismaYetkisi));
     }
 
     [Theory]
@@ -117,35 +173,35 @@ public class AuthServiceTests
     [InlineData("a@b")]
     [InlineData("a b@test.local")]
     [InlineData("")]
-    public async Task Register_InvalidEmail_Throws(string email)
+    public async Task CreateUser_InvalidEmail_Throws(string email)
     {
         using var test = new TestDatabase();
         var auth = new AuthService(test.Db, TestConfig.Jwt());
 
         await Assert.ThrowsAsync<ValidationException>(() =>
-            auth.RegisterAsync(new RegisterRequest(email, "Password123!", "First", "User", "5551112233")));
+            auth.CreateUserAsync(new CreateUserRequest(email, "Password123!", "First", "User", "5551112233"), Role.CalismaYetkisi));
     }
 
     [Theory]
     [InlineData(" ", "User", "5551112233")]
     [InlineData("First", "", "5551112233")]
     [InlineData("First", "User", "  ")]
-    public async Task Register_BlankNameOrPhone_Throws(string first, string last, string phone)
+    public async Task CreateUser_BlankNameOrPhone_Throws(string first, string last, string phone)
     {
         using var test = new TestDatabase();
         var auth = new AuthService(test.Db, TestConfig.Jwt());
 
         await Assert.ThrowsAsync<ValidationException>(() =>
-            auth.RegisterAsync(new RegisterRequest("a@test.local", "Password123!", first, last, phone)));
+            auth.CreateUserAsync(new CreateUserRequest("a@test.local", "Password123!", first, last, phone), Role.CalismaYetkisi));
     }
 
     [Fact]
-    public async Task Register_ValidInput_StillSucceeds()
+    public async Task CreateUser_ValidInput_StillSucceeds()
     {
         using var test = new TestDatabase();
         var auth = new AuthService(test.Db, TestConfig.Jwt());
 
-        var response = await auth.RegisterAsync(new RegisterRequest("Valid.Name@test.local", "Password123!", "First", "User", "5551112233"));
+        var response = await auth.CreateUserAsync(new CreateUserRequest("Valid.Name@test.local", "Password123!", "First", "User", "5551112233"), Role.CalismaYetkisi);
 
         Assert.NotNull(response);
     }

@@ -20,7 +20,7 @@ public class UsersControllerTests
         test.Db.SaveChanges();
 
         var currentUser = new FakeCurrentUserService { UserId = adminId, Role = Role.Admin };
-        var controller = new UsersController(test.Db, currentUser, new NotificationService(test.Db), new ActivityLogService(test.Db));
+        var controller = new UsersController(test.Db, currentUser, new NotificationService(test.Db), new ActivityLogService(test.Db), new AuthService(test.Db, TestConfig.Jwt()));
         return (test, controller, currentUser);
     }
 
@@ -126,5 +126,52 @@ public class UsersControllerTests
         var summaries = Assert.IsType<List<UserSummary>>(ok.Value);
         Assert.Contains(summaries, u => u.Id == active.Id);
         Assert.DoesNotContain(summaries, u => u.Id == erased.Id);
+    }
+
+    // B-01: hesabı Admin açar ve teslim eder; herkese açık kayıt ucu yok.
+    [Fact]
+    public async Task CreateUser_AsAdmin_CreatesAccountWithRequestedRole()
+    {
+        var (test, controller, _) = Setup();
+
+        var result = await controller.CreateUser(new CreateUserApiRequest("new@test.local", "Password123!", "Yeni", "Kisi", "5551112233", Role.TamYetki));
+
+        var ok = Assert.IsType<OkObjectResult>(result.Result);
+        var created = Assert.IsType<UserPermissionResponse>(ok.Value);
+        Assert.Equal(Role.TamYetki, created.Role);
+        Assert.Contains(test.Db.Users, u => u.Email == "new@test.local");
+        Assert.Contains(test.Db.ActivityLogs, l => l.UserId == 9999 && l.Category == ActivityCategory.Create);
+    }
+
+    [Fact]
+    public async Task CreateUser_DefaultsToWorkAccessRole()
+    {
+        var (test, controller, _) = Setup();
+
+        await controller.CreateUser(new CreateUserApiRequest("new@test.local", "Password123!", "Yeni", "Kisi", "5551112233", null));
+
+        Assert.Equal(Role.CalismaYetkisi, test.Db.Users.Single(u => u.Email == "new@test.local").Role);
+    }
+
+    [Fact]
+    public async Task CreateUser_CannotCreateAnotherAdmin()
+    {
+        var (test, controller, _) = Setup();
+
+        var result = await controller.CreateUser(new CreateUserApiRequest("new@test.local", "Password123!", "Yeni", "Kisi", "5551112233", Role.Admin));
+
+        Assert.IsType<BadRequestObjectResult>(result.Result);
+        Assert.DoesNotContain(test.Db.Users, u => u.Email == "new@test.local");
+    }
+
+    [Fact]
+    public async Task CreateUser_DuplicateEmail_ReturnsConflict()
+    {
+        var (test, controller, _) = Setup();
+        await AddUserAsync(test, email: "dup@test.local");
+
+        var result = await controller.CreateUser(new CreateUserApiRequest("dup@test.local", "Password123!", "Yeni", "Kisi", "5551112233", null));
+
+        Assert.IsType<ConflictObjectResult>(result.Result);
     }
 }
