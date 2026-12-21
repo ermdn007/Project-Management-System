@@ -3,7 +3,7 @@
 # ZAP taşınabilir sürümü (ZAP_2.17.1_Core.zip, resmi GitHub sürümü) ZAP_DIR altında açılmış olmalı.
 # Kullanım (repo kökünden, Git Bash): sh docs/guvenlik/kanit/zap_calistir.sh
 # Çıktı: ZAP_OUT (varsayılan: bu klasörün zap_cikti/ altı). Aktif tarama lab verisini değiştirir.
-ZAP_DIR="${ZAP_DIR:-C:/Users/erdem/zap-tools/zap/ZAP_2.17.1}"
+ZAP_DIR="${ZAP_DIR:-$HOME/zap-tools/zap/ZAP_2.17.1}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 export ZAP_OUT="${ZAP_OUT:-$HERE/zap_cikti}"
 mkdir -p "$ZAP_OUT"

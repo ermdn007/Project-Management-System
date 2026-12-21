@@ -19,3 +19,4 @@ Geliştiricinin kararları ve nedenleri; yeni karar en üste. Karar alındığı
 - **COEN423 Security of Computer Systems & Networks:** **Option 3 (Web Application Security Analysis)**, **bireysel**. Teslim tarihini geliştirici takip ediyor. Gereksinimler: `docs/guvenlik/PLAN.md`.
 - **Dosya düzeni ilkesi:** her bilginin tek evi var; dosya yalnızca ilk kaydı olunca açılır (boş iskelet yok); yeni konu çıkarsa `docs/<konu>/` o zaman açılır. Harita: `CLAUDE.md` "Kayıt haritası".
 - Oturum kayıtları (`~/.claude/projects/...jsonl`) Claude Code'un kendi işi; bu projede arama aracı kurulmaz (7 MB).
+- **Teslim paketi (21 Aralık 2026):** kurum adı raporda ve hocaya giden pakette **yer almaz** ("bir kurum için başlayan görev takip sistemi"); geliştirici onayladı. Paket yalnız git'in izlediği dosyalardan, iç çalışma belgeleri dışlanarak kurulur; Türkçe bulgu / risk notlarının pakete girip girmeyeceği geliştirici kararı bekliyor (öneri: girmesin). Ayrıntı: `docs/guvenlik/TESLIM.md`.
