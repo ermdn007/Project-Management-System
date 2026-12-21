@@ -1,0 +1,10 @@
+{
+  "statuses": {
+    "addFailed": "Durum eklenemedi.",
+    "deleteFailed": "Bu durum silinemedi.",
+    "cancel": "Vazgeç",
+    "title": "Durumları Yönet",
+    "chooseColor": "Renk seç",
+    "newStatusPlaceholder": "Yeni durum adı"
+  }
+}

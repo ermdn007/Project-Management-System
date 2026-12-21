@@ -1,0 +1,8 @@
+{
+  "taskList": {
+    "empty": "No tasks yet. You can add a new task from above.",
+    "details": "Details",
+    "deleteConfirmTitle": "Delete task",
+    "deleteConfirmMessage": "\"{{title}}\" will be moved to the recycle bin; you can restore it within 30 days."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "addTask": {
+    "cancel": "Cancel",
+    "titleLabel": "Task title",
+    "titlePlaceholder": "Add new task...",
+    "status": "Status",
+    "priority": "Priority",
+    "start": "Start",
+    "end": "End",
+    "authorizeLabel": "Authorize (optional)",
+    "authorizeHint": "Selected people are authorized on this task at the level you choose (Full access/Work access) — only for this task; their global roles do not change.",
+    "description": "Description",
+    "task": "Task",
+    "fileOptional": "File (optional)",
+    "privateHint": "When checked, this task/project can only be seen by assignees and authorized users — hidden from everyone else.",
+    "privateLabel": "Private task/project"
+  }
+}

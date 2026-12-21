@@ -1,0 +1,7 @@
+{
+  "assignSelect": {
+    "selectAssignee": "Select assignee",
+    "noUsers": "No users",
+    "roleTitle": "Access level for this task"
+  }
+}

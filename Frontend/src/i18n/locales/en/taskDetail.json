@@ -1,0 +1,33 @@
+{
+  "taskDetail": {
+    "notFound": "Task not found.",
+    "backToList": "← Back to list",
+    "backToParent": "↑ Back to parent project",
+    "generateReport": "Generate report",
+    "deleteTask": "Delete task",
+    "reportConfirmTitle": "Generate report",
+    "reportConfirmMessage": "A new report will be created for this task and saved to the report history. Continue?",
+    "reportConfirmLabel": "Generate",
+    "deleteConfirmTitle": "Delete task",
+    "deleteConfirmMessage": "\"{{title}}\" will be moved to the recycle bin; you can restore it within 30 days.",
+    "privateTitle": "Private task/project — only assignees and authorized users can see it",
+    "privateBadge": "Private",
+    "status": "Status",
+    "resolved": "Resolved",
+    "priority": "Priority",
+    "start": "Start",
+    "end": "End",
+    "requestedBy": "Requested by",
+    "description": "Description",
+    "task": "Task",
+    "authorizedUsers": "Authorized users",
+    "noAuthorizedUsers": "No authorized users",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "notSelected": "Not selected",
+    "authorizeHint": "Selected people are authorized on this task at the chosen level (Full access/Work access) — only for this task; their global roles do not change.",
+    "subprojects": "Subprojects",
+    "noSubprojects": "No subprojects.",
+    "addSubproject": "+ Add subproject"
+  }
+}

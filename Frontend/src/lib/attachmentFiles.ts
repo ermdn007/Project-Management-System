@@ -1,3 +1,5 @@
+import i18n from '../i18n'
+
 // B-07: ekler için izin verilen dosya türleri. Sunucudaki liste (Backend/Common/FileTypePolicy.cs) esastır;
 // buradaki kopya yalnızca kullanıcıya erken ve anlaşılır uyarı vermek içindir (güvenlik sunucuda sağlanır).
 const ALLOWED_EXTENSIONS = [
@@ -16,10 +18,13 @@ export function validateAttachmentFiles(files: FileList | null): string | null {
     const dot = file.name.lastIndexOf('.')
     const extension = dot >= 0 ? file.name.slice(dot).toLowerCase() : ''
     if (!ALLOWED_EXTENSIONS.includes(extension)) {
-      return `"${file.name}" yüklenemez: bu dosya türüne izin verilmiyor. İzin verilenler: ${ALLOWED_EXTENSIONS.join(', ')}.`
+      return i18n.t('attachments.extensionNotAllowed', {
+        fileName: file.name,
+        allowed: ALLOWED_EXTENSIONS.join(', '),
+      })
     }
     if (file.size > MAX_FILE_BYTES) {
-      return `"${file.name}" 20 MB sınırını aşıyor.`
+      return i18n.t('attachments.tooLarge', { fileName: file.name })
     }
   }
   return null

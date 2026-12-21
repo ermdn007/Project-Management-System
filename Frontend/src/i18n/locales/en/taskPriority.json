@@ -1,0 +1,7 @@
+{
+  "taskPriority": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High"
+  }
+}

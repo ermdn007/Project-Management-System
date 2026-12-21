@@ -1,0 +1,17 @@
+{
+  "taskNotes": {
+    "title": "Görev Notları",
+    "titleWithCount": "Görev Notları ({{total}})",
+    "hide": "Gizle",
+    "show": "Göster",
+    "empty": "Henüz not yok.",
+    "cancel": "Vazgeç",
+    "edited": "düzenlendi",
+    "deleteTitle": "Notu sil",
+    "deleteMessage": "Bu not geri dönüşüm kutusuna taşınacak, 30 gün içinde geri alabilirsin.",
+    "placeholder": "Not...",
+    "fileOptional": "Dosya (opsiyonel)",
+    "saving": "Kaydediliyor...",
+    "addNote": "+ Not Ekle"
+  }
+}

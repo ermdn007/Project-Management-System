@@ -1,5 +1,6 @@
 import { ATTACHMENT_ACCEPT, validateAttachmentFiles } from '../../lib/attachmentFiles'
 import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { useAuth } from '../../context/AuthContext'
 import { useDateFormat } from '../../context/DateFormatContext'
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export default function TaskNotesSection({ taskId, userId, taskResolved, isAdmin }: Props) {
+  const { t } = useTranslation()
   const { timeFormat } = useDateFormat()
   const { role } = useAuth()
   const [notes, setNotes] = useState<TaskNote[]>([])
@@ -103,22 +105,22 @@ export default function TaskNotesSection({ taskId, userId, taskResolved, isAdmin
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-          Görev Notları{notes.length > 0 && ` (${notes.length})`}
+          {notes.length > 0 ? t('taskNotes.titleWithCount', { total: notes.length }) : t('taskNotes.title')}
         </h2>
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
           className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
         >
-          {expanded ? 'Gizle' : 'Göster'}
+          {expanded ? t('taskNotes.hide') : t('taskNotes.show')}
         </button>
       </div>
 
       {expanded && (loading ? (
-        <p className="text-sm text-gray-400 dark:text-gray-500">Yükleniyor...</p>
+        <p className="text-sm text-gray-400 dark:text-gray-500">{t('common.loading')}</p>
       ) : (
         <>
-          {notes.length === 0 && <p className="text-sm text-gray-400 dark:text-gray-500">Henüz not yok.</p>}
+          {notes.length === 0 && <p className="text-sm text-gray-400 dark:text-gray-500">{t('taskNotes.empty')}</p>}
 
           {notes.length > 0 && (
             <ul className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
@@ -143,7 +145,7 @@ export default function TaskNotesSection({ taskId, userId, taskResolved, isAdmin
                             onClick={() => handleEditSave(note.id)}
                             className="rounded-md bg-[var(--accent-600)] px-3 py-1 text-xs font-medium text-white hover:bg-[var(--accent-700)]"
                           >
-                            Kaydet
+                            {t('common.save')}
                           </button>
                           <button
                             type="button"
@@ -153,7 +155,7 @@ export default function TaskNotesSection({ taskId, userId, taskResolved, isAdmin
                             }}
                             className="rounded-md border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                           >
-                            Vazgeç
+                            {t('taskNotes.cancel')}
                           </button>
                         </div>
                       </div>
@@ -163,7 +165,7 @@ export default function TaskNotesSection({ taskId, userId, taskResolved, isAdmin
 
                     <p className="text-xs text-gray-400 dark:text-gray-500">
                       {formatDateTime(note.createdAt)} · {note.createdByName}
-                      {note.updatedAt && ' · düzenlendi'}
+                      {note.updatedAt && ` · ${t('taskNotes.edited')}`}
                     </p>
 
                     <NoteAttachments
@@ -186,7 +188,7 @@ export default function TaskNotesSection({ taskId, userId, taskResolved, isAdmin
                             }}
                             className="rounded-md border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                           >
-                            Düzenle
+                            {t('common.edit')}
                           </button>
                         )}
                         {canDeleteNote && (
@@ -195,7 +197,7 @@ export default function TaskNotesSection({ taskId, userId, taskResolved, isAdmin
                             onClick={() => setDeleteTargetId(note.id)}
                             className="text-xs text-red-600 hover:underline dark:text-red-400"
                           >
-                            Sil
+                            {t('common.delete')}
                           </button>
                         )}
                       </div>
@@ -208,9 +210,9 @@ export default function TaskNotesSection({ taskId, userId, taskResolved, isAdmin
 
           {deleteTargetId !== null && (
             <ConfirmDialog
-              title="Notu sil"
-              message="Bu not geri dönüşüm kutusuna taşınacak, 30 gün içinde geri alabilirsin."
-              confirmLabel="Sil"
+              title={t('taskNotes.deleteTitle')}
+              message={t('taskNotes.deleteMessage')}
+              confirmLabel={t('common.delete')}
               onCancel={() => setDeleteTargetId(null)}
               onConfirm={() => handleDelete(deleteTargetId)}
             />
@@ -226,11 +228,11 @@ export default function TaskNotesSection({ taskId, userId, taskResolved, isAdmin
                 onChange={(e) => setNewContent(e.target.value)}
                 autoFocus
                 rows={2}
-                placeholder="Not..."
+                placeholder={t('taskNotes.placeholder')}
                 className="w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:border-gray-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
               />
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Dosya (opsiyonel)</label>
+                <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('taskNotes.fileOptional')}</label>
                 <input
                   type="file"
                   multiple
@@ -251,7 +253,7 @@ export default function TaskNotesSection({ taskId, userId, taskResolved, isAdmin
                   disabled={submitting}
                   className="rounded-md bg-[var(--accent-600)] px-3 py-1.5 text-sm font-medium text-white hover:bg-[var(--accent-700)] disabled:opacity-50"
                 >
-                  {submitting ? 'Kaydediliyor...' : 'Kaydet'}
+                  {submitting ? t('taskNotes.saving') : t('common.save')}
                 </button>
                 <button
                   type="button"
@@ -262,7 +264,7 @@ export default function TaskNotesSection({ taskId, userId, taskResolved, isAdmin
                   }}
                   className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                 >
-                  Vazgeç
+                  {t('taskNotes.cancel')}
                 </button>
               </div>
             </form>
@@ -273,7 +275,7 @@ export default function TaskNotesSection({ taskId, userId, taskResolved, isAdmin
               onClick={() => setShowAddForm(true)}
               className="rounded-md bg-[var(--accent-600)] px-3 py-1.5 text-sm font-medium text-white hover:bg-[var(--accent-700)]"
             >
-              + Not Ekle
+              {t('taskNotes.addNote')}
             </button>
           )}
         </>

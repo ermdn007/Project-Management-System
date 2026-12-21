@@ -1,0 +1,17 @@
+{
+  "taskNotes": {
+    "title": "Task notes",
+    "titleWithCount": "Task notes ({{total}})",
+    "hide": "Hide",
+    "show": "Show",
+    "empty": "No notes yet.",
+    "cancel": "Cancel",
+    "edited": "edited",
+    "deleteTitle": "Delete note",
+    "deleteMessage": "This note will be moved to the recycle bin; you can restore it within 30 days.",
+    "placeholder": "Note...",
+    "fileOptional": "File (optional)",
+    "saving": "Saving...",
+    "addNote": "+ Add note"
+  }
+}

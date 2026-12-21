@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import axios from 'axios'
 import ColorPicker from '../customtable/ColorPicker'
 import type { Status } from './types'
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export default function StatusManager({ statuses, onCreate, onRename, onDelete, onSetColor, onCancel }: Props) {
+  const { t } = useTranslation()
   const [newName, setNewName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [openColorId, setOpenColorId] = useState<number | null>(null)
@@ -25,7 +27,7 @@ export default function StatusManager({ statuses, onCreate, onRename, onDelete, 
       await onCreate(newName.trim())
       setNewName('')
     } catch {
-      setError('Durum eklenemedi.')
+      setError(t('statuses.addFailed'))
     }
   }
 
@@ -35,9 +37,9 @@ export default function StatusManager({ statuses, onCreate, onRename, onDelete, 
       await onDelete(id)
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.status === 409) {
-        setError(err.response.data?.message ?? 'Bu durum silinemedi.')
+        setError(err.response.data?.message ?? t('statuses.deleteFailed'))
       } else {
-        setError('Bu durum silinemedi.')
+        setError(t('statuses.deleteFailed'))
       }
     }
   }
@@ -48,14 +50,14 @@ export default function StatusManager({ statuses, onCreate, onRename, onDelete, 
         <button
           type="button"
           onClick={onCancel}
-          title="Vazgeç"
+          title={t('statuses.cancel')}
           className="absolute right-2 top-2 rounded px-1.5 py-0.5 text-sm text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-300"
         >
           ✕
         </button>
       )}
 
-      <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Durumları Yönet</h2>
+      <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('statuses.title')}</h2>
 
       {statuses.map((status) => (
         <div key={status.id} className="space-y-1">
@@ -63,7 +65,7 @@ export default function StatusManager({ statuses, onCreate, onRename, onDelete, 
             <button
               type="button"
               onClick={() => setOpenColorId((prev) => (prev === status.id ? null : status.id))}
-              title="Renk seç"
+              title={t('statuses.chooseColor')}
               className="h-5 w-5 shrink-0 rounded-full border border-gray-300 dark:border-gray-600"
               style={{ backgroundColor: status.color ?? '#ffffff' }}
             />
@@ -84,7 +86,7 @@ export default function StatusManager({ statuses, onCreate, onRename, onDelete, 
               onClick={() => handleDelete(status.id)}
               className="text-sm text-red-600 hover:underline dark:text-red-400"
             >
-              Sil
+              {t('common.delete')}
             </button>
           </div>
           {openColorId === status.id && (
@@ -105,14 +107,14 @@ export default function StatusManager({ statuses, onCreate, onRename, onDelete, 
         <input
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
-          placeholder="Yeni durum adı"
+          placeholder={t('statuses.newStatusPlaceholder')}
           className="flex-1 rounded-md border border-gray-300 px-2 py-1 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
         />
         <button
           type="submit"
           className="rounded-md bg-[var(--accent-600)] px-3 py-1 text-sm font-medium text-white hover:bg-[var(--accent-700)]"
         >
-          Ekle
+          {t('common.add')}
         </button>
       </form>
 

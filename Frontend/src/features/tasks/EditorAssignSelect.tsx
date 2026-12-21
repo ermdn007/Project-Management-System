@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { displayName } from '../../lib/userDisplay'
+import { ROLE_LABEL_KEYS } from '../../lib/roleLabels'
 import type { EditorRole, UserSummary } from './types'
 
 interface Grant {
@@ -14,14 +16,15 @@ interface Props {
   disabled?: boolean
 }
 
-const ROLE_OPTIONS: { value: EditorRole; label: string }[] = [
-  { value: 'TamYetki', label: 'Tam Yetki' },
-  { value: 'CalismaYetkisi', label: 'Çalışma Yetkisi' },
+const ROLE_OPTIONS: { value: EditorRole }[] = [
+  { value: 'TamYetki' },
+  { value: 'CalismaYetkisi' },
 ]
 
 // Picks who gets "Yetkilendir" access to this one task, and at which level (Tam Yetki or
 // Çalışma Yetkisi) — the grant only applies to this task, the person's global role never changes.
 export default function EditorAssignSelect({ users, grants, onChange, disabled }: Props) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const selectedIds = grants.map((g) => g.userId)
@@ -55,7 +58,7 @@ export default function EditorAssignSelect({ users, grants, onChange, disabled }
 
   const label =
     grants.length === 0
-      ? 'Atanan seç'
+      ? t('assignSelect.selectAssignee')
       : users
           .filter((user) => selectedIds.includes(user.id))
           .map((user) => displayName(user))
@@ -74,7 +77,7 @@ export default function EditorAssignSelect({ users, grants, onChange, disabled }
       </button>
       {open && !disabled && (
         <div className="absolute z-10 mt-1 w-64 rounded-md border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-700 dark:bg-gray-800">
-          {users.length === 0 && <p className="text-sm text-gray-500 dark:text-gray-400">Kullanıcı yok</p>}
+          {users.length === 0 && <p className="text-sm text-gray-500 dark:text-gray-400">{t('assignSelect.noUsers')}</p>}
           {users.map((user) => {
             const grant = grants.find((g) => g.userId === user.id)
             return (
@@ -90,12 +93,12 @@ export default function EditorAssignSelect({ users, grants, onChange, disabled }
                   <select
                     value={grant.role}
                     onChange={(e) => setRole(user.id, e.target.value as EditorRole)}
-                    title="Bu görevde hangi seviyede yetkilendirileceği"
+                    title={t('assignSelect.roleTitle')}
                     className="shrink-0 rounded border border-gray-300 bg-white px-1 py-0.5 text-[10px] dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100"
                   >
                     {ROLE_OPTIONS.map((r) => (
                       <option key={r.value} value={r.value}>
-                        {r.label}
+                        {t(ROLE_LABEL_KEYS[r.value])}
                       </option>
                     ))}
                   </select>

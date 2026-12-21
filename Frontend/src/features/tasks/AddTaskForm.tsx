@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import DateField from '../../components/DateField'
 import { useAuth } from '../../context/AuthContext'
 import * as taskNotesApi from './taskNotesApi'
@@ -24,6 +25,7 @@ export default function AddTaskForm({
   fixedStatusId,
   parentTaskId,
 }: Props) {
+  const { t } = useTranslation()
   const { isAdmin } = useAuth()
   const [title, setTitle] = useState('')
   const [statusId, setStatusId] = useState<number | ''>('')
@@ -95,7 +97,7 @@ export default function AddTaskForm({
         <button
           type="button"
           onClick={onCancel}
-          title="Vazgeç"
+          title={t('addTask.cancel')}
           className="absolute right-2 top-2 rounded px-1.5 py-0.5 text-sm text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-300"
         >
           ✕
@@ -103,12 +105,12 @@ export default function AddTaskForm({
       )}
 
       <div className="flex min-w-48 flex-1 flex-col gap-1">
-        <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Görev başlığı</label>
+        <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('addTask.titleLabel')}</label>
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
-          placeholder="Yeni görev ekle..."
+          placeholder={t('addTask.titlePlaceholder')}
           className="rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:border-gray-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
         />
       </div>
@@ -116,7 +118,7 @@ export default function AddTaskForm({
       {!hideStatusAndPriority && (
         <>
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Durum</label>
+            <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('addTask.status')}</label>
             <select
               value={effectiveStatusId ?? ''}
               onChange={(e) => setStatusId(Number(e.target.value))}
@@ -131,7 +133,7 @@ export default function AddTaskForm({
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Öncelik</label>
+            <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('addTask.priority')}</label>
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value as Priority)}
@@ -149,19 +151,19 @@ export default function AddTaskForm({
 
       {!hideStatusAndPriority && (
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Başlangıç</label>
+          <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('addTask.start')}</label>
           <DateField value={startDate} onChange={setStartDate} />
         </div>
       )}
 
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Bitiş</label>
+        <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('addTask.end')}</label>
         <DateField value={endDate} onChange={setEndDate} />
       </div>
 
       <div className="flex w-40 flex-col gap-1">
-        <label className="text-xs font-medium text-gray-600 dark:text-gray-400" title="Seçilen kişiler bu görevde seçtiğin seviyede (Tam Yetki/Çalışma Yetkisi) yetkili olur — sadece bu görevde, genel rolleri değişmez.">
-          Yetkilendir (opsiyonel)
+        <label className="text-xs font-medium text-gray-600 dark:text-gray-400" title={t('addTask.authorizeHint')}>
+          {t('addTask.authorizeLabel')}
         </label>
         <EditorAssignSelect users={users} grants={editorGrants} onChange={setEditorGrants} />
       </div>
@@ -169,7 +171,7 @@ export default function AddTaskForm({
       {hideStatusAndPriority && (
         <>
           <div className="flex w-full min-w-48 flex-col gap-1">
-            <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Açıklama</label>
+            <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('addTask.description')}</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -179,7 +181,7 @@ export default function AddTaskForm({
           </div>
 
           <div className="flex w-full min-w-48 flex-col gap-1">
-            <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Görev</label>
+            <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('addTask.task')}</label>
             <textarea
               value={dutyDescription}
               onChange={(e) => setDutyDescription(e.target.value)}
@@ -191,7 +193,7 @@ export default function AddTaskForm({
       )}
 
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Dosya (opsiyonel)</label>
+        <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('addTask.fileOptional')}</label>
         <input
           type="file"
           multiple
@@ -203,10 +205,10 @@ export default function AddTaskForm({
       {isAdmin && (
         <label
           className="flex items-center gap-1.5 text-xs font-medium text-gray-600 dark:text-gray-400"
-          title="İşaretlenirse bu görev/proje sadece atananlar ve yetkilendirilenler tarafından görülebilir — diğer herkesten gizlenir."
+          title={t('addTask.privateHint')}
         >
           <input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} />
-          Özel görev/proje
+          {t('addTask.privateLabel')}
         </label>
       )}
 
@@ -215,7 +217,7 @@ export default function AddTaskForm({
         disabled={submitting}
         className="rounded-md bg-[var(--accent-600)] px-4 py-1.5 text-sm font-medium text-white hover:bg-[var(--accent-700)] disabled:opacity-50"
       >
-        Ekle
+        {t('common.add')}
       </button>
     </form>
   )

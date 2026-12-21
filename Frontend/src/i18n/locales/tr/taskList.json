@@ -1,0 +1,8 @@
+{
+  "taskList": {
+    "empty": "Henüz görev yok. Yukarıdan yeni bir görev ekleyebilirsin.",
+    "details": "Detay",
+    "deleteConfirmTitle": "Görevi sil",
+    "deleteConfirmMessage": "\"{{title}}\" görevi geri dönüşüm kutusuna taşınacak, 30 gün içinde geri alabilirsin."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "attachments": {
+    "loadFailed": "Yüklenemedi",
+    "uploadFailed": "Dosya yüklenemedi (tür veya boyut sunucu tarafından reddedildi).",
+    "deleteTitle": "Eki sil",
+    "addFiles": "Dosya Ekle (birden fazla seçebilirsin)",
+    "extensionNotAllowed": "\"{{fileName}}\" yüklenemez: bu dosya türüne izin verilmiyor. İzin verilenler: {{allowed}}.",
+    "tooLarge": "\"{{fileName}}\" 20 MB sınırını aşıyor."
+  }
+}

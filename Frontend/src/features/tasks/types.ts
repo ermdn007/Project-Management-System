@@ -1,9 +1,23 @@
+import i18n from '../../i18n'
+
 export type Priority = 'Dusuk' | 'Orta' | 'Yuksek'
 
+export const PRIORITY_LABEL_KEYS: Record<Priority, string> = {
+  Dusuk: 'taskPriority.low',
+  Orta: 'taskPriority.medium',
+  Yuksek: 'taskPriority.high',
+}
+
 export const PRIORITY_LABELS: Record<Priority, string> = {
-  Dusuk: 'Düşük',
-  Orta: 'Orta',
-  Yuksek: 'Yüksek',
+  get Dusuk() {
+    return i18n.t(PRIORITY_LABEL_KEYS.Dusuk)
+  },
+  get Orta() {
+    return i18n.t(PRIORITY_LABEL_KEYS.Orta)
+  },
+  get Yuksek() {
+    return i18n.t(PRIORITY_LABEL_KEYS.Yuksek)
+  },
 }
 
 export interface Status {

@@ -1,0 +1,18 @@
+{
+  "addTask": {
+    "cancel": "Vazgeç",
+    "titleLabel": "Görev başlığı",
+    "titlePlaceholder": "Yeni görev ekle...",
+    "status": "Durum",
+    "priority": "Öncelik",
+    "start": "Başlangıç",
+    "end": "Bitiş",
+    "authorizeLabel": "Yetkilendir (opsiyonel)",
+    "authorizeHint": "Seçilen kişiler bu görevde seçtiğin seviyede (Tam Yetki/Çalışma Yetkisi) yetkili olur — sadece bu görevde, genel rolleri değişmez.",
+    "description": "Açıklama",
+    "task": "Görev",
+    "fileOptional": "Dosya (opsiyonel)",
+    "privateHint": "İşaretlenirse bu görev/proje sadece atananlar ve yetkilendirilenler tarafından görülebilir — diğer herkesten gizlenir.",
+    "privateLabel": "Özel görev/proje"
+  }
+}

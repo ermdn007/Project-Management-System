@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { FileText, Paperclip } from 'lucide-react'
 import { fetchFileBlob } from '../../lib/api'
 import { ATTACHMENT_ACCEPT, validateAttachmentFiles } from '../../lib/attachmentFiles'
@@ -22,10 +23,11 @@ function formatSize(bytes: number) {
 
 // Önizlenebilen ek (resim / video): dosya başlıkla indirilip blob adresiyle gösterilir (B-05).
 function MediaAttachment({ attachment, path, kind }: { attachment: Attachment; path: string; kind: 'image' | 'video' }) {
+  const { t } = useTranslation()
   const { url, failed } = useBlobUrl(path)
   const box = 'flex h-20 w-20 items-center justify-center rounded-md border border-gray-200 text-[10px] text-gray-400 dark:border-gray-700'
 
-  if (failed) return <div className={box}>Yüklenemedi</div>
+  if (failed) return <div className={box}>{t('attachments.loadFailed')}</div>
   if (!url) return <div className={box}>...</div>
 
   return kind === 'image' ? (
@@ -53,6 +55,7 @@ async function downloadAttachment(path: string, fileName: string) {
 }
 
 export default function NoteAttachments({ attachments, canManage, canUpload, onUpload, onDelete, downloadPath }: Props) {
+  const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
@@ -70,7 +73,7 @@ export default function NoteAttachments({ attachments, canManage, canUpload, onU
     try {
       await onUpload(files)
     } catch {
-      setUploadError('Dosya yüklenemedi (tür veya boyut sunucu tarafından reddedildi).')
+      setUploadError(t('attachments.uploadFailed'))
     } finally {
       setUploading(false)
       event.target.value = ''
@@ -111,7 +114,7 @@ export default function NoteAttachments({ attachments, canManage, canUpload, onU
                   <button
                     type="button"
                     onClick={() => onDelete(a.id)}
-                    title="Eki sil"
+                    title={t('attachments.deleteTitle')}
                     className="absolute -right-1.5 -top-1.5 hidden h-5 w-5 items-center justify-center rounded-full bg-red-600 text-xs text-white hover:bg-red-700 group-hover:flex"
                   >
                     ×
@@ -134,11 +137,11 @@ export default function NoteAttachments({ attachments, canManage, canUpload, onU
             className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-2 py-1 text-[11px] font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
           >
             {uploading ? (
-              'Yükleniyor...'
+              t('common.loading')
             ) : (
               <>
                 <Paperclip size={12} strokeWidth={2} />
-                Dosya Ekle (birden fazla seçebilirsin)
+                {t('attachments.addFiles')}
               </>
             )}
           </button>

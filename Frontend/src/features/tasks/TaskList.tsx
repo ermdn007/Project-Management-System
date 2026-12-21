@@ -1,4 +1,5 @@
 import { useRef, useState, type DragEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Circle, Lock } from 'lucide-react'
 import ConfirmDialog from '../../components/ConfirmDialog'
@@ -36,6 +37,7 @@ export default function TaskList({
   bubbleColor,
   variant = 'card',
 }: Props) {
+  const { t } = useTranslation()
   const { mode } = useTheme()
   const isDark = mode === 'dark'
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
@@ -45,7 +47,7 @@ export default function TaskList({
   if (tasks.length === 0) {
     return (
       <p className="rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
-        Henüz görev yok. Yukarıdan yeni bir görev ekleyebilirsin.
+        {t('taskList.empty')}
       </p>
     )
   }
@@ -107,12 +109,12 @@ export default function TaskList({
           draggable={false}
           className="rounded-md border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
         >
-          Detay
+          {t('taskList.details')}
         </Link>
         <button
           type="button"
           onClick={() => setConfirmDeleteId(task.id)}
-          title="Sil"
+          title={t('common.delete')}
           className="flex h-6 w-6 items-center justify-center rounded-full text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
         >
           ×
@@ -157,12 +159,12 @@ export default function TaskList({
                   draggable={false}
                   className="rounded-md border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                 >
-                  Detay
+                  {t('taskList.details')}
                 </Link>
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteId(task.id)}
-                  title="Sil"
+                  title={t('common.delete')}
                   className="flex h-6 w-6 items-center justify-center rounded-full text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
                 >
                   ×
@@ -218,12 +220,12 @@ export default function TaskList({
                   draggable={false}
                   className="rounded-md border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                 >
-                  Detay
+                  {t('taskList.details')}
                 </Link>
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteId(task.id)}
-                  title="Sil"
+                  title={t('common.delete')}
                   className="flex h-6 w-6 items-center justify-center rounded-full text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
                 >
                   ×
@@ -238,8 +240,8 @@ export default function TaskList({
 
       {confirmTask && (
         <ConfirmDialog
-          title="Görevi sil"
-          message={`"${confirmTask.title}" görevi geri dönüşüm kutusuna taşınacak, 30 gün içinde geri alabilirsin.`}
+          title={t('taskList.deleteConfirmTitle')}
+          message={t('taskList.deleteConfirmMessage', { title: confirmTask.title })}
           onCancel={() => setConfirmDeleteId(null)}
           onConfirm={() => {
             onDelete(confirmTask.id)

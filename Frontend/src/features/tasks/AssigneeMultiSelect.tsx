@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { displayName } from '../../lib/userDisplay'
 import type { UserSummary } from './types'
 
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export default function AssigneeMultiSelect({ users, selectedIds, onChange, disabled }: Props) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -33,7 +35,7 @@ export default function AssigneeMultiSelect({ users, selectedIds, onChange, disa
 
   const label =
     selectedIds.length === 0
-      ? 'Atanan seç'
+      ? t('assignSelect.selectAssignee')
       : users
           .filter((user) => selectedIds.includes(user.id))
           .map((user) => displayName(user))
@@ -52,7 +54,7 @@ export default function AssigneeMultiSelect({ users, selectedIds, onChange, disa
       </button>
       {open && !disabled && (
         <div className="absolute z-10 mt-1 w-48 rounded-md border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-700 dark:bg-gray-800">
-          {users.length === 0 && <p className="text-sm text-gray-500 dark:text-gray-400">Kullanıcı yok</p>}
+          {users.length === 0 && <p className="text-sm text-gray-500 dark:text-gray-400">{t('assignSelect.noUsers')}</p>}
           {users.map((user) => (
             <label
               key={user.id}

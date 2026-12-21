@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Lock } from 'lucide-react'
 import ConfirmDialog from '../../components/ConfirmDialog'
@@ -30,6 +31,7 @@ import * as taskReportsApi from '../taskReports/taskReportsApi'
 import type { TaskReportDetail } from '../taskReports/types'
 
 export default function TaskDetailPage() {
+  const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const location = useLocation()
@@ -152,7 +154,7 @@ export default function TaskDetailPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 px-4 py-8 text-sm text-gray-500 dark:bg-gray-950 dark:text-gray-400">
-        Yükleniyor...
+        {t('common.loading')}
       </div>
     )
   }
@@ -161,9 +163,9 @@ export default function TaskDetailPage() {
     return (
       <div className="min-h-screen bg-gray-50 px-4 py-8 dark:bg-gray-950">
         <div className="mx-auto max-w-2xl space-y-4">
-          <p className="text-sm text-gray-700 dark:text-gray-300">Görev bulunamadı.</p>
+          <p className="text-sm text-gray-700 dark:text-gray-300">{t('taskDetail.notFound')}</p>
           <Link to="/projects" className="text-sm font-medium text-gray-900 underline dark:text-gray-100">
-            ← Listeye dön
+            {t('taskDetail.backToList')}
           </Link>
         </div>
       </div>
@@ -182,14 +184,14 @@ export default function TaskDetailPage() {
               to={task.isRoutine ? '/routine' : '/projects'}
               className="text-sm font-medium text-gray-900 underline dark:text-gray-100"
             >
-              ← Listeye dön
+              {t('taskDetail.backToList')}
             </Link>
             {task.parentTaskId && (
               <Link
                 to={`/tasks/${task.parentTaskId}`}
                 className="text-sm font-medium text-gray-900 underline dark:text-gray-100"
               >
-                ↑ Üst projeye dön
+                {t('taskDetail.backToParent')}
               </Link>
             )}
           </div>
@@ -201,7 +203,7 @@ export default function TaskDetailPage() {
               onClick={() => setConfirmGenerateReport(true)}
               className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
             >
-              Rapor Oluştur
+              {t('taskDetail.generateReport')}
             </button>
             <button
               type="button"
@@ -209,7 +211,7 @@ export default function TaskDetailPage() {
               disabled={!canEdit}
               className="text-sm text-red-600 hover:underline disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:no-underline dark:text-red-400 dark:disabled:text-gray-600"
             >
-              Görevi Sil
+              {t('taskDetail.deleteTask')}
             </button>
           </div>
         </div>
@@ -218,9 +220,9 @@ export default function TaskDetailPage() {
 
         {confirmGenerateReport && (
           <ConfirmDialog
-            title="Rapor oluştur"
-            message="Bu görev için yeni bir rapor oluşturulacak ve rapor geçmişine kaydedilecek. Devam edilsin mi?"
-            confirmLabel="Oluştur"
+            title={t('taskDetail.reportConfirmTitle')}
+            message={t('taskDetail.reportConfirmMessage')}
+            confirmLabel={t('taskDetail.reportConfirmLabel')}
             onCancel={() => setConfirmGenerateReport(false)}
             onConfirm={() => {
               setConfirmGenerateReport(false)
@@ -231,8 +233,8 @@ export default function TaskDetailPage() {
 
         {confirmDelete && (
           <ConfirmDialog
-            title="Görevi sil"
-            message={`"${task.title}" görevi geri dönüşüm kutusuna taşınacak, 30 gün içinde geri alabilirsin.`}
+            title={t('taskDetail.deleteConfirmTitle')}
+            message={t('taskDetail.deleteConfirmMessage', { title: task.title })}
             onCancel={() => setConfirmDelete(false)}
             onConfirm={() => {
               setConfirmDelete(false)
@@ -263,11 +265,11 @@ export default function TaskDetailPage() {
                 {task.title}
                 {task.isPrivate && (
                   <span
-                    title="Özel görev/proje — sadece atananlar ve yetkilendirilenler görebilir"
+                    title={t('taskDetail.privateTitle')}
                     className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400"
                   >
                     <Lock size={11} strokeWidth={2} />
-                    Özel
+                    {t('taskDetail.privateBadge')}
                   </span>
                 )}
               </h2>
@@ -278,7 +280,7 @@ export default function TaskDetailPage() {
                 onClick={() => setIsEditing((prev) => !prev)}
                 className="shrink-0 rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
               >
-                {isEditing ? 'Kapat' : 'Düzenle'}
+                {isEditing ? t('common.close') : t('common.edit')}
               </button>
             )}
           </div>
@@ -287,12 +289,12 @@ export default function TaskDetailPage() {
             <div className="space-y-4 text-sm">
               <div className="grid grid-cols-4 gap-2">
                 <div className="rounded-lg bg-gray-50 p-2.5 dark:bg-gray-800/60">
-                  <div className="text-[11px] font-medium text-gray-500 dark:text-gray-400">Durum</div>
+                  <div className="text-[11px] font-medium text-gray-500 dark:text-gray-400">{t('taskDetail.status')}</div>
                   <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-gray-900 dark:text-gray-100">
                     {task.isRoutine && task.isResolved ? (
                       <>
                         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
-                        Sonuçlandı
+                        {t('taskDetail.resolved')}
                       </>
                     ) : (
                       <>
@@ -308,17 +310,17 @@ export default function TaskDetailPage() {
                   </div>
                 </div>
                 <div className="rounded-lg bg-gray-50 p-2.5 dark:bg-gray-800/60">
-                  <div className="text-[11px] font-medium text-gray-500 dark:text-gray-400">Öncelik</div>
+                  <div className="text-[11px] font-medium text-gray-500 dark:text-gray-400">{t('taskDetail.priority')}</div>
                   <div className="mt-1 text-xs font-semibold text-gray-900 dark:text-gray-100">{PRIORITY_LABELS[task.priority]}</div>
                 </div>
                 <div className="rounded-lg bg-gray-50 p-2.5 dark:bg-gray-800/60">
-                  <div className="text-[11px] font-medium text-gray-500 dark:text-gray-400">Başlangıç</div>
+                  <div className="text-[11px] font-medium text-gray-500 dark:text-gray-400">{t('taskDetail.start')}</div>
                   <div className="mt-1 text-xs font-semibold text-gray-900 dark:text-gray-100">
                     {task.isRoutine ? formatDateTime(task.createdAt) : formatDate(task.startDate)}
                   </div>
                 </div>
                 <div className="rounded-lg bg-gray-50 p-2.5 dark:bg-gray-800/60">
-                  <div className="text-[11px] font-medium text-gray-500 dark:text-gray-400">Bitiş</div>
+                  <div className="text-[11px] font-medium text-gray-500 dark:text-gray-400">{t('taskDetail.end')}</div>
                   <div className="mt-1 text-xs font-semibold text-gray-900 dark:text-gray-100">{formatDate(task.endDate)}</div>
                 </div>
               </div>
@@ -327,25 +329,25 @@ export default function TaskDetailPage() {
                 {task.isRoutine && (
                   <>
                     <div className="flex items-center justify-between gap-4 py-2">
-                      <span className="text-gray-500 dark:text-gray-400">Talep Eden</span>
+                      <span className="text-gray-500 dark:text-gray-400">{t('taskDetail.requestedBy')}</span>
                       <span className="text-gray-900 dark:text-gray-100">{task.requester ? displayName(task.requester) : '—'}</span>
                     </div>
                     <div className="flex items-start justify-between gap-4 py-2">
-                      <span className="shrink-0 text-gray-500 dark:text-gray-400">Açıklama</span>
+                      <span className="shrink-0 text-gray-500 dark:text-gray-400">{t('taskDetail.description')}</span>
                       <span className="whitespace-pre-wrap text-right text-gray-900 dark:text-gray-100">{task.description || '—'}</span>
                     </div>
                     <div className="flex items-start justify-between gap-4 py-2">
-                      <span className="shrink-0 text-gray-500 dark:text-gray-400">Görev</span>
+                      <span className="shrink-0 text-gray-500 dark:text-gray-400">{t('taskDetail.task')}</span>
                       <span className="whitespace-pre-wrap text-right text-gray-900 dark:text-gray-100">{task.dutyDescription || '—'}</span>
                     </div>
                   </>
                 )}
                 <div className="flex items-start justify-between gap-4 py-2">
-                  <span className="shrink-0 text-gray-500 dark:text-gray-400">Yetkililer</span>
+                  <span className="shrink-0 text-gray-500 dark:text-gray-400">{t('taskDetail.authorizedUsers')}</span>
                   <span className="text-right text-gray-900 dark:text-gray-100">
                     {task.editorGrants.length > 0
                       ? task.editorGrants.map((g) => `${displayName(g.user)} (${ROLE_LABELS[g.role]})`).join(', ')
-                      : 'Yetkili yok'}
+                      : t('taskDetail.noAuthorizedUsers')}
                   </span>
                 </div>
               </div>
@@ -354,7 +356,7 @@ export default function TaskDetailPage() {
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Durum</label>
+                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('taskDetail.status')}</label>
                   <select
                     value={task.status.id}
                     disabled={!canChangeStatus}
@@ -370,7 +372,7 @@ export default function TaskDetailPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Öncelik</label>
+                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('taskDetail.priority')}</label>
                   <select
                     value={task.priority}
                     disabled={!canEdit}
@@ -386,7 +388,7 @@ export default function TaskDetailPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Başlangıç Tarihi</label>
+                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('taskDetail.startDate')}</label>
                   {task.isRoutine ? (
                     <div className="rounded-md border border-gray-300 bg-gray-100 px-3 py-2 text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
                       {formatDateTime(task.createdAt)}
@@ -401,7 +403,7 @@ export default function TaskDetailPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Bitiş Tarihi</label>
+                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('taskDetail.endDate')}</label>
                   <DateField
                     value={task.endDate}
                     disabled={!canEdit}
@@ -413,7 +415,7 @@ export default function TaskDetailPage() {
               {task.isRoutine && (
                 <>
                   <div className="space-y-1">
-                    <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Talep Eden</label>
+                    <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('taskDetail.requestedBy')}</label>
                     <select
                       value={task.requester?.id ?? ''}
                       disabled={!canEdit}
@@ -425,7 +427,7 @@ export default function TaskDetailPage() {
                       }
                       className="w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:disabled:bg-gray-900 dark:disabled:text-gray-600"
                     >
-                      <option value="">Seçilmedi</option>
+                      <option value="">{t('taskDetail.notSelected')}</option>
                       {users.map((user) => (
                         <option key={user.id} value={user.id}>
                           {displayName(user)}
@@ -435,7 +437,7 @@ export default function TaskDetailPage() {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Açıklama</label>
+                    <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('taskDetail.description')}</label>
                     <textarea
                       key={`${task.id}-description`}
                       defaultValue={task.description ?? ''}
@@ -453,7 +455,7 @@ export default function TaskDetailPage() {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Görev</label>
+                    <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('taskDetail.task')}</label>
                     <textarea
                       key={`${task.id}-duty`}
                       defaultValue={task.dutyDescription ?? ''}
@@ -474,9 +476,9 @@ export default function TaskDetailPage() {
 
               {canManageContent && (
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Yetkililer</label>
+                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('taskDetail.authorizedUsers')}</label>
                   <p className="text-xs text-gray-400 dark:text-gray-500">
-                    Seçilen kişiler bu görevde seçilen seviyede (Tam Yetki/Çalışma Yetkisi) yetkili olur — sadece bu görevde, genel rolleri değişmez.
+                    {t('taskDetail.authorizeHint')}
                   </p>
                   <EditorAssignSelect
                     users={users}
@@ -495,7 +497,7 @@ export default function TaskDetailPage() {
 
         {!task.isRoutine && (
           <div className="space-y-2" id="subtasks-section">
-            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Alt Projeler</h2>
+            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('taskDetail.subprojects')}</h2>
             {statuses.map((status) => {
               const statusTasks = orderedSubtasks.filter((t) => t.status.id === status.id)
               if (statusTasks.length === 0) return null
@@ -514,7 +516,7 @@ export default function TaskDetailPage() {
                 </section>
               )
             })}
-            {subtasks.length === 0 && <p className="text-sm text-gray-400 dark:text-gray-500">Alt proje yok.</p>}
+            {subtasks.length === 0 && <p className="text-sm text-gray-400 dark:text-gray-500">{t('taskDetail.noSubprojects')}</p>}
             {canAddSubtask &&
               (showAddSubtask ? (
                 <AddTaskForm
@@ -530,7 +532,7 @@ export default function TaskDetailPage() {
                   onClick={() => setShowAddSubtask(true)}
                   className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                 >
-                  + Alt Proje Ekle
+                  {t('taskDetail.addSubproject')}
                 </button>
               ))}
           </div>

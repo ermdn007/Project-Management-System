@@ -1,0 +1,10 @@
+{
+  "attachments": {
+    "loadFailed": "Could not load",
+    "uploadFailed": "The file could not be uploaded (type or size was rejected by the server).",
+    "deleteTitle": "Delete attachment",
+    "addFiles": "Add file (you can select multiple)",
+    "extensionNotAllowed": "\"{{fileName}}\" cannot be uploaded: this file type is not allowed. Allowed types: {{allowed}}.",
+    "tooLarge": "\"{{fileName}}\" exceeds the 20 MB limit."
+  }
+}

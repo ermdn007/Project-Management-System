@@ -1,0 +1,33 @@
+{
+  "taskDetail": {
+    "notFound": "Görev bulunamadı.",
+    "backToList": "← Listeye dön",
+    "backToParent": "↑ Üst projeye dön",
+    "generateReport": "Rapor Oluştur",
+    "deleteTask": "Görevi Sil",
+    "reportConfirmTitle": "Rapor oluştur",
+    "reportConfirmMessage": "Bu görev için yeni bir rapor oluşturulacak ve rapor geçmişine kaydedilecek. Devam edilsin mi?",
+    "reportConfirmLabel": "Oluştur",
+    "deleteConfirmTitle": "Görevi sil",
+    "deleteConfirmMessage": "\"{{title}}\" görevi geri dönüşüm kutusuna taşınacak, 30 gün içinde geri alabilirsin.",
+    "privateTitle": "Özel görev/proje — sadece atananlar ve yetkilendirilenler görebilir",
+    "privateBadge": "Özel",
+    "status": "Durum",
+    "resolved": "Sonuçlandı",
+    "priority": "Öncelik",
+    "start": "Başlangıç",
+    "end": "Bitiş",
+    "requestedBy": "Talep Eden",
+    "description": "Açıklama",
+    "task": "Görev",
+    "authorizedUsers": "Yetkililer",
+    "noAuthorizedUsers": "Yetkili yok",
+    "startDate": "Başlangıç Tarihi",
+    "endDate": "Bitiş Tarihi",
+    "notSelected": "Seçilmedi",
+    "authorizeHint": "Seçilen kişiler bu görevde seçilen seviyede (Tam Yetki/Çalışma Yetkisi) yetkili olur — sadece bu görevde, genel rolleri değişmez.",
+    "subprojects": "Alt Projeler",
+    "noSubprojects": "Alt proje yok.",
+    "addSubproject": "+ Alt Proje Ekle"
+  }
+}
