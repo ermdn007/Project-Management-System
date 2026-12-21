@@ -29,7 +29,10 @@ Yeni oturum yalnızca bu dosya + `CLAUDE.md` ile kaldığı yerden devam edebilm
 
 **Teklif edilip yapılmayanlar (geliştirici istemedi / ertelendi):** SQLi / XSS için bilerek zafiyetli küçük gösterim (kripto gösterimi gibi, gerçek uygulamaya dokunmadan); sunum için olası soru-cevap hazırlığı; ekran görüntüleri.
 
-**Sonra:** İngilizce dil seçeneği (Design Engineering dersi): react-i18next önerildi, kütüphane eklemeden önce geliştiriciye sorulur; kapsam: ≈43 dosya, ≥400 Türkçe metin, 15 `tr-TR` tarih yeri, backend hata mesajları; aktivite günlüğü metinleri veritabanında Türkçe saklı, bilinçli sınır.
+**İngilizce dil seçeneği (Design Engineering dersi), 21 Aralık 2026 durumu:** react-i18next kuruldu; İngilizce varsayılan + yedek dil, Türkçe ikinci dil, seçim Ayarlar'da, `localStorage`'da. Sözlükler ekran başına `Frontend/src/i18n/locales/<dil>/<ad>.json` (Vite birleştirir); `locales.test.ts` iki dilin anahtar ve `{{değişken}}` eşitliğini denetler. **Ön uç metinleri ve tarihler bitti** (`lib/dateLocale.ts`: tr-TR / en-GB); 84 Vitest geçer. Çeviriyi DeepSeek işçisi yaptı, farklar Opus tarafından okundu + tarayıcıda denendi. Kalan: **backend hata kodları** (aşağıdaki karar bekliyor), sonra Türkçe ekranların tarayıcıda genel turu.
+- Bilinçli sınırlar: aktivite günlüğü / bildirim metinleri veritabanında Türkçe saklı (çevrilmez; `deriveTaskSection` bu Türkçe metne bakar); durum adları, görev / kullanıcı adları veridir; `'Günlük Görevler'`, `'Günlük görev'` gibi kimlik karşılaştırmaları bilerek Türkçe kaldı; kod yorumları ve değişken adları Türkçe yorumlu kaldı.
+- **Backend hata kodu planı (onay bekliyor):** ~45 yer (`ValidationException`, `BadRequest/Conflict/Unauthorized(...)` Users / Tasks / Statuses / Auth / FileStorage / CustomTable / TaskNotes / Program.cs). Öneri: yanıt `{ message, code, args }` olur (`message` İngilizce yedek, `code` makine kodu, `args` sayılar); ön uç `errors.<code>` anahtarını çevirir, kod yoksa `message`'a düşer. Auth hata metninin kullanıcı sayımına izin vermemesi korunur (MEKANIZMALAR.md okunur). `Backend.Tests` mesaj metni bekleyen testler güncellenir.
+- Çeviri işçi akışı: brifler `C:/Users/erdem/isci-wt/briefler/i18n-*.md`; worktree'ler silindi. Ders: işçi worktree'sini silmeden önce `node_modules` bağlantısı (junction) kaldırılır (hafıza `feedback_worktree_junction_remove`).
 
 ## Geliştiriciye sorulacak / açık
 
