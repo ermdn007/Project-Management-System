@@ -5,6 +5,12 @@
     "cancel": "Vazgeç",
     "title": "Durumları Yönet",
     "chooseColor": "Renk seç",
-    "newStatusPlaceholder": "Yeni durum adı"
+    "newStatusPlaceholder": "Yeni durum adı",
+    "defaults": {
+      "todo": "Yapılacak",
+      "inProgress": "Devam Ediyor",
+      "done": "Bitti",
+      "dailyTasks": "Günlük Görevler"
+    }
   }
 }

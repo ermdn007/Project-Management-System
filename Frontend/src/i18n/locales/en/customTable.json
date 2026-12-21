@@ -22,6 +22,8 @@
     "deleteSubTable": "Delete sub-table",
     "deleteSubTableTitle": "Delete sub-table",
     "deleteSubTableMessage": "The sub-table will be moved to the recycle bin; you can restore it within 30 days.",
-    "undo": "Undo"
+    "undo": "Undo",
+    "exportSheetName": "Table",
+    "defaultColumnName": "Column {{n}}"
   }
 }

@@ -176,7 +176,7 @@ export default function CustomTableEditor({
     const header = table.columns.map((c) => c.name)
     const rows = table.rows.map((row) => table.columns.map((c) => row.cells[c.id]?.value ?? ''))
     const fileName = `${table.name || 'tablo'}.xlsx`
-    await downloadXlsx([header, ...rows], fileName, 'Tablo')
+    await downloadXlsx([header, ...rows], fileName, t('customTable.exportSheetName'))
     await customTableApi.logExport(taskId, fileName)
   }
 
@@ -188,7 +188,7 @@ export default function CustomTableEditor({
       const [headerRow, ...dataRows] = sheetRows
       if (!headerRow || headerRow.length === 0) return
 
-      const columnNames = headerRow.map((value, i) => cellToText(value)?.trim() || `Kolon ${i + 1}`)
+      const columnNames = headerRow.map((value, i) => cellToText(value)?.trim() || t('customTable.defaultColumnName', { n: i + 1 }))
       const rows = dataRows
         .filter((row) => row.some((value) => (cellToText(value) ?? '').trim() !== ''))
         .map((row) => columnNames.map((_, i) => cellToText(row[i]) || null))

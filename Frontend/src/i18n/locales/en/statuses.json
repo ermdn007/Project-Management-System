@@ -5,6 +5,12 @@
     "cancel": "Cancel",
     "title": "Manage statuses",
     "chooseColor": "Choose color",
-    "newStatusPlaceholder": "New status name"
+    "newStatusPlaceholder": "New status name",
+    "defaults": {
+      "todo": "To do",
+      "inProgress": "In progress",
+      "done": "Done",
+      "dailyTasks": "Daily Tasks"
+    }
   }
 }

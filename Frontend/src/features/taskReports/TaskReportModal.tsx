@@ -6,6 +6,7 @@ import { displayName } from '../../lib/userDisplay'
 import { PRIORITY_LABELS } from '../tasks/types'
 import type { TaskReportDetail } from './types'
 import { dateLocale } from '../../lib/dateLocale'
+import { statusLabel } from '../../lib/statusLabel'
 
 interface Props {
   report: TaskReportDetail
@@ -80,7 +81,7 @@ export default function TaskReportModal({ report, onClose }: Props) {
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <Field label={t('taskReport.status')} value={task.isRoutine && task.isResolved ? t('taskReport.resolved') : task.status.name} />
+            <Field label={t('taskReport.status')} value={task.isRoutine && task.isResolved ? t('taskReport.resolved') : statusLabel(task.status.name)} />
             <Field label={t('taskReport.priority')} value={PRIORITY_LABELS[task.priority]} />
             <Field
               label={t('taskReport.startDate')}

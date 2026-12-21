@@ -12,6 +12,7 @@ import { canEditTask } from '../features/tasks/taskPermissions'
 import type { Status, TaskItem, TaskPayload, UserSummary } from '../features/tasks/types'
 import { useTaskOrder } from '../features/tasks/useTaskOrder'
 import * as usersApi from '../features/users/usersApi'
+import { statusLabel } from '../lib/statusLabel'
 
 export default function ProjectsPage() {
   const { t } = useTranslation()
@@ -109,7 +110,7 @@ export default function ProjectsPage() {
               <StatusProgressBar
                 segments={boardStatuses.map((status) => ({
                   key: String(status.id),
-                  label: status.name,
+                  label: statusLabel(status.name),
                   color: status.color ?? '#9ca3af',
                   count: mainTasks.filter((t) => t.status.id === status.id).length,
                 }))}
@@ -177,7 +178,7 @@ export default function ProjectsPage() {
                           className="h-2.5 w-2.5 shrink-0 rounded-full"
                           style={{ backgroundColor: status.color ?? '#9ca3af' }}
                         />
-                        {status.name}
+                        {statusLabel(status.name)}
                         <span className="font-normal text-gray-400 dark:text-gray-500">({statusTasks.length})</span>
                       </h2>
                       {statusTasks.length === 0 ? (

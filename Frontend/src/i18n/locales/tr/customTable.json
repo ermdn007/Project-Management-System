@@ -22,6 +22,8 @@
     "deleteSubTable": "Alt Tabloyu Sil",
     "deleteSubTableTitle": "Alt tabloyu sil",
     "deleteSubTableMessage": "Alt tablo geri dönüşüm kutusuna taşınacak, 30 gün içinde geri alabilirsin.",
-    "undo": "Geri Al"
+    "undo": "Geri Al",
+    "exportSheetName": "Tablo",
+    "defaultColumnName": "Kolon {{n}}"
   }
 }

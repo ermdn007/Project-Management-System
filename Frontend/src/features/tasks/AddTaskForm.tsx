@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 import * as taskNotesApi from './taskNotesApi'
 import EditorAssignSelect from './EditorAssignSelect'
 import { PRIORITY_LABELS, type EditorRole, type Priority, type Status, type TaskItem, type TaskPayload, type UserSummary } from './types'
+import { statusLabel } from '../../lib/statusLabel'
 
 interface Props {
   statuses: Status[]
@@ -126,7 +127,7 @@ export default function AddTaskForm({
             >
               {statuses.map((status) => (
                 <option key={status.id} value={status.id}>
-                  {status.name}
+                  {statusLabel(status.name)}
                 </option>
               ))}
             </select>

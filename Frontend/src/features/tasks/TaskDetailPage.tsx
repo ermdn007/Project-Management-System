@@ -30,6 +30,7 @@ import TaskReportModal from '../taskReports/TaskReportModal'
 import * as taskReportsApi from '../taskReports/taskReportsApi'
 import type { TaskReportDetail } from '../taskReports/types'
 import { dateLocale } from '../../lib/dateLocale'
+import { statusLabel } from '../../lib/statusLabel'
 
 export default function TaskDetailPage() {
   const { t } = useTranslation()
@@ -305,7 +306,7 @@ export default function TaskDetailPage() {
                             style={{ backgroundColor: paletteVivid(task.status.color, mode === 'dark') }}
                           />
                         )}
-                        {task.status.name}
+                        {statusLabel(task.status.name)}
                       </>
                     )}
                   </div>
@@ -366,7 +367,7 @@ export default function TaskDetailPage() {
                   >
                     {statuses.map((status) => (
                       <option key={status.id} value={status.id}>
-                        {status.name}
+                        {statusLabel(status.name)}
                       </option>
                     ))}
                   </select>
@@ -505,7 +506,7 @@ export default function TaskDetailPage() {
               return (
                 <section key={status.id} className="space-y-1">
                   <h3 className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                    {status.name} ({statusTasks.length})
+                    {statusLabel(status.name)} ({statusTasks.length})
                   </h3>
                   <TaskList
                     tasks={statusTasks}

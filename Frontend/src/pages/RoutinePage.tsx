@@ -13,6 +13,7 @@ import type { Status, TaskItem, TaskPayload, UserSummary } from '../features/tas
 import { useTaskOrder } from '../features/tasks/useTaskOrder'
 import * as usersApi from '../features/users/usersApi'
 import { dateLocale } from '../lib/dateLocale'
+import { statusLabel } from '../lib/statusLabel'
 
 export default function RoutinePage() {
   const { t } = useTranslation()
@@ -85,7 +86,7 @@ export default function RoutinePage() {
                     )
                     .map((status) => ({
                       key: String(status.id),
-                      label: status.name,
+                      label: statusLabel(status.name),
                       color: status.color ?? '#9ca3af',
                       count: unresolvedTasks.filter((t) => t.status.id === status.id).length,
                     })),
@@ -124,7 +125,7 @@ export default function RoutinePage() {
               return (
                 <section key={status.id} className="space-y-2">
                   <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                    {status.name}{' '}
+                    {statusLabel(status.name)}{' '}
                     <span className="text-sm font-normal text-gray-400 dark:text-gray-500">
                       ({statusTasks.length})
                     </span>
