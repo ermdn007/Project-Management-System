@@ -143,6 +143,14 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
         return grants.GroupBy(g => g.UserId).Select(g => g.Last()).ToList();
     }
 
+    private static void RequireTitle(string? title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            throw new ValidationException("Başlık boş olamaz.");
+        }
+    }
+
     public async Task<TaskResponse?> CreateAsync(CreateTaskRequest request)
     {
         if (!currentUser.CanManageContent)
@@ -157,6 +165,8 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
         {
             throw new ForbiddenException();
         }
+
+        RequireTitle(request.Title);
 
         var status = await db.Statuses.FindAsync(request.StatusId);
         if (status is null)
@@ -306,6 +316,8 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
                 throw new ForbiddenException();
             }
         }
+
+        RequireTitle(request.Title);
 
         var status = await db.Statuses.FindAsync(request.StatusId);
         if (status is null)
