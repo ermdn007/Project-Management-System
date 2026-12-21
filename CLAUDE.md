@@ -27,7 +27,7 @@ Ankara Sanayi Odası için görev / proje takip sistemi (öğrenme projesi olara
 | Sunucuları kapat | `Get-NetTCPConnection -LocalPort 5173,5132,7207 -State Listen \| % { Stop-Process -Id $_.OwningProcess -Force }` (PowerShell) |
 | Backend testleri | `cd Backend.Tests && dotnet test` (258 test; son koşu geçti). **Önce çalışan backend'i kapat** (`Backend.dll` kilitli kalır, derleme düşer) |
 | Frontend derleme + tip | `cd Frontend && npm run build` |
-| Frontend testleri | `cd Frontend && npm test` (Vitest, 90 test; çeviri dosyaları, `apiError.ts` ve `spreadsheetFiles.ts` kapsanıyor) |
+| Frontend testleri | `cd Frontend && npm test` (Vitest, 171 test; çeviri dosyaları, `apiError.ts`, `serverMessages.ts` ve `spreadsheetFiles.ts` kapsanıyor) |
 | ZAP taraması (yalnız izole lab) | `sh docs/guvenlik/kanit/lab_kur.sh` sonra `sh docs/guvenlik/kanit/zap_calistir.sh` (ZAP `C:\Users\erdem\zap-tools\`; bkz. `docs/guvenlik/OLCUMLER.md`) |
 | Frontend lint | `cd Frontend && npm run lint` (oxlint) |
 | Yedek | `Backend/scripts/backup-database.ps1` |
