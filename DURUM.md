@@ -13,7 +13,7 @@ Yeni oturum yalnızca bu dosya + `CLAUDE.md` ile kaldığı yerden devam edebilm
 
 ## Sıradaki ilk adım
 
-**Risk tablosunu yaz:** `docs/guvenlik/RISK_TABLOSU.md` (dosya henüz yok, ilk içerikle açılır). `BULGULAR.md`'deki her bulgu için: kimlik (B-xx), kısa ad, olasılık, etki, puan (olasılık × etki, 1-5 ölçeği; ölçek tanımı tabloda yazılı olsun), düzeltme durumu, kalan risk. Puanlar **benim yargım**, geliştiriciyle gözden geçirilir; ölçülmemiş şeyi ölçülmüş gibi yazma.
+**Risk tablosu yazıldı** (`docs/guvenlik/RISK_TABLOSU.md`); puanlar benim yargım, geliştiriciyle gözden geçirilecek. `BULGULAR.md`'nin "Henüz denenmedi" bölümü eski (XSS, yatay yetki, hata sızması sonradan denendi); rapordan önce temizlenmeli.
 
 Sonra: **rapor** (İngilizce PDF; ders gereksinimi `docs/guvenlik/PLAN.md`: kapak, giriş, problem, hedefler, literatür **en az 5 akademik kaynak** (kaynakları geliştirici doğrular, uydurma kaynak yazılmaz), metodoloji, sistem tanımı, tehdit / zafiyet analizi, risk tablosu, uygulama / önce-sonra, sonuçlar, öneriler, sınırlar, kaynakça) → **sunum** (7-10 dk, Week 13/14) → **İngilizce dil seçeneği** (react-i18next önerildi, kütüphane eklemeden önce geliştiriciye sorulur; kapsam: ≈43 dosya, ≥400 Türkçe metin, 15 `tr-TR` tarih yeri, backend hata mesajları; aktivite günlüğü metinleri veritabanında Türkçe saklı, bilinçli sınır).
 
