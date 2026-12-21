@@ -1,0 +1,50 @@
+{
+  "routineLog": {
+    "title": "Work log",
+    "empty": "No work log entries yet.",
+    "deleteTitle": "Delete entry",
+    "deleteMessage": "This entry will be moved to the recycle bin; you can restore it within 30 days.",
+    "cancel": "Cancel",
+    "status": {
+      "resolved": "Resolved",
+      "inProgress": "In progress"
+    },
+    "resolution": {
+      "approved": "approved",
+      "pending": "approval pending"
+    },
+    "myResolution": {
+      "confirm": "Add my approval",
+      "revoke": "Withdraw my approval",
+      "reportRequired": "Report (required)",
+      "reportOptional": "Report (optional)"
+    },
+    "force": {
+      "resolve": "Force resolve",
+      "reopen": "Force reopen",
+      "noteOptional": "Note (optional)"
+    },
+    "forcedResolvedBy": "force-resolved by {{name}}",
+    "forcedReopenedBy": "force-reopened by {{name}}",
+    "forcedReopened": "Force-reopened",
+    "descriptionOptional": "Description (optional)",
+    "extraAssignees": "Additional assignees",
+    "notes": {
+      "title": "Notes",
+      "edited": "edited",
+      "deleteTitle": "Delete note",
+      "deleteMessage": "This note will be moved to the recycle bin; you can restore it within 30 days.",
+      "placeholder": "Note...",
+      "saving": "Saving...",
+      "add": "+ Add note"
+    },
+    "form": {
+      "task": "Task",
+      "taskPlaceholder": "New task...",
+      "description": "Description",
+      "descriptionPlaceholder": "Details (optional)...",
+      "fileOptional": "File (optional)"
+    },
+    "addEntry": "+ Add entry"
+  }
+}

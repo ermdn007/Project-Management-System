@@ -1,0 +1,11 @@
+{
+  "routinePage": {
+    "title": "Daily Tasks",
+    "description": "Simple day-to-day tasks — the assignee can update the status themselves once it's done.",
+    "resolved": "Resolved",
+    "noPermission": "You don't have permission to create daily tasks.",
+    "addTask": "+ Add daily task",
+    "details": "Details",
+    "empty": "No daily tasks yet."
+  }
+}

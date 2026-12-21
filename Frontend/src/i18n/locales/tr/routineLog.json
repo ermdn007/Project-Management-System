@@ -1,0 +1,50 @@
+{
+  "routineLog": {
+    "title": "İş Akışı",
+    "empty": "Henüz iş akışı kaydı yok.",
+    "deleteTitle": "Kaydı sil",
+    "deleteMessage": "Bu kayıt geri dönüşüm kutusuna taşınacak, 30 gün içinde geri alabilirsin.",
+    "cancel": "Vazgeç",
+    "status": {
+      "resolved": "Sonuçlandı",
+      "inProgress": "Devam Ediyor"
+    },
+    "resolution": {
+      "approved": "onayladı",
+      "pending": "sonuçlandırması bekleniyor"
+    },
+    "myResolution": {
+      "confirm": "Kendi Onayını Ver",
+      "revoke": "Onayımı Geri Al",
+      "reportRequired": "Rapor (zorunlu)",
+      "reportOptional": "Rapor (opsiyonel)"
+    },
+    "force": {
+      "resolve": "Zorla Sonuçlandır",
+      "reopen": "Zorla Yeniden Aç",
+      "noteOptional": "Not (opsiyonel)"
+    },
+    "forcedResolvedBy": "{{name}} tarafından zorla sonuçlandırıldı",
+    "forcedReopenedBy": "{{name}} tarafından zorla yeniden açıldı",
+    "forcedReopened": "Zorla yeniden açıldı",
+    "descriptionOptional": "Açıklama (opsiyonel)",
+    "extraAssignees": "Ek atama",
+    "notes": {
+      "title": "Notlar",
+      "edited": "düzenlendi",
+      "deleteTitle": "Notu sil",
+      "deleteMessage": "Bu not geri dönüşüm kutusuna taşınacak, 30 gün içinde geri alabilirsin.",
+      "placeholder": "Not...",
+      "saving": "Kaydediliyor...",
+      "add": "+ Not Ekle"
+    },
+    "form": {
+      "task": "Görev",
+      "taskPlaceholder": "Yeni görev...",
+      "description": "Açıklama",
+      "descriptionPlaceholder": "Detaylar (opsiyonel)...",
+      "fileOptional": "Dosya (opsiyonel)"
+    },
+    "addEntry": "+ Kayıt Ekle"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "routinePage": {
+    "title": "Günlük Görevler",
+    "description": "Günlük, basit işler — atanan kişi hallettiğinde durumu kendisi güncelleyebilir.",
+    "resolved": "Sonuçlandı",
+    "noPermission": "Günlük görev oluşturma yetkin yok.",
+    "addTask": "+ Günlük Görev Ekle",
+    "details": "Detay",
+    "empty": "Henüz günlük görev yok."
+  }
+}

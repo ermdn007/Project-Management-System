@@ -1,6 +1,7 @@
 import { ATTACHMENT_ACCEPT, validateAttachmentFiles } from '../../lib/attachmentFiles'
 import { useEffect, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
+import { useTranslation } from 'react-i18next'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { useDateFormat } from '../../context/DateFormatContext'
 import { displayName } from '../../lib/userDisplay'
@@ -26,6 +27,7 @@ interface Props {
 }
 
 function ResolutionList({ resolutions }: { resolutions: ResolutionEntry[] }) {
+  const { t } = useTranslation()
   const { timeFormat } = useDateFormat()
 
   if (resolutions.length === 0) return null
@@ -55,8 +57,8 @@ function ResolutionList({ resolutions }: { resolutions: ResolutionEntry[] }) {
             <span className={r.isResolved ? 'text-gray-700 dark:text-gray-300' : 'font-medium text-amber-700 dark:text-amber-400'}>
               {r.userName}
               {r.isResolved
-                ? ` — onayladı${r.resolvedAt ? ` · ${formatDateTime(r.resolvedAt)}` : ''}`
-                : ' — sonuçlandırması bekleniyor'}
+                ? ` — ${t('routineLog.resolution.approved')}${r.resolvedAt ? ` · ${formatDateTime(r.resolvedAt)}` : ''}`
+                : ` — ${t('routineLog.resolution.pending')}`}
             </span>
             {r.isResolved && r.report && (
               <p className="whitespace-pre-wrap rounded-md bg-gray-50 px-2 py-1 text-gray-700 dark:bg-gray-800 dark:text-gray-300">
@@ -81,6 +83,7 @@ function MyResolutionControl({
   onConfirm: (report: string) => Promise<void>
   onReopen: () => Promise<void>
 }) {
+  const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -92,7 +95,7 @@ function MyResolutionControl({
         onClick={onReopen}
         className="rounded-md border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
       >
-        Onayımı Geri Al
+        {t('routineLog.myResolution.revoke')}
       </button>
     )
   }
@@ -104,7 +107,7 @@ function MyResolutionControl({
         onClick={() => setEditing(true)}
         className="rounded-md bg-[var(--accent-600)] px-3 py-1 text-xs font-medium text-white hover:bg-[var(--accent-700)]"
       >
-        Kendi Onayını Ver
+        {t('routineLog.myResolution.confirm')}
       </button>
     )
   }
@@ -116,7 +119,7 @@ function MyResolutionControl({
         onChange={(e) => setDraft(e.target.value)}
         autoFocus
         rows={2}
-        placeholder={reportRequired ? 'Rapor (zorunlu)' : 'Rapor (opsiyonel)'}
+        placeholder={reportRequired ? t('routineLog.myResolution.reportRequired') : t('routineLog.myResolution.reportOptional')}
         className="min-w-48 flex-1 rounded-md border border-gray-300 px-2 py-1 text-xs focus:border-gray-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
       />
       <div className="flex shrink-0 gap-2">
@@ -135,7 +138,7 @@ function MyResolutionControl({
           }}
           className="rounded-md bg-[var(--accent-600)] px-3 py-1 text-xs font-medium text-white hover:bg-[var(--accent-700)] disabled:opacity-50"
         >
-          Onayla
+          {t('common.confirm')}
         </button>
         <button
           type="button"
@@ -145,7 +148,7 @@ function MyResolutionControl({
           }}
           className="rounded-md border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
         >
-          Vazgeç
+          {t('routineLog.cancel')}
         </button>
       </div>
     </div>
@@ -161,6 +164,7 @@ function ForceResolutionControl({
   onForceResolve: (report: string | null) => Promise<void>
   onForceReopen: () => Promise<void>
 }) {
+  const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -172,7 +176,7 @@ function ForceResolutionControl({
         onClick={onForceReopen}
         className="rounded-md border border-red-300 px-3 py-1 text-xs font-medium text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/40"
       >
-        Zorla Yeniden Aç
+        {t('routineLog.force.reopen')}
       </button>
     )
   }
@@ -184,7 +188,7 @@ function ForceResolutionControl({
         onClick={() => setEditing(true)}
         className="rounded-md border border-red-300 px-3 py-1 text-xs font-medium text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/40"
       >
-        Zorla Sonuçlandır
+        {t('routineLog.force.resolve')}
       </button>
     )
   }
@@ -195,7 +199,7 @@ function ForceResolutionControl({
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         autoFocus
-        placeholder="Not (opsiyonel)"
+        placeholder={t('routineLog.force.noteOptional')}
         className="min-w-48 flex-1 rounded-md border border-red-300 px-2 py-1 text-xs focus:border-red-500 focus:outline-none dark:border-red-900 dark:bg-gray-800 dark:text-gray-100"
       />
       <div className="flex shrink-0 gap-2">
@@ -214,7 +218,7 @@ function ForceResolutionControl({
           }}
           className="rounded-md bg-red-600 px-3 py-1 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
         >
-          Zorla Sonuçlandır
+          {t('routineLog.force.resolve')}
         </button>
         <button
           type="button"
@@ -224,7 +228,7 @@ function ForceResolutionControl({
           }}
           className="rounded-md border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
         >
-          Vazgeç
+          {t('routineLog.cancel')}
         </button>
       </div>
     </div>
@@ -248,6 +252,7 @@ function LogNotes({
   isAdmin: boolean
   onChange: (notes: TaskNote[]) => void
 }) {
+  const { t } = useTranslation()
   const { timeFormat } = useDateFormat()
   const [showAddForm, setShowAddForm] = useState(false)
   const [newContent, setNewContent] = useState('')
@@ -317,7 +322,7 @@ function LogNotes({
 
   return (
     <div className="space-y-2 rounded-md border border-gray-100 bg-gray-50/60 p-2 dark:border-gray-800 dark:bg-gray-800/40">
-      <h4 className="text-xs font-semibold text-gray-600 dark:text-gray-400">Notlar</h4>
+      <h4 className="text-xs font-semibold text-gray-600 dark:text-gray-400">{t('routineLog.notes.title')}</h4>
 
       {notes.length > 0 && (
         <ul className="space-y-2">
@@ -342,7 +347,7 @@ function LogNotes({
                         onClick={() => handleEditSave(note.id)}
                         className="rounded-md bg-[var(--accent-600)] px-2 py-1 text-xs font-medium text-white hover:bg-[var(--accent-700)]"
                       >
-                        Kaydet
+                        {t('common.save')}
                       </button>
                       <button
                         type="button"
@@ -352,7 +357,7 @@ function LogNotes({
                         }}
                         className="rounded-md border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                       >
-                        Vazgeç
+                        {t('routineLog.cancel')}
                       </button>
                     </div>
                   </div>
@@ -361,7 +366,7 @@ function LogNotes({
                 )}
                 <p className="text-[11px] text-gray-400 dark:text-gray-500">
                   {formatDateTime(note.createdAt)} · {note.createdByName}
-                  {note.updatedAt && ' · düzenlendi'}
+                  {note.updatedAt && ` · ${t('routineLog.notes.edited')}`}
                 </p>
                 <NoteAttachments
                   attachments={note.attachments}
@@ -382,7 +387,7 @@ function LogNotes({
                         }}
                         className="rounded-md border border-gray-300 px-2 py-0.5 text-[11px] font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                       >
-                        Düzenle
+                        {t('common.edit')}
                       </button>
                     )}
                     {canDeleteNote && (
@@ -391,7 +396,7 @@ function LogNotes({
                         onClick={() => setDeleteTargetId(note.id)}
                         className="text-[11px] text-red-600 hover:underline dark:text-red-400"
                       >
-                        Sil
+                        {t('common.delete')}
                       </button>
                     )}
                   </div>
@@ -404,9 +409,9 @@ function LogNotes({
 
       {deleteTargetId !== null && (
         <ConfirmDialog
-          title="Notu sil"
-          message="Bu not geri dönüşüm kutusuna taşınacak, 30 gün içinde geri alabilirsin."
-          confirmLabel="Sil"
+          title={t('routineLog.notes.deleteTitle')}
+          message={t('routineLog.notes.deleteMessage')}
+          confirmLabel={t('common.delete')}
           onCancel={() => setDeleteTargetId(null)}
           onConfirm={() => handleDelete(deleteTargetId)}
         />
@@ -419,7 +424,7 @@ function LogNotes({
             onChange={(e) => setNewContent(e.target.value)}
             autoFocus
             rows={2}
-            placeholder="Not..."
+            placeholder={t('routineLog.notes.placeholder')}
             className="w-full rounded-md border border-gray-300 px-2 py-1 text-xs focus:border-gray-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           />
           <input
@@ -441,7 +446,7 @@ function LogNotes({
               disabled={submitting}
               className="rounded-md bg-[var(--accent-600)] px-2 py-1 text-xs font-medium text-white hover:bg-[var(--accent-700)] disabled:opacity-50"
             >
-              {submitting ? 'Kaydediliyor...' : 'Kaydet'}
+              {submitting ? t('routineLog.notes.saving') : t('common.save')}
             </button>
             <button
               type="button"
@@ -452,7 +457,7 @@ function LogNotes({
               }}
               className="rounded-md border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
             >
-              Vazgeç
+              {t('routineLog.cancel')}
             </button>
           </div>
         </form>
@@ -462,7 +467,7 @@ function LogNotes({
           onClick={() => setShowAddForm(true)}
           className="rounded-md border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
         >
-          + Not Ekle
+          {t('routineLog.notes.add')}
         </button>
       )}
     </div>
@@ -480,6 +485,7 @@ export default function RoutineWorkLogSection({
   onTaskResolved,
   resolutionPortalNode,
 }: Props) {
+  const { t } = useTranslation()
   const { timeFormat } = useDateFormat()
   const [logs, setLogs] = useState<RoutineWorkLog[]>([])
   const [loading, setLoading] = useState(true)
@@ -640,7 +646,7 @@ export default function RoutineWorkLogSection({
 
   return (
     <div className="space-y-2">
-      <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">İş Akışı</h2>
+      <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('routineLog.title')}</h2>
 
       {resolutionPortalNode &&
         (isTaskApprover || isAdmin || task.resolutions.length > 0 || task.isResolved) &&
@@ -648,9 +654,9 @@ export default function RoutineWorkLogSection({
           <div className="space-y-2 rounded-xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900">
             {task.isResolved && (
               <div className="flex flex-wrap items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
-                <span>Sonuçlandı</span>
+                <span>{t('routineLog.status.resolved')}</span>
                 {task.resolvedAt && <span>· {formatDateTime(task.resolvedAt)}</span>}
-                {task.resolvedBy && <span>· {displayName(task.resolvedBy)} tarafından zorla sonuçlandırıldı</span>}
+                {task.resolvedBy && <span>· {t('routineLog.forcedResolvedBy', { name: displayName(task.resolvedBy) })}</span>}
               </div>
             )}
             {task.isResolved && task.resultNote && (
@@ -660,7 +666,7 @@ export default function RoutineWorkLogSection({
             )}
             {!task.isResolved && task.reopenedAt && (
               <div className="flex flex-wrap items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
-                <span>Zorla yeniden açıldı</span>
+                <span>{t('routineLog.forcedReopened')}</span>
                 <span>· {formatDateTime(task.reopenedAt)}</span>
                 {task.reopenedBy && <span>· {displayName(task.reopenedBy)}</span>}
               </div>
@@ -691,9 +697,9 @@ export default function RoutineWorkLogSection({
 
       {deleteLogTargetId !== null && (
         <ConfirmDialog
-          title="Kaydı sil"
-          message="Bu kayıt geri dönüşüm kutusuna taşınacak, 30 gün içinde geri alabilirsin."
-          confirmLabel="Sil"
+          title={t('routineLog.deleteTitle')}
+          message={t('routineLog.deleteMessage')}
+          confirmLabel={t('common.delete')}
           onCancel={() => setDeleteLogTargetId(null)}
           onConfirm={() => handleDelete(deleteLogTargetId)}
         />
@@ -701,10 +707,10 @@ export default function RoutineWorkLogSection({
 
       <div className="space-y-3 rounded-xl border border-gray-200 bg-gray-50/60 p-3 dark:border-gray-800 dark:bg-gray-800/40">
       {loading ? (
-        <p className="text-sm text-gray-400 dark:text-gray-500">Yükleniyor...</p>
+        <p className="text-sm text-gray-400 dark:text-gray-500">{t('common.loading')}</p>
       ) : (
         <>
-          {logs.length === 0 && <p className="text-sm text-gray-400 dark:text-gray-500">Henüz iş akışı kaydı yok.</p>}
+          {logs.length === 0 && <p className="text-sm text-gray-400 dark:text-gray-500">{t('routineLog.empty')}</p>}
 
           <ul className="space-y-3">
             {logs.map((log) => {
@@ -727,12 +733,12 @@ export default function RoutineWorkLogSection({
                       <textarea
                         value={editDescriptionDraft}
                         onChange={(e) => setEditDescriptionDraft(e.target.value)}
-                        placeholder="Açıklama (opsiyonel)"
+                        placeholder={t('routineLog.descriptionOptional')}
                         rows={2}
                         className="w-full rounded-md border border-gray-300 px-2 py-1 text-sm focus:border-gray-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                       />
                       <div className="flex w-48 flex-col gap-1">
-                        <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Ek atama</label>
+                        <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('routineLog.extraAssignees')}</label>
                         <AssigneeMultiSelect users={users} selectedIds={editAssigneeIds} onChange={setEditAssigneeIds} />
                       </div>
                     </div>
@@ -751,7 +757,7 @@ export default function RoutineWorkLogSection({
                             : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
                         }`}
                       >
-                        {log.isResolved ? 'Sonuçlandı' : 'Devam Ediyor'}
+                        {log.isResolved ? t('routineLog.status.resolved') : t('routineLog.status.inProgress')}
                       </span>
                     </div>
                   )}
@@ -768,12 +774,12 @@ export default function RoutineWorkLogSection({
                   )}
                   {log.isResolved && log.resolvedByName && (
                     <p className="text-xs text-gray-400 dark:text-gray-500">
-                      {log.resolvedByName} tarafından zorla sonuçlandırıldı{log.resolvedAt && ` · ${formatDateTime(log.resolvedAt)}`}
+                      {t('routineLog.forcedResolvedBy', { name: log.resolvedByName })}{log.resolvedAt && ` · ${formatDateTime(log.resolvedAt)}`}
                     </p>
                   )}
                   {!log.isResolved && log.reopenedAt && (
                     <p className="text-xs text-red-600 dark:text-red-400">
-                      {log.reopenedByName ? `${log.reopenedByName} tarafından zorla yeniden açıldı` : 'Zorla yeniden açıldı'} · {formatDateTime(log.reopenedAt)}
+                      {log.reopenedByName ? t('routineLog.forcedReopenedBy', { name: log.reopenedByName }) : t('routineLog.forcedReopened')} · {formatDateTime(log.reopenedAt)}
                     </p>
                   )}
 
@@ -818,7 +824,7 @@ export default function RoutineWorkLogSection({
                             onClick={() => handleEditSave(log.id)}
                             className="rounded-md bg-[var(--accent-600)] px-3 py-1 text-xs font-medium text-white hover:bg-[var(--accent-700)]"
                           >
-                            Kaydet
+                            {t('common.save')}
                           </button>
                           <button
                             type="button"
@@ -830,7 +836,7 @@ export default function RoutineWorkLogSection({
                             }}
                             className="rounded-md border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                           >
-                            Vazgeç
+                            {t('routineLog.cancel')}
                           </button>
                         </>
                       ) : (
@@ -846,7 +852,7 @@ export default function RoutineWorkLogSection({
                               }}
                               className="rounded-md border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                             >
-                              Düzenle
+                              {t('common.edit')}
                             </button>
                           )}
                           <button
@@ -854,7 +860,7 @@ export default function RoutineWorkLogSection({
                             onClick={() => setDeleteLogTargetId(log.id)}
                             className="text-xs text-red-600 hover:underline dark:text-red-400"
                           >
-                            Sil
+                            {t('common.delete')}
                           </button>
                         </>
                       )}
@@ -872,29 +878,29 @@ export default function RoutineWorkLogSection({
                 className="space-y-2 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900"
               >
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Görev</label>
+                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('routineLog.form.task')}</label>
                   <input
                     value={newNote}
                     onChange={(e) => setNewNote(e.target.value)}
                     autoFocus
-                    placeholder="Yeni görev..."
+                    placeholder={t('routineLog.form.taskPlaceholder')}
                     className="rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:border-gray-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Açıklama</label>
+                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('routineLog.form.description')}</label>
                   <textarea
                     value={newDescription}
                     onChange={(e) => setNewDescription(e.target.value)}
                     rows={2}
-                    placeholder="Detaylar (opsiyonel)..."
+                    placeholder={t('routineLog.form.descriptionPlaceholder')}
                     className="rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:border-gray-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Dosya (opsiyonel)</label>
+                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('routineLog.form.fileOptional')}</label>
                   <input
                     type="file"
                     multiple
@@ -912,7 +918,7 @@ export default function RoutineWorkLogSection({
 
                 <div className="flex flex-wrap items-end gap-2">
                   <div className="flex w-48 flex-col gap-1">
-                    <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Ek atama</label>
+                    <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('routineLog.extraAssignees')}</label>
                     <AssigneeMultiSelect users={users} selectedIds={extraAssigneeIds} onChange={setExtraAssigneeIds} />
                   </div>
                   <button
@@ -920,14 +926,14 @@ export default function RoutineWorkLogSection({
                     disabled={submitting}
                     className="rounded-md bg-[var(--accent-600)] px-3 py-1.5 text-sm font-medium text-white hover:bg-[var(--accent-700)] disabled:opacity-50"
                   >
-                    Kaydet
+                    {t('common.save')}
                   </button>
                   <button
                     type="button"
                     onClick={resetAddForm}
                     className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                   >
-                    Vazgeç
+                    {t('routineLog.cancel')}
                   </button>
                 </div>
               </form>
@@ -937,7 +943,7 @@ export default function RoutineWorkLogSection({
                 onClick={() => setShowAddForm(true)}
                 className="rounded-md bg-[var(--accent-600)] px-3 py-1.5 text-sm font-medium text-white hover:bg-[var(--accent-700)]"
               >
-                + Kayıt Ekle
+                {t('routineLog.addEntry')}
               </button>
             ))}
         </>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { CheckCircle2 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import AddTaskForm from '../features/tasks/AddTaskForm'
@@ -13,6 +14,7 @@ import { useTaskOrder } from '../features/tasks/useTaskOrder'
 import * as usersApi from '../features/users/usersApi'
 
 export default function RoutinePage() {
+  const { t } = useTranslation()
   const { canManageContent, userId } = useAuth()
   const [tasks, setTasks] = useState<TaskItem[]>([])
   const [statuses, setStatuses] = useState<Status[]>([])
@@ -60,14 +62,14 @@ export default function RoutinePage() {
     <div className="min-h-screen bg-gray-50 px-4 py-8 dark:bg-gray-950">
       <div className="mx-auto max-w-5xl space-y-4">
         <div>
-          <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Günlük Görevler</h1>
+          <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{t('routinePage.title')}</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Günlük, basit işler — atanan kişi hallettiğinde durumu kendisi güncelleyebilir.
+            {t('routinePage.description')}
           </p>
         </div>
 
         {loading ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Yükleniyor...</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('common.loading')}</p>
         ) : (
           <>
             {routineTasks.length > 0 && (
@@ -86,13 +88,13 @@ export default function RoutinePage() {
                       color: status.color ?? '#9ca3af',
                       count: unresolvedTasks.filter((t) => t.status.id === status.id).length,
                     })),
-                  { key: 'resolved', label: 'Sonuçlandı', color: '#10b981', count: resolvedTasks.length },
+                  { key: 'resolved', label: t('routinePage.resolved'), color: '#10b981', count: resolvedTasks.length },
                 ]}
               />
             )}
 
             {!canManageContent && (
-              <p className="text-xs text-gray-400 dark:text-gray-500">Günlük görev oluşturma yetkin yok.</p>
+              <p className="text-xs text-gray-400 dark:text-gray-500">{t('routinePage.noPermission')}</p>
             )}
 
             {canManageContent &&
@@ -111,7 +113,7 @@ export default function RoutinePage() {
                   onClick={() => setShowAddForm(true)}
                   className="rounded-md bg-[var(--accent-600)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-700)]"
                 >
-                  + Günlük Görev Ekle
+                  {t('routinePage.addTask')}
                 </button>
               ))}
 
@@ -141,7 +143,7 @@ export default function RoutinePage() {
             {resolvedTasks.length > 0 && (
               <section className="space-y-2">
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                  Sonuçlandı{' '}
+                  {t('routinePage.resolved')}{' '}
                   <span className="text-sm font-normal text-gray-400 dark:text-gray-500">
                     ({resolvedTasks.length})
                   </span>
@@ -167,12 +169,12 @@ export default function RoutinePage() {
                         to={`/tasks/${task.id}`}
                         className="shrink-0 rounded-md border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                       >
-                        Detay
+                        {t('routinePage.details')}
                       </Link>
                       <button
                         type="button"
                         onClick={() => handleDelete(task.id)}
-                        title="Sil"
+                        title={t('common.delete')}
                         className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
                       >
                         ×
@@ -184,7 +186,7 @@ export default function RoutinePage() {
             )}
 
             {routineTasks.length === 0 && (
-              <p className="text-sm text-gray-400 dark:text-gray-500">Henüz günlük görev yok.</p>
+              <p className="text-sm text-gray-400 dark:text-gray-500">{t('routinePage.empty')}</p>
             )}
           </>
         )}
