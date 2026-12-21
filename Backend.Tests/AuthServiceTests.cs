@@ -217,7 +217,9 @@ public class AuthServiceTests
 
         var changed = await auth.ChangePasswordAsync(user!.Id, "OldPassword123", "NewPassword456");
 
-        Assert.True(changed);
+        // Parolayı değiştiren kişinin kendi oturumu düşmesin diye taze token döner (B-04).
+        Assert.NotNull(changed);
+        Assert.False(string.IsNullOrEmpty(changed!.Token));
         Assert.NotNull(await auth.LoginAsync(new LoginRequest("u@test.local", "NewPassword456")));
         Assert.Null(await auth.LoginAsync(new LoginRequest("u@test.local", "OldPassword123")));
     }
@@ -231,7 +233,7 @@ public class AuthServiceTests
 
         var changed = await auth.ChangePasswordAsync(user!.Id, "WrongPassword999", "NewPassword456");
 
-        Assert.False(changed);
+        Assert.Null(changed);
         Assert.NotNull(await auth.LoginAsync(new LoginRequest("u@test.local", "OldPassword123")));
     }
 
@@ -257,7 +259,7 @@ public class AuthServiceTests
         (await test.Db.Users.FindAsync(user!.Id))!.AnonymizedAt = DateTime.UtcNow;
         await test.Db.SaveChangesAsync();
 
-        Assert.False(await auth.ChangePasswordAsync(user.Id, "OldPassword123", "NewPassword456"));
-        Assert.False(await auth.ChangePasswordAsync(424242, "OldPassword123", "NewPassword456"));
+        Assert.Null(await auth.ChangePasswordAsync(user.Id, "OldPassword123", "NewPassword456"));
+        Assert.Null(await auth.ChangePasswordAsync(424242, "OldPassword123", "NewPassword456"));
     }
 }

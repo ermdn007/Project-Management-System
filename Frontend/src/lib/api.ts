@@ -16,6 +16,22 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+// B-04: backend token'ı iptal ettiyse (parola değişti, hesap silindi) 401 döner; oturumu temizleyip girişe gönder.
+// Giriş isteğinin kendi 401'i (yanlış parola) bu akışa girmez.
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const isLoginRequest = String(error.config?.url ?? '').includes('/api/auth/login')
+    if (error.response?.status === 401 && !isLoginRequest && localStorage.getItem('token')) {
+      for (const key of ['token', 'userId', 'email', 'role', 'canCreate']) {
+        localStorage.removeItem(key)
+      }
+      window.location.assign('/login')
+    }
+    return Promise.reject(error)
+  },
+)
+
 // <img>/<video>/<a> tags can't attach an Authorization header, so file downloads
 // carry the JWT as a query param instead (backend accepts it only on that route).
 export function fileUrl(path: string) {

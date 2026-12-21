@@ -81,6 +81,27 @@ builder.Services
         // that one path pattern, every other endpoint still requires the header.
         options.Events = new JwtBearerEvents
         {
+            // B-04: imza ve süre geçerli olsa bile kullanıcı kaydıyla karşılaştır (iptal + güncel rol).
+            OnTokenValidated = async context =>
+            {
+                var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+                var currentRole = await TokenRevocation.ValidateAsync(db, context.Principal!);
+                if (currentRole is null)
+                {
+                    context.Fail("Token iptal edildi.");
+                    return;
+                }
+
+                if (context.Principal!.Identity is System.Security.Claims.ClaimsIdentity identity)
+                {
+                    foreach (var claim in identity.FindAll(System.Security.Claims.ClaimTypes.Role).ToList())
+                    {
+                        identity.RemoveClaim(claim);
+                    }
+
+                    identity.AddClaim(new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role, currentRole.Value.ToString()));
+                }
+            },
             OnMessageReceived = context =>
             {
                 if (context.Request.Path.Value?.Contains("/attachments/") == true &&

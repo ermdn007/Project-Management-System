@@ -189,7 +189,7 @@ public class UsersControllerTests
     }
 
     [Fact]
-    public async Task ChangeMyPassword_CorrectCurrent_ReturnsNoContent()
+    public async Task ChangeMyPassword_CorrectCurrent_ReturnsFreshToken()
     {
         var (test, controller, currentUser) = Setup();
         var auth = new AuthService(test.Db, TestConfig.Jwt());
@@ -198,7 +198,8 @@ public class UsersControllerTests
 
         var result = await controller.ChangeMyPassword(new ChangePasswordRequest("OldPassword123", "NewPassword456"));
 
-        Assert.IsType<NoContentResult>(result);
+        var ok = Assert.IsType<OkObjectResult>(result);
+        Assert.False(string.IsNullOrEmpty(Assert.IsType<AuthResponse>(ok.Value).Token));
         Assert.Contains(test.Db.ActivityLogs, l => l.UserId == user.Id && l.Message.Contains("parola"));
     }
 }

@@ -83,6 +83,9 @@ namespace Backend.Migrations
                     b.Property<DateTime?>("TemporaryRoleExpiresAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("TokenVersion")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")

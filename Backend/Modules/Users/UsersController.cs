@@ -334,15 +334,15 @@ public class UsersController(
     [EnableRateLimiting("login")]
     public async Task<IActionResult> ChangeMyPassword(ChangePasswordRequest request)
     {
-        var changed = await authService.ChangePasswordAsync(currentUser.UserId, request.CurrentPassword, request.NewPassword);
-        if (!changed)
+        var renewed = await authService.ChangePasswordAsync(currentUser.UserId, request.CurrentPassword, request.NewPassword);
+        if (renewed is null)
         {
             return BadRequest(new { message = "Mevcut parola hatalı." });
         }
 
         activityLog.Log(currentUser.UserId, "Hesap parolasını değiştirdi.", ActivityCategory.Edit);
         await db.SaveChangesAsync();
-        return NoContent();
+        return Ok(renewed);
     }
 
     private static UserProfileResponse ToProfileResponse(User user) => new(

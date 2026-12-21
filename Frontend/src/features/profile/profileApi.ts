@@ -1,4 +1,5 @@
 import { api } from '../../lib/api'
+import type { AuthResponse } from '../auth/authApi'
 import type { UpdateProfilePayload, UserProfile } from './types'
 
 export function getMyProfile() {
@@ -10,5 +11,5 @@ export function updateMyProfile(payload: UpdateProfilePayload) {
 }
 
 export function changeMyPassword(currentPassword: string, newPassword: string) {
-  return api.put('/api/users/me/password', { currentPassword, newPassword })
+  return api.put<AuthResponse>('/api/users/me/password', { currentPassword, newPassword })
 }

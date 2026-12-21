@@ -64,14 +64,14 @@ public class AuthService(AppDbContext db, IConfiguration config)
     }
 
     // B-09: kullanıcı kendi parolasını mevcut parolayı doğrulayarak değiştirir. Yanlış mevcut parola,
-    // bilinmeyen ya da anonimleştirilmiş kullanıcı → false; zayıf / eskisiyle aynı yeni parola → ValidationException.
-    public async Task<bool> ChangePasswordAsync(int userId, string? currentPassword, string? newPassword)
+    // bilinmeyen ya da anonimleştirilmiş kullanıcı → null; zayıf / eskisiyle aynı yeni parola → ValidationException.
+    public async Task<AuthResponse?> ChangePasswordAsync(int userId, string? currentPassword, string? newPassword)
     {
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId);
         if (user is null || user.AnonymizedAt is not null || string.IsNullOrEmpty(currentPassword)
             || !BCrypt.Net.BCrypt.Verify(currentPassword, user.PasswordHash))
         {
-            return false;
+            return null;
         }
 
         AccountInputValidator.ValidatePassword(newPassword);
@@ -81,8 +81,11 @@ public class AuthService(AppDbContext db, IConfiguration config)
         }
 
         user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+        user.TokenVersion++; // B-04: bu ana kadar verilmiş bütün token'lar geçersiz
         await db.SaveChangesAsync();
-        return true;
+
+        // Eski token'lar düştü; parolayı değiştiren kişinin kendi oturumu için taze token verilir.
+        return new AuthResponse(GenerateToken(user), user.Id, user.Email, user.Role);
     }
 
     private string GenerateToken(User user)
@@ -97,6 +100,7 @@ public class AuthService(AppDbContext db, IConfiguration config)
             new Claim(JwtRegisteredClaimNames.Email, user.Email),
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(ClaimTypes.Role, user.Role.ToString()),
+            new Claim(TokenRevocation.VersionClaim, user.TokenVersion.ToString()),
         };
 
         var token = new JwtSecurityToken(

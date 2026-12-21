@@ -16,6 +16,9 @@ public class User
     // without breaking every table that references it as an author/assignee/etc.) — only
     // the personally-identifying fields are scrubbed and login is blocked.
     public DateTime? AnonymizedAt { get; set; }
+    // B-04: token'a yazılır ve her istekte karşılaştırılır; parola değişince artırılır, böylece
+    // o ana kadar verilmiş bütün token'lar geçersiz olur (7 günlük JWT'yi iptal etmenin yolu).
+    public int TokenVersion { get; set; }
     public string? FirstName { get; set; }
     public string? LastName { get; set; }
     public ICollection<UserPhoneNumber> PhoneNumbers { get; set; } = new List<UserPhoneNumber>();

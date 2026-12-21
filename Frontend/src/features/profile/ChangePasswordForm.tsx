@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import axios from 'axios'
+import { useAuth } from '../../context/AuthContext'
 import * as profileApi from './profileApi'
 
 const INPUT_CLASS =
@@ -8,6 +9,7 @@ const INPUT_CLASS =
 // Güvenlik bulgusu B-09: hesabı Admin açıp ilk parolayı ilettiği için kişi bu parolayı
 // ilk girişten sonra kendisi değiştirebilmeli. Kural (en az 10 karakter) backend'de de denetlenir.
 export default function ChangePasswordForm() {
+  const { login } = useAuth()
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const [repeat, setRepeat] = useState('')
@@ -25,7 +27,9 @@ export default function ChangePasswordForm() {
     }
     setSaving(true)
     try {
-      await profileApi.changeMyPassword(current, next)
+      // Parola değişince eski token'lar iptal olur (B-04); backend taze token döner, oturum sürsün.
+      const { data } = await profileApi.changeMyPassword(current, next)
+      login(data.token, data.id, data.email, data.role)
       setDone(true)
       setCurrent('')
       setNext('')
