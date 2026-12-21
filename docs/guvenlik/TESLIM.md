@@ -25,6 +25,10 @@ Doğrulandı (21 Aralık 2026, `git ls-files` + `git grep`): izlenen dosyalarda 
 | ZAP programı (`~/zap-tools`) | 110 MB, resmi sürümden indirilir; README bunu söylüyor |
 | `.git` geçmişi | commit mesajlarında `Co-Authored-By` satırı var, geçmiş gerekmiyor |
 
+## Deneme sonucu (21 Aralık 2026, paket geçici klasörde üretildi, Desktop'a yazılmadı)
+
+304 dosya, yaklaşık 2 MB (sıkıştırılmış ~410 KB, e-posta için sorun değil); betiğin çıkış taraması temiz (kurum adı, kişisel e-posta, gizli bilgi benzeri metin yok). **Paketten** `dotnet test` 255/255, `npm ci` + `npm test` 14/14, `npm run build` hatasız, `npm audit` 0. Denemede rapor PDF'i yoktu (`--report` verilmedi). Taramanın bir kez yakaladığı şey: kök `.gitignore` özel not dosyalarının adlarını anıyordu; betik artık o bölümü paketten çıkarır.
+
 ## Verdiğin kararlar
 
 - **Kurum adı raporda ve pakette YOK** ("bir kurum için başlayan görev takip sistemi"); 21 Aralık'ta onaylandı. Betik çıkışta pakette `Ankara Sanayi` aratır, bulursa hata verir.
