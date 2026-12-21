@@ -13,11 +13,23 @@ Yeni oturum yalnızca bu dosya + `CLAUDE.md` ile kaldığı yerden devam edebilm
 
 ## Sıradaki ilk adım
 
-**Risk tablosu yazıldı** (`docs/guvenlik/RISK_TABLOSU.md`); puanlar benim yargım, geliştiriciyle gözden geçirilecek (B-13 / B-14 dahil, toplam 139 → 51).
+**Hazırlık tamam; teslimden / sunumdan önce geliştirici ile gözden geçirme konuşulacak** (geliştirici 21 Aralık'ta "bu haliyle iyi" dedi). Hazır olanlar:
+- **Rapor:** `docs/guvenlik/rapor/RAPOR.md` → `node docs/guvenlik/rapor/pdf_olustur.mjs docs/guvenlik/rapor/Report.pdf` (18 sayfa, içindekilerde sayfa numarası; araçlar proje dışı `~/pdf-tools`, PyMuPDF `~/pdf-tools/py`). Kontrol edildi: tüm sayfalar gözle, kurum adı / kişisel e-posta taraması temiz.
+- **Sunum:** `docs/guvenlik/sunum/Presentation.pptx` (10 slayt, konuşma notlu, ~9 dk; geliştirici açtı, grafik tamam). Yeniden üretim: `node docs/guvenlik/sunum/sunum_olustur.js`. `.pptx` ve `.pdf` git'te değil.
+- **Paket:** `docs/guvenlik/TESLIM.md` (içerik, komutlar, kontrol listesi); betik `kanit/paket_hazirla.py` (rapor + `Diagrams/` dahil, temiz kopyada doğrulandı). **Desktop'a üretilmedi.**
+- **Kanıt ve ölçümler:** `docs/guvenlik/` (BULGULAR, RISK_TABLOSU, OLCUMLER, KAYNAKLAR, kanit/). Backend 255, Vitest 14, `npm audit` 0.
 
-**Rapor iskeleti yazıldı:** `docs/guvenlik/rapor/RAPOR.md` (hocanın bölüm sırası; her bölümde hangi belgeden veri çekileceği yorum satırında; [TODO] yerleri boş). Kapak girildi (Erdem Duman, 22101830, hoca Ahmed Hussain; **teslim tarihi teslimden 1 hafta önce girilecek**). PDF yolu: Word / Pandoc / LaTeX kurulu değil; Chrome var, bu yüzden Markdown → HTML → Chrome ile PDF (araç proje dışında kurulur). Teslim paketi hazır: `docs/guvenlik/TESLIM.md` (içerik / dışlama, komutlar, kontrol listesi, açık kararlar), betik `kanit/paket_hazirla.py` (temiz kopyada doğrulandı; Desktop'a **üretilmedi**, geliştirici üretecek). Kurum adı raporda / pakette yok (onaylandı). **Kaynak adayları bulundu:** `docs/guvenlik/KAYNAKLAR.md` (8 akademik + 4 destekleyici; hiçbiri geliştirici tarafından doğrulanmadı, eksik künyeler işaretli). **Kriptografi gösterimi yapıldı:** `kanit/kripto_demo/` + `probe10_jwt_imza.py`, sonuçlar `OLCUMLER.md`. **Rapor yazıldı** (`docs/guvenlik/rapor/RAPOR.md`, ~7200 kelime, 14 bölüm + ek, 2 şekil, 12 atıf) ve **PDF üretimi çalışıyor** (`node docs/guvenlik/rapor/pdf_olustur.mjs <çıktı.pdf>`, 18 sayfa; araç `~/pdf-tools`, proje dışı). Açık: **[TODO]'lar** (teslim tarihi, proje başlığı onayı, kaynak künyeleri), geliştiricinin **kaynak doğrulaması** ve **risk puanı gözden geçirmesi**, İngilizce akıcılık okuması, içindekiler sayfa numarası yok, ekran görüntüsü yok. **Sunum hazır:** `docs/guvenlik/sunum/Presentation.pptx` (10 slayt, her slaytta konuşma notu ve süre; `node docs/guvenlik/sunum/sunum_olustur.js` ile yeniden üretilir; Pptx git'te değil, elle düzenlenirse kopyasını sakla). Düzen Chrome önizlemesiyle denetlendi, dosya doğrulaması geçti; **PowerPoint'te açılıp bakılmadı**, yerel grafik (slayt 8) yalnız PowerPoint çizer. Sıradaki: geliştirici raporu ve sunumu okur, kaynakları doğrular, prova yapar; sonra paket. Rapor ayrıntısı (hocanın istediği bölümler):
+**Teslimden önce açık kalanlar (geliştiriciye ait):**
+1. `KAYNAKLAR.md`'deki 8 akademik adayı açıp doğrulamak; yanlış çıkanın atfı metinden çıkarılır, eksik künyeler (sayfa, DOI) tamamlanır; rapordaki Sınırlar'ın son maddesi güncellenir.
+2. Kapakta teslim tarihi (Week 13'ten 1 hafta önce) ve proje başlığı onayı; kalan `[TODO]` yorumları.
+3. Risk puanlarını (benim taslağım) gözden geçirmek; raporu / İngilizceyi okumak.
+4. Sunumu prova etmek (süre), demo için `lab_kur.sh` denemesi.
+5. Teslim kanalı (hoca bildirecek). Türkçe notlar pakete girmesin (öneri; `--with-notes` ile eklenebilir).
+6. Küçük kararlar: Ziyaretçi rapor oluşturabilsin mi; durum adlarına karakter kısıtı (zorunlu değil).
 
-Rapor (İngilizce PDF; ders gereksinimi `docs/guvenlik/PLAN.md`: kapak, giriş, problem, hedefler, literatür **en az 5 akademik kaynak** (kaynakları geliştirici doğrular, uydurma kaynak yazılmaz), metodoloji, sistem tanımı, tehdit / zafiyet analizi, risk tablosu, uygulama / önce-sonra, sonuçlar, öneriler, sınırlar, kaynakça) → **sunum** (7-10 dk, Week 13/14) → **İngilizce dil seçeneği** (react-i18next önerildi, kütüphane eklemeden önce geliştiriciye sorulur; kapsam: ≈43 dosya, ≥400 Türkçe metin, 15 `tr-TR` tarih yeri, backend hata mesajları; aktivite günlüğü metinleri veritabanında Türkçe saklı, bilinçli sınır).
+**Teklif edilip yapılmayanlar (geliştirici istemedi / ertelendi):** SQLi / XSS için bilerek zafiyetli küçük gösterim (kripto gösterimi gibi, gerçek uygulamaya dokunmadan); sunum için olası soru-cevap hazırlığı; ekran görüntüleri.
+
+**Sonra:** İngilizce dil seçeneği (Design Engineering dersi): react-i18next önerildi, kütüphane eklemeden önce geliştiriciye sorulur; kapsam: ≈43 dosya, ≥400 Türkçe metin, 15 `tr-TR` tarih yeri, backend hata mesajları; aktivite günlüğü metinleri veritabanında Türkçe saklı, bilinçli sınır.
 
 ## Geliştiriciye sorulacak / açık
 
