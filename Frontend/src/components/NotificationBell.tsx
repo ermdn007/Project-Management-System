@@ -8,6 +8,7 @@ import * as notificationsApi from '../features/notifications/notificationsApi'
 import type { Notification } from '../features/notifications/types'
 import { deriveTaskSection } from '../lib/taskSection'
 import { dateLocale } from '../lib/dateLocale'
+import { translateServerMessage } from '../lib/serverMessages'
 
 const POLL_INTERVAL_MS = 30000
 
@@ -125,7 +126,7 @@ export default function NotificationBell() {
                         className="block w-full rounded-md px-2 py-1 text-left text-sm hover:bg-gray-50 dark:hover:bg-gray-800/60"
                       >
                         <p className={notification.isRead ? 'text-gray-600 dark:text-gray-400' : 'font-medium text-gray-900 dark:text-gray-100'}>
-                          {notification.message}
+                          {translateServerMessage(notification.message)}
                         </p>
                         <p className="mt-0.5 text-xs text-gray-400 dark:text-gray-500">
                           {formatRelative(notification.createdAt, t)}

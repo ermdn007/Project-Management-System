@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { ACTIVITY_CATEGORY_STYLES } from './activityCategory'
 import type { ActivityLogEntry } from './types'
+import { translateServerMessage } from '../../lib/serverMessages'
 
 interface DayGroup {
   key: string
@@ -127,14 +128,14 @@ export default function ActivityEntryList({
                             </span>
                           </p>
                           <p className="mt-0.5 truncate text-xs text-gray-500 dark:text-gray-400">
-                            {latest.message}
+                            {translateServerMessage(latest.message)}
                           </p>
                         </>
                       ) : (
                         <>
                           <p className="text-sm text-gray-900 dark:text-gray-100">
                             {showUserName && <span className="font-medium">{latest.userDisplayName} </span>}
-                            {latest.message}
+                            {translateServerMessage(latest.message)}
                           </p>
                           {showTaskTitle && latest.taskTitle && (
                             <p className="mt-1 truncate text-[11px] uppercase tracking-wide text-gray-400 dark:text-gray-500">
@@ -172,7 +173,7 @@ export default function ActivityEntryList({
                               <div className="min-w-0 flex-1">
                                 <p className="text-sm text-gray-900 dark:text-gray-100">
                                   {showUserName && <span className="font-medium">{entry.userDisplayName} </span>}
-                                  {entry.message}
+                                  {translateServerMessage(entry.message)}
                                 </p>
                                 {showTaskTitle && entry.taskTitle && (
                                   <p className="mt-1 truncate text-[11px] uppercase tracking-wide text-gray-400 dark:text-gray-500">

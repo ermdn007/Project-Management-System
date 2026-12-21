@@ -7,6 +7,7 @@ import { useDateFormat } from '../context/DateFormatContext'
 import * as trashApi from '../features/trash/trashApi'
 import type { TrashItem, TrashItemType } from '../features/trash/types'
 import { dateLocale } from '../lib/dateLocale'
+import { translateServerMessage } from '../lib/serverMessages'
 
 const TYPE_ICON: Record<TrashItemType, LucideIcon> = {
   Task: ClipboardList,
@@ -42,6 +43,14 @@ function groupLabelFor(item: TrashItem, t: (key: string) => string): string {
   if (item.type === 'TaskGeneralNote') return t('trash.groups.taskNotes')
   if (item.type === 'TaskNote') return t('trash.groups.workLogNotes')
   return t('trash.groups.taskTables')
+}
+
+// Custom table / sub-table titles arrive as the default Turkish names ("Özel Tablo",
+// "Alt Tablo") when no custom name was set; other titles are user data and stay as is.
+function displayTitle(item: TrashItem): string {
+  return item.type === 'CustomTable' || item.type === 'CustomSubTable'
+    ? translateServerMessage(item.title)
+    : item.title
 }
 
 interface TrashCluster {
@@ -97,9 +106,9 @@ function TrashItemRow({ item, formatDateTime, daysRemaining, onRestore, onPurgeR
       <div className="min-w-0 flex-1 pt-0.5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-gray-900 dark:text-gray-100">{item.title}</p>
+            <p className="truncate text-sm font-medium text-gray-900 dark:text-gray-100">{displayTitle(item)}</p>
             {item.subtitleContext && (
-              <p className="truncate text-xs text-gray-500 dark:text-gray-400">{item.subtitleContext}</p>
+              <p className="truncate text-xs text-gray-500 dark:text-gray-400">{translateServerMessage(item.subtitleContext)}</p>
             )}
           </div>
           <span className="shrink-0 text-xs text-gray-400 dark:text-gray-500">{t('trash.daysLeft', { count: daysRemaining(item.expiresAt) })}</span>
@@ -275,7 +284,7 @@ export default function TrashPage() {
         {purgeTarget && (
           <ConfirmDialog
             title={t('trash.purgeTitle')}
-            message={t('trash.purgeMessage', { title: purgeTarget.title })}
+            message={t('trash.purgeMessage', { title: displayTitle(purgeTarget) })}
             confirmLabel={t('trash.purge')}
             onCancel={() => setPurgeTarget(null)}
             onConfirm={() => handlePurge(purgeTarget)}
