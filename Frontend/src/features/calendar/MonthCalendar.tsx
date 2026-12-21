@@ -1,16 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { ChevronDown, ChevronRight, Folder, Repeat, GitBranch, type LucideIcon } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import type { TaskItem } from '../tasks/types'
 import { useTaskOrder } from '../tasks/useTaskOrder'
 import { getMonthGrid, isSameDay, localDateKeyFromIso, parseDateOnly, toDateKey } from './dateUtils'
 
-const WEEKDAY_LABELS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz']
-const MONTH_LABELS = [
-  'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
-  'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
-]
+const WEEKDAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
+const MONTH_KEYS = [
+  'january', 'february', 'march', 'april', 'may', 'june',
+  'july', 'august', 'september', 'october', 'november', 'december',
+] as const
+const MONTH_SHORT_KEYS = [
+  'jan', 'feb', 'mar', 'apr', 'may', 'jun',
+  'jul', 'aug', 'sep', 'oct', 'nov', 'dec',
+] as const
 
 const DOT_PALETTE = [
   '#ef4444', '#f97316', '#f59e0b', '#84cc16', '#22c55e', '#14b8a6',
@@ -19,10 +24,10 @@ const DOT_PALETTE = [
 
 type SectionKey = 'main' | 'daily' | 'sub'
 
-const SECTION_LABELS: Record<SectionKey, string> = {
-  main: 'Ana Projeler',
-  daily: 'Günlük Görevler',
-  sub: 'Alt Projeler',
+const SECTION_LABEL_KEYS: Record<SectionKey, string> = {
+  main: 'calendar.sections.main',
+  daily: 'calendar.sections.daily',
+  sub: 'calendar.sections.sub',
 }
 
 const SECTION_ICONS: Record<SectionKey, LucideIcon> = {
@@ -81,6 +86,7 @@ interface Props {
 }
 
 export default function MonthCalendar({ tasks }: Props) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { userId } = useAuth()
   const today = useMemo(() => new Date(), [])
@@ -252,7 +258,7 @@ export default function MonthCalendar({ tasks }: Props) {
                 onClick={() => (showMonthPicker ? setShowMonthPicker(false) : openMonthPicker())}
                 className="w-36 rounded-md px-2 py-1 text-center text-sm font-semibold text-gray-900 hover:bg-gray-100 dark:text-gray-100 dark:hover:bg-gray-800"
               >
-                {MONTH_LABELS[month]} {year}
+                {t(`calendar.months.${MONTH_KEYS[month]}`)} {year}
               </button>
 
               {showMonthPicker && (
@@ -275,11 +281,11 @@ export default function MonthCalendar({ tasks }: Props) {
                     </button>
                   </div>
                   <div className="grid grid-cols-3 gap-1.5">
-                    {MONTH_LABELS.map((label, index) => {
+                    {MONTH_KEYS.map((monthKey, index) => {
                       const isSelected = pickerYear === year && index === month
                       return (
                         <button
-                          key={label}
+                          key={monthKey}
                           type="button"
                           onClick={() => pickMonth(index)}
                           className={`rounded-md px-2 py-1.5 text-xs font-medium ${
@@ -288,7 +294,7 @@ export default function MonthCalendar({ tasks }: Props) {
                               : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
                           }`}
                         >
-                          {label.slice(0, 3)}
+                          {t(`calendar.monthsShort.${MONTH_SHORT_KEYS[index]}`)}
                         </button>
                       )
                     })}
@@ -309,21 +315,21 @@ export default function MonthCalendar({ tasks }: Props) {
             onClick={goToToday}
             className="rounded-md border border-gray-300 px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
           >
-            Bugün
+            {t('calendar.today')}
           </button>
         </div>
 
         <div className="grid grid-cols-7 gap-px overflow-hidden rounded-md border border-gray-200 bg-gray-200 text-xs dark:border-gray-800 dark:bg-gray-800">
-          {WEEKDAY_LABELS.map((label, i) => (
+          {WEEKDAY_KEYS.map((weekdayKey, i) => (
             <div
-              key={label}
+              key={weekdayKey}
               className={`px-2 py-1 text-center font-medium ${
                 i >= 5
                   ? 'bg-orange-50 text-orange-600 dark:bg-orange-950/30 dark:text-orange-400'
                   : 'bg-gray-50 text-gray-500 dark:bg-gray-900 dark:text-gray-400'
               }`}
             >
-              {label}
+              {t(`calendar.weekdays.${weekdayKey}`)}
             </div>
           ))}
 
@@ -376,10 +382,10 @@ export default function MonthCalendar({ tasks }: Props) {
         {sectionOrder.map((key) => {
           const { tasks: sectionTasks, reorder, emptyLabel } =
             key === 'main'
-              ? { tasks: orderedMainTasks, reorder: reorderMain, emptyLabel: 'Tarihi olan proje yok.' }
+              ? { tasks: orderedMainTasks, reorder: reorderMain, emptyLabel: 'calendar.empty.main' }
               : key === 'daily'
-                ? { tasks: orderedDailyTasks, reorder: reorderDaily, emptyLabel: 'Tarihi olan günlük görev yok.' }
-                : { tasks: orderedSubTasks, reorder: reorderSub, emptyLabel: 'Tarihi olan alt proje yok.' }
+                ? { tasks: orderedDailyTasks, reorder: reorderDaily, emptyLabel: 'calendar.empty.daily' }
+                : { tasks: orderedSubTasks, reorder: reorderSub, emptyLabel: 'calendar.empty.sub' }
           const SectionIcon = SECTION_ICONS[key]
           const isCollapsed = collapsedSections.has(key)
           return (
@@ -404,7 +410,7 @@ export default function MonthCalendar({ tasks }: Props) {
                 >
                   <SectionIcon size={11} strokeWidth={2.5} />
                 </span>
-                <span className="flex-1 text-left">{SECTION_LABELS[key]}</span>
+                <span className="flex-1 text-left">{t(SECTION_LABEL_KEYS[key])}</span>
                 <span className="shrink-0 text-[11px] font-normal text-gray-400 dark:text-gray-500">
                   {sectionTasks.length}
                 </span>
@@ -416,7 +422,7 @@ export default function MonthCalendar({ tasks }: Props) {
               </button>
               {!isCollapsed &&
                 (sectionTasks.length === 0 ? (
-                  <p className="mt-1.5 text-xs text-gray-400 dark:text-gray-500">{emptyLabel}</p>
+                  <p className="mt-1.5 text-xs text-gray-400 dark:text-gray-500">{t(emptyLabel)}</p>
                 ) : (
                   <div className="mt-1.5">
                     <TaskToggleList
@@ -449,6 +455,7 @@ interface TaskToggleListProps {
 }
 
 function TaskToggleList({ tasks, hiddenTaskIds, colorByTaskId, onToggle, onOpen, onDotClick, onReorder }: TaskToggleListProps) {
+  const { t } = useTranslation()
   const draggedTaskId = useRef<number | null>(null)
 
   return (
@@ -482,7 +489,7 @@ function TaskToggleList({ tasks, hiddenTaskIds, colorByTaskId, onToggle, onOpen,
           <button
             type="button"
             onClick={() => onDotClick(task)}
-            title="Başlangıç/bitiş tarihine git"
+            title={t('calendar.goToDateTitle')}
             style={{ backgroundColor: colorByTaskId.get(task.id) }}
             className="h-2.5 w-2.5 shrink-0 rounded-full transition-transform hover:scale-125"
           />

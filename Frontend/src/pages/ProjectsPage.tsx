@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import AddTaskForm from '../features/tasks/AddTaskForm'
 import StatusManager from '../features/tasks/StatusManager'
@@ -13,6 +14,7 @@ import { useTaskOrder } from '../features/tasks/useTaskOrder'
 import * as usersApi from '../features/users/usersApi'
 
 export default function ProjectsPage() {
+  const { t } = useTranslation()
   const { role, canManageContent, userId } = useAuth()
   const [tasks, setTasks] = useState<TaskItem[]>([])
   const [statuses, setStatuses] = useState<Status[]>([])
@@ -95,12 +97,12 @@ export default function ProjectsPage() {
     <div className="min-h-screen bg-gray-50 px-4 py-8 dark:bg-gray-950">
       <div className="mx-auto max-w-5xl space-y-4">
         <div>
-          <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Proje Takibi</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">Projeleri ve görevlerini durumlarına göre takip et.</p>
+          <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{t('projects.title')}</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('projects.subtitle')}</p>
         </div>
 
         {loading ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Yükleniyor...</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('common.loading')}</p>
         ) : (
           <>
             {mainTasks.length > 0 && (
@@ -115,7 +117,7 @@ export default function ProjectsPage() {
             )}
 
             {!canManageContent && (
-              <p className="text-xs text-gray-400 dark:text-gray-500">Görev/durum oluşturma yetkin yok.</p>
+              <p className="text-xs text-gray-400 dark:text-gray-500">{t('projects.noPermission')}</p>
             )}
 
             {canManageContent &&
@@ -134,7 +136,7 @@ export default function ProjectsPage() {
                   onClick={() => setShowStatusManager(true)}
                   className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                 >
-                  + Durum Ekle
+                  {t('projects.addStatus')}
                 </button>
               ))}
 
@@ -152,7 +154,7 @@ export default function ProjectsPage() {
                   onClick={() => setShowAddForm(true)}
                   className="rounded-md bg-[var(--accent-600)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-700)]"
                 >
-                  + Yeni Proje Ekle
+                  {t('projects.addProject')}
                 </button>
               ))}
 
@@ -180,7 +182,7 @@ export default function ProjectsPage() {
                       </h2>
                       {statusTasks.length === 0 ? (
                         <p className="rounded-xl border border-dashed border-gray-300 p-4 text-center text-sm text-gray-400 dark:border-gray-700 dark:text-gray-500">
-                          Bu durumda görev yok.
+                          {t('projects.emptyStatus')}
                         </p>
                       ) : (
                         <TaskList

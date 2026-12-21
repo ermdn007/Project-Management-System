@@ -1,0 +1,30 @@
+{
+  "admin": {
+    "title": "Yönetim",
+    "permissions": {
+      "title": "Yetkilendir",
+      "description": "Tam Yetki her şeyi düzenleyebilir. Çalışma Yetkisi tablo sütunlarını, görev detaylarını değiştiremez ve yeni proje/görev oluşturamaz. Ziyaretçi sadece görüntüler.",
+      "searchPlaceholder": "İsim veya e-posta ara...",
+      "noMatch": "Eşleşen kullanıcı yok.",
+      "anonymized": "Silinmiş (KVKK)",
+      "exportTitle": "Kullanıcı verisini dışa aktar (KVKK)",
+      "deleteTitle": "Kullanıcı verisini sil (KVKK)"
+    },
+    "temporary": {
+      "title": "Geçici Yetkilendirme",
+      "description": "Bir kullanıcıya seçtiğin tarihe kadar geçerli olacak farklı bir yetki ver. O günün sonunda kullanıcı otomatik olarak önceki rolüne döner — üstteki asıl yetkilendirmeden bağımsız, ayrı bir işlemdir.",
+      "user": "Kullanıcı",
+      "select": "Seç...",
+      "newRole": "Yeni rol",
+      "endDate": "Bitiş tarihi",
+      "grant": "Ver",
+      "none": "Şu an aktif bir geçici yetki yok.",
+      "statusLine": "{{role}} · {{date}} tarihine kadar · sonra {{previous}}'a döner",
+      "endNow": "Şimdi bitir"
+    },
+    "confirm": {
+      "message": "\"{{name}}\" kişisinin adı, e-postası ve telefon numaraları kalıcı olarak silinecek, hesabı bir daha giriş yapamayacak. Bu işlem geri alınamaz — geçmiş görev/not kayıtları \"Silinmiş Kullanıcı\" olarak kalmaya devam eder.",
+      "confirmLabel": "Verisini Sil"
+    }
+  }
+}

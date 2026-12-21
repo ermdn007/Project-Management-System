@@ -1,0 +1,15 @@
+{
+  "login": {
+    "title": "Giriş Yap",
+    "email": "E-posta",
+    "password": "Şifre",
+    "submit": "Giriş Yap",
+    "submitting": "Giriş yapılıyor...",
+    "noAccount": "Hesabın yok mu? Hesabı yöneticin oluşturur ve sana iletir.",
+    "privacyLink": "Kişisel verilerin işlenmesine ilişkin aydınlatma metni",
+    "errors": {
+      "invalid": "E-posta veya şifre hatalı.",
+      "generic": "Bir şeyler ters gitti, tekrar dene."
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Folder, Repeat, Calendar, User, Trash2, Settings, Shield, Activity, GripVertical, Pencil, Check, type LucideIcon } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { displayName } from '../lib/userDisplay'
@@ -9,23 +10,23 @@ import * as usersApi from '../features/users/usersApi'
 interface Tile {
   to: string
   icon: LucideIcon
-  label: string
-  description: string
+  labelKey: string
+  descriptionKey: string
   tint: string
 }
 
 const TILES: Tile[] = [
-  { to: '/projects', icon: Folder, label: 'Proje Takibi', description: 'Projeleri ve görevleri durumuna göre yönet', tint: 'bg-blue-500' },
-  { to: '/routine', icon: Repeat, label: 'Günlük Görevler', description: 'Günlük, tekrar eden işleri takip et', tint: 'bg-amber-500' },
-  { to: '/calendar', icon: Calendar, label: 'Takvim', description: 'Tarihlere göre görevlere göz at', tint: 'bg-rose-500' },
-  { to: '/profile', icon: User, label: 'Profil', description: 'Hesap bilgilerini görüntüle ve düzenle', tint: 'bg-violet-500' },
-  { to: '/trash', icon: Trash2, label: 'Geri Dönüşüm Kutusu', description: 'Silinen kayıtları geri al', tint: 'bg-slate-500' },
-  { to: '/settings', icon: Settings, label: 'Ayarlar', description: 'Uygulama tercihlerini düzenle', tint: 'bg-emerald-500' },
+  { to: '/projects', icon: Folder, labelKey: 'home.tiles.projects.label', descriptionKey: 'home.tiles.projects.description', tint: 'bg-blue-500' },
+  { to: '/routine', icon: Repeat, labelKey: 'home.tiles.routine.label', descriptionKey: 'home.tiles.routine.description', tint: 'bg-amber-500' },
+  { to: '/calendar', icon: Calendar, labelKey: 'home.tiles.calendar.label', descriptionKey: 'home.tiles.calendar.description', tint: 'bg-rose-500' },
+  { to: '/profile', icon: User, labelKey: 'home.tiles.profile.label', descriptionKey: 'home.tiles.profile.description', tint: 'bg-violet-500' },
+  { to: '/trash', icon: Trash2, labelKey: 'home.tiles.trash.label', descriptionKey: 'home.tiles.trash.description', tint: 'bg-slate-500' },
+  { to: '/settings', icon: Settings, labelKey: 'home.tiles.settings.label', descriptionKey: 'home.tiles.settings.description', tint: 'bg-emerald-500' },
 ]
 
 const ADMIN_TILES: Tile[] = [
-  { to: '/activity', icon: Activity, label: 'Çalışan Hareketleri', description: 'Çalışanların son etkileşimlerini görüntüle', tint: 'bg-cyan-500' },
-  { to: '/admin', icon: Shield, label: 'Yönetim', description: 'Kullanıcı ve yetki yönetimi', tint: 'bg-teal-500' },
+  { to: '/activity', icon: Activity, labelKey: 'home.tiles.activity.label', descriptionKey: 'home.tiles.activity.description', tint: 'bg-cyan-500' },
+  { to: '/admin', icon: Shield, labelKey: 'home.tiles.admin.label', descriptionKey: 'home.tiles.admin.description', tint: 'bg-teal-500' },
 ]
 
 const ORDER_STORAGE_PREFIX = 'homeTileOrder'
@@ -48,6 +49,7 @@ function loadTileOrder(userId: number, defaultOrder: string[]): string[] {
 }
 
 export default function HomePage() {
+  const { t } = useTranslation()
   const { email, role, userId } = useAuth()
   const [users, setUsers] = useState<UserSummary[]>([])
   const [isEditing, setIsEditing] = useState(false)
@@ -92,9 +94,9 @@ export default function HomePage() {
       <div className="mx-auto max-w-4xl space-y-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Proje Takip Sistemi</h1>
+            <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{t('home.title')}</h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Hoş geldin, <span className="font-medium text-gray-900 dark:text-gray-100">{greetingName}</span>
+              {t('home.greeting')}{' '}<span className="font-medium text-gray-900 dark:text-gray-100">{greetingName}</span>
             </p>
           </div>
           <button
@@ -107,13 +109,13 @@ export default function HomePage() {
             }`}
           >
             {isEditing ? <Check size={15} strokeWidth={2} /> : <Pencil size={15} strokeWidth={2} />}
-            {isEditing ? 'Bitti' : 'Düzenle'}
+            {isEditing ? t('home.editingDone') : t('common.edit')}
           </button>
         </div>
 
         {isEditing && (
           <p className="text-xs text-gray-400 dark:text-gray-500">
-            Kartları sürükleyerek istediğin sıraya getir. Bu düzen sadece senin hesabında geçerli olur.
+            {t('home.editHint')}
           </p>
         )}
 
@@ -142,8 +144,8 @@ export default function HomePage() {
                     <GripVertical size={16} strokeWidth={2} className="text-gray-300 dark:text-gray-600" />
                   </div>
                   <div>
-                    <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">{tile.label}</div>
-                    <div className="mt-0.5 text-xs leading-snug text-gray-400 dark:text-gray-500">{tile.description}</div>
+                    <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t(tile.labelKey)}</div>
+                    <div className="mt-0.5 text-xs leading-snug text-gray-400 dark:text-gray-500">{t(tile.descriptionKey)}</div>
                   </div>
                 </div>
               )
@@ -155,8 +157,8 @@ export default function HomePage() {
                   <Icon size={20} strokeWidth={2} />
                 </span>
                 <div>
-                  <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">{tile.label}</div>
-                  <div className="mt-0.5 text-xs leading-snug text-gray-400 dark:text-gray-500">{tile.description}</div>
+                  <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t(tile.labelKey)}</div>
+                  <div className="mt-0.5 text-xs leading-snug text-gray-400 dark:text-gray-500">{t(tile.descriptionKey)}</div>
                 </div>
               </Link>
             )

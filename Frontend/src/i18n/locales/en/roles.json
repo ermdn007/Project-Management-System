@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "admin": "Admin",
+    "fullAccess": "Full access",
+    "workAccess": "Work access",
+    "visitor": "Visitor"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sidebar": {
+    "brand": "Project Tracking",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "logout": "Log out",
+    "logoutTitle": "Log out",
+    "logoutMessage": "Are you sure you want to log out?",
+    "nav": {
+      "home": "Home",
+      "projects": "Project Tracking",
+      "routine": "Daily Tasks",
+      "reports": "Reports",
+      "profile": "Profile",
+      "calendar": "Calendar",
+      "trash": "Recycle bin",
+      "settings": "Settings",
+      "activity": "Employee Activity",
+      "admin": "Administration"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "projects": {
+    "title": "Project Tracking",
+    "subtitle": "Track your projects and tasks by status.",
+    "noPermission": "You don't have permission to create tasks or statuses.",
+    "addStatus": "+ Add status",
+    "addProject": "+ New project",
+    "emptyStatus": "No tasks in this status."
+  }
+}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useDateFormat, type DateFormat } from '../context/DateFormatContext'
 
 interface Props {
@@ -37,6 +38,7 @@ function maskDateInput(raw: string): string {
 }
 
 export default function DateField({ value, onChange, className, disabled }: Props) {
+  const { t } = useTranslation()
   const { format } = useDateFormat()
   const [draft, setDraft] = useState(() => isoToDisplay(value, format))
 
@@ -74,14 +76,14 @@ export default function DateField({ value, onChange, className, disabled }: Prop
         disabled={disabled}
         onChange={(e) => setDraft(maskDateInput(e.target.value))}
         onBlur={handleBlur}
-        placeholder={format === 'DMY' ? 'gg/aa/yyyy' : 'aa/gg/yyyy'}
+        placeholder={format === 'DMY' ? t('dateField.placeholder.dmy') : t('dateField.placeholder.mdy')}
         className="w-24 rounded border border-gray-300 px-2 py-1 text-sm focus:border-gray-500 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:disabled:bg-gray-900 dark:disabled:text-gray-600"
       />
       {value && !disabled && (
         <button
           type="button"
           onClick={handleClear}
-          title="Temizle"
+          title={t('dateField.clear')}
           className="text-gray-400 hover:text-gray-700 dark:text-gray-600 dark:hover:text-gray-300"
         >
           ×

@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 interface Props {
   label: string
   values: string[]
@@ -8,6 +10,7 @@ interface Props {
 }
 
 export default function StringListField({ label, values, onChange, placeholder, inputType, addLabel }: Props) {
+  const { t } = useTranslation()
   function handleItemChange(index: number, value: string) {
     onChange(values.map((v, i) => (i === index ? value : v)))
   }
@@ -36,7 +39,7 @@ export default function StringListField({ label, values, onChange, placeholder, 
             <button
               type="button"
               onClick={() => handleRemove(index)}
-              title="Kaldır"
+              title={t('profile.removeItem')}
               className="rounded px-1.5 py-0.5 text-sm text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-300"
             >
               ×

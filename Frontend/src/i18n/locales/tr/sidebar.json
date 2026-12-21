@@ -1,0 +1,22 @@
+{
+  "sidebar": {
+    "brand": "Proje Takip",
+    "expand": "Genişlet",
+    "collapse": "Daralt",
+    "logout": "Çıkış Yap",
+    "logoutTitle": "Çıkış yap",
+    "logoutMessage": "Oturumu kapatmak istediğine emin misin?",
+    "nav": {
+      "home": "Ana Sayfa",
+      "projects": "Proje Takibi",
+      "routine": "Günlük Görevler",
+      "reports": "Raporlar",
+      "profile": "Profil",
+      "calendar": "Takvim",
+      "trash": "Geri Dönüşüm Kutusu",
+      "settings": "Ayarlar",
+      "activity": "Çalışan Hareketleri",
+      "admin": "Yönetim"
+    }
+  }
+}

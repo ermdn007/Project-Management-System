@@ -1,0 +1,42 @@
+{
+  "home": {
+    "title": "Proje Takip Sistemi",
+    "greeting": "Hoş geldin,",
+    "editingDone": "Bitti",
+    "editHint": "Kartları sürükleyerek istediğin sıraya getir. Bu düzen sadece senin hesabında geçerli olur.",
+    "tiles": {
+      "projects": {
+        "label": "Proje Takibi",
+        "description": "Projeleri ve görevleri durumuna göre yönet"
+      },
+      "routine": {
+        "label": "Günlük Görevler",
+        "description": "Günlük, tekrar eden işleri takip et"
+      },
+      "calendar": {
+        "label": "Takvim",
+        "description": "Tarihlere göre görevlere göz at"
+      },
+      "profile": {
+        "label": "Profil",
+        "description": "Hesap bilgilerini görüntüle ve düzenle"
+      },
+      "trash": {
+        "label": "Geri Dönüşüm Kutusu",
+        "description": "Silinen kayıtları geri al"
+      },
+      "settings": {
+        "label": "Ayarlar",
+        "description": "Uygulama tercihlerini düzenle"
+      },
+      "activity": {
+        "label": "Çalışan Hareketleri",
+        "description": "Çalışanların son etkileşimlerini görüntüle"
+      },
+      "admin": {
+        "label": "Yönetim",
+        "description": "Kullanıcı ve yetki yönetimi"
+      }
+    }
+  }
+}

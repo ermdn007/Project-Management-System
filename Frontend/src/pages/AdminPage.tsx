@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Clock, Download, Trash2 } from 'lucide-react'
 import ConfirmDialog from '../components/ConfirmDialog'
 import DateField from '../components/DateField'
@@ -7,19 +8,16 @@ import type { UserPermission } from '../features/tasks/types'
 import * as usersApi from '../features/users/usersApi'
 import CreateUserForm from '../features/users/CreateUserForm'
 import { displayName } from '../lib/userDisplay'
-import { ROLE_LABELS } from '../lib/roleLabels'
+import { ROLE_LABEL_KEYS } from '../lib/roleLabels'
 
-const ASSIGNABLE_ROLES: { value: Role; label: string }[] = [
-  { value: 'TamYetki', label: 'Tam Yetki' },
-  { value: 'CalismaYetkisi', label: 'Çalışma Yetkisi' },
-  { value: 'Ziyaretci', label: 'Ziyaretçi' },
-]
+const ASSIGNABLE_ROLES: Role[] = ['TamYetki', 'CalismaYetkisi', 'Ziyaretci']
 
 function formatDatePart(value: string) {
   return new Date(value).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
 
 export default function AdminPage() {
+  const { t } = useTranslation()
   const { userId: currentUserId } = useAuth()
   const [users, setUsers] = useState<UserPermission[]>([])
   const [loading, setLoading] = useState(true)
@@ -93,31 +91,30 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-8 dark:bg-gray-950">
       <div className="mx-auto max-w-2xl space-y-4">
-        <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Yönetim</h1>
+        <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{t('admin.title')}</h1>
 
         {loading ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Yükleniyor...</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('common.loading')}</p>
         ) : (
           <>
             <CreateUserForm onCreated={(created) => setUsers((prev) => [...prev, created])} />
 
             <div className="space-y-2 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-              <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Yetkilendir</h2>
+              <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('admin.permissions.title')}</h2>
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                Tam Yetki her şeyi düzenleyebilir. Çalışma Yetkisi tablo sütunlarını, görev
-                detaylarını değiştiremez ve yeni proje/görev oluşturamaz. Ziyaretçi sadece görüntüler.
+                {t('admin.permissions.description')}
               </p>
 
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="İsim veya e-posta ara..."
+                placeholder={t('admin.permissions.searchPlaceholder')}
                 className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-gray-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
               />
 
               <div className="divide-y divide-gray-100 pt-2 dark:divide-gray-800">
                 {filteredUsers.length === 0 ? (
-                  <p className="py-2 text-sm text-gray-400 dark:text-gray-500">Eşleşen kullanıcı yok.</p>
+                  <p className="py-2 text-sm text-gray-400 dark:text-gray-500">{t('admin.permissions.noMatch')}</p>
                 ) : (
                   filteredUsers.map((user) => (
                     <div key={user.id} className="flex items-center justify-between gap-3 py-2">
@@ -134,11 +131,11 @@ export default function AdminPage() {
                       <div className="flex shrink-0 items-center gap-1.5">
                         {user.anonymizedAt ? (
                           <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400">
-                            Silinmiş (KVKK)
+                            {t('admin.permissions.anonymized')}
                           </span>
                         ) : user.role === 'Admin' ? (
                           <span className="rounded-full bg-[var(--accent-600)] px-2.5 py-1 text-xs font-medium text-white">
-                            Admin
+                            {t('roles.admin')}
                           </span>
                         ) : (
                           <>
@@ -147,16 +144,16 @@ export default function AdminPage() {
                               onChange={(e) => handleRoleChange(user.id, e.target.value as Role)}
                               className="rounded-md border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 focus:border-gray-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
                             >
-                              {ASSIGNABLE_ROLES.map((r) => (
-                                <option key={r.value} value={r.value}>
-                                  {r.label}
+                              {ASSIGNABLE_ROLES.map((value) => (
+                                <option key={value} value={value}>
+                                  {t(ROLE_LABEL_KEYS[value])}
                                 </option>
                               ))}
                             </select>
                             <button
                               type="button"
                               onClick={() => handleExport(user)}
-                              title="Kullanıcı verisini dışa aktar (KVKK)"
+                              title={t('admin.permissions.exportTitle')}
                               className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-300"
                             >
                               <Download size={14} strokeWidth={2} />
@@ -165,7 +162,7 @@ export default function AdminPage() {
                               <button
                                 type="button"
                                 onClick={() => setDeleteTarget(user)}
-                                title="Kullanıcı verisini sil (KVKK)"
+                                title={t('admin.permissions.deleteTitle')}
                                 className="rounded-md p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-400"
                               >
                                 <Trash2 size={14} strokeWidth={2} />
@@ -184,24 +181,22 @@ export default function AdminPage() {
               <div>
                 <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
                   <Clock size={15} strokeWidth={2} className="text-amber-500" />
-                  Geçici Yetkilendirme
+                  {t('admin.temporary.title')}
                 </h2>
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                  Bir kullanıcıya seçtiğin tarihe kadar geçerli olacak farklı bir yetki ver. O günün
-                  sonunda kullanıcı otomatik olarak önceki rolüne döner — üstteki asıl yetkilendirmeden
-                  bağımsız, ayrı bir işlemdir.
+                  {t('admin.temporary.description')}
                 </p>
               </div>
 
               <div className="flex flex-wrap items-end gap-2 rounded-md border border-gray-200 bg-gray-50 p-3 dark:border-gray-800 dark:bg-gray-800/40">
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-medium text-gray-500 dark:text-gray-400">Kullanıcı</label>
+                  <label className="block text-[11px] font-medium text-gray-500 dark:text-gray-400">{t('admin.temporary.user')}</label>
                   <select
                     value={tempUserId ?? ''}
                     onChange={(e) => setTempUserId(e.target.value === '' ? null : Number(e.target.value))}
                     className="rounded-md border border-gray-300 px-2 py-1.5 text-xs font-medium text-gray-700 focus:border-gray-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
                   >
-                    <option value="">Seç...</option>
+                    <option value="">{t('admin.temporary.select')}</option>
                     {eligibleForTemporary.map((u) => (
                       <option key={u.id} value={u.id}>
                         {displayName(u)}
@@ -210,21 +205,21 @@ export default function AdminPage() {
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-medium text-gray-500 dark:text-gray-400">Yeni rol</label>
+                  <label className="block text-[11px] font-medium text-gray-500 dark:text-gray-400">{t('admin.temporary.newRole')}</label>
                   <select
                     value={tempRole}
                     onChange={(e) => setTempRole(e.target.value as Role)}
                     className="rounded-md border border-gray-300 px-2 py-1.5 text-xs font-medium text-gray-700 focus:border-gray-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
                   >
-                    {ASSIGNABLE_ROLES.map((r) => (
-                      <option key={r.value} value={r.value}>
-                        {r.label}
+                    {ASSIGNABLE_ROLES.map((value) => (
+                      <option key={value} value={value}>
+                        {t(ROLE_LABEL_KEYS[value])}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-medium text-gray-500 dark:text-gray-400">Bitiş tarihi</label>
+                  <label className="block text-[11px] font-medium text-gray-500 dark:text-gray-400">{t('admin.temporary.endDate')}</label>
                   <DateField value={tempDate} onChange={setTempDate} />
                 </div>
                 <button
@@ -233,20 +228,24 @@ export default function AdminPage() {
                   disabled={tempUserId === null || !tempDate}
                   className="rounded-md bg-[var(--accent-600)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--accent-700)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Ver
+                  {t('admin.temporary.grant')}
                 </button>
               </div>
 
               <div className="divide-y divide-gray-100 dark:divide-gray-800">
                 {activeTemporary.length === 0 ? (
-                  <p className="py-1 text-xs text-gray-400 dark:text-gray-500">Şu an aktif bir geçici yetki yok.</p>
+                  <p className="py-1 text-xs text-gray-400 dark:text-gray-500">{t('admin.temporary.none')}</p>
                 ) : (
                   activeTemporary.map((user) => (
                     <div key={user.id} className="flex items-center justify-between gap-3 py-2">
                       <div className="min-w-0">
                         <span className="block truncate text-sm text-gray-900 dark:text-gray-100">{displayName(user)}</span>
                         <span className="block text-xs text-amber-600 dark:text-amber-400">
-                          {ROLE_LABELS[user.role]} · {formatDatePart(user.temporaryRoleExpiresAt!)} tarihine kadar · sonra {ROLE_LABELS[user.previousRole!]}'a döner
+                          {t('admin.temporary.statusLine', {
+                            role: t(ROLE_LABEL_KEYS[user.role]),
+                            date: formatDatePart(user.temporaryRoleExpiresAt!),
+                            previous: t(ROLE_LABEL_KEYS[user.previousRole!]),
+                          })}
                         </span>
                       </div>
                       <button
@@ -254,7 +253,7 @@ export default function AdminPage() {
                         onClick={() => handleCancelTemporary(user.id)}
                         className="shrink-0 rounded-md border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                       >
-                        Şimdi bitir
+                        {t('admin.temporary.endNow')}
                       </button>
                     </div>
                   ))
@@ -266,9 +265,9 @@ export default function AdminPage() {
 
         {deleteTarget && (
           <ConfirmDialog
-            title="Kullanıcı verisini sil (KVKK)"
-            message={`"${displayName(deleteTarget)}" kişisinin adı, e-postası ve telefon numaraları kalıcı olarak silinecek, hesabı bir daha giriş yapamayacak. Bu işlem geri alınamaz — geçmiş görev/not kayıtları "Silinmiş Kullanıcı" olarak kalmaya devam eder.`}
-            confirmLabel="Verisini Sil"
+            title={t('admin.permissions.deleteTitle')}
+            message={t('admin.confirm.message', { name: displayName(deleteTarget) })}
+            confirmLabel={t('admin.confirm.confirmLabel')}
             onCancel={() => setDeleteTarget(null)}
             onConfirm={handleAnonymize}
           />

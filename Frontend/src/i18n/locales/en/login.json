@@ -1,0 +1,15 @@
+{
+  "login": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in...",
+    "noAccount": "Don't have an account? Your administrator creates it and shares it with you.",
+    "privacyLink": "Privacy notice on the processing of personal data",
+    "errors": {
+      "invalid": "Invalid email or password.",
+      "generic": "Something went wrong. Please try again."
+    }
+  }
+}

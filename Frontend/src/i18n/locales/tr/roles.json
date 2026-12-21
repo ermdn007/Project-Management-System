@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "admin": "Admin",
+    "fullAccess": "Tam Yetki",
+    "workAccess": "Çalışma Yetkisi",
+    "visitor": "Ziyaretçi"
+  }
+}

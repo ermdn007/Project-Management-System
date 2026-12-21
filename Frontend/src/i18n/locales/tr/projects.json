@@ -1,0 +1,10 @@
+{
+  "projects": {
+    "title": "Proje Takibi",
+    "subtitle": "Projeleri ve görevlerini durumlarına göre takip et.",
+    "noPermission": "Görev/durum oluşturma yetkin yok.",
+    "addStatus": "+ Durum Ekle",
+    "addProject": "+ Yeni Proje Ekle",
+    "emptyStatus": "Bu durumda görev yok."
+  }
+}

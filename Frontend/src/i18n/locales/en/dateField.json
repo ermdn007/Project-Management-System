@@ -1,0 +1,9 @@
+{
+  "dateField": {
+    "placeholder": {
+      "dmy": "dd/mm/yyyy",
+      "mdy": "mm/dd/yyyy"
+    },
+    "clear": "Clear"
+  }
+}

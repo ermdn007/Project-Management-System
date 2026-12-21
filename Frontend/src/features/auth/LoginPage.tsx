@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import axios from 'axios'
 import { useAuth } from '../../context/AuthContext'
 import * as authApi from './authApi'
 
 export default function LoginPage() {
+  const { t } = useTranslation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -22,9 +24,9 @@ export default function LoginPage() {
       navigate('/')
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.status === 401) {
-        setError('E-posta veya şifre hatalı.')
+        setError(t('login.errors.invalid'))
       } else {
-        setError('Bir şeyler ters gitti, tekrar dene.')
+        setError(t('login.errors.generic'))
       }
     } finally {
       setLoading(false)
@@ -37,11 +39,11 @@ export default function LoginPage() {
         onSubmit={handleSubmit}
         className="w-full max-w-sm space-y-4 rounded-xl border border-gray-200 bg-white p-8 shadow-sm dark:border-gray-800 dark:bg-gray-900"
       >
-        <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Giriş Yap</h1>
+        <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{t('login.title')}</h1>
 
         <div className="space-y-1">
           <label htmlFor="email" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            E-posta
+            {t('login.email')}
           </label>
           <input
             id="email"
@@ -55,7 +57,7 @@ export default function LoginPage() {
 
         <div className="space-y-1">
           <label htmlFor="password" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Şifre
+            {t('login.password')}
           </label>
           <input
             id="password"
@@ -74,15 +76,15 @@ export default function LoginPage() {
           disabled={loading}
           className="w-full rounded-md bg-[var(--accent-600)] px-3 py-2 text-sm font-medium text-white hover:bg-[var(--accent-700)] disabled:opacity-50"
         >
-          {loading ? 'Giriş yapılıyor...' : 'Giriş Yap'}
+          {loading ? t('login.submitting') : t('login.submit')}
         </button>
 
         <p className="text-center text-sm text-gray-500 dark:text-gray-400">
-          Hesabın yok mu? Hesabı yöneticin oluşturur ve sana iletir.
+          {t('login.noAccount')}
         </p>
         <p className="text-center text-xs text-gray-400 dark:text-gray-600">
           <Link to="/gizlilik" className="underline hover:text-gray-600 dark:hover:text-gray-400">
-            Kişisel verilerin işlenmesine ilişkin aydınlatma metni
+            {t('login.privacyLink')}
           </Link>
         </p>
       </form>

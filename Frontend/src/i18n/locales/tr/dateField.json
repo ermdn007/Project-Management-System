@@ -1,0 +1,9 @@
+{
+  "dateField": {
+    "placeholder": {
+      "dmy": "gg/aa/yyyy",
+      "mdy": "aa/gg/yyyy"
+    },
+    "clear": "Temizle"
+  }
+}

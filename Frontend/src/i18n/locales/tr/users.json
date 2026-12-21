@@ -1,0 +1,18 @@
+{
+  "users": {
+    "title": "Kullanıcı ekle",
+    "description": "Hesapları yalnızca yönetici açar. Parola en az 10 karakter olmalı; kişiye ilk parolayı sen iletirsin.",
+    "firstName": "Ad",
+    "lastName": "Soyad",
+    "phone": "Telefon",
+    "role": "Rol",
+    "email": "E-posta",
+    "firstPassword": "İlk parola",
+    "firstPasswordPlaceholder": "İlk parola (en az 10 karakter)",
+    "created": "{{email}} hesabı oluşturuldu. E-posta ve ilk parolayı kişiye iletmeyi unutma.",
+    "duplicateEmail": "Bu e-posta adresi zaten kayıtlı.",
+    "genericError": "Bir şeyler ters gitti, tekrar dene.",
+    "saving": "Oluşturuluyor...",
+    "submit": "Hesabı oluştur"
+  }
+}

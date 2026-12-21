@@ -1,0 +1,30 @@
+{
+  "admin": {
+    "title": "Administration",
+    "permissions": {
+      "title": "Permissions",
+      "description": "Full access can edit everything. Work access cannot change table columns or task details and cannot create new projects or tasks. Visitor can only view.",
+      "searchPlaceholder": "Search by name or email...",
+      "noMatch": "No matching users.",
+      "anonymized": "Deleted (KVKK)",
+      "exportTitle": "Export user data (KVKK)",
+      "deleteTitle": "Delete user data (KVKK)"
+    },
+    "temporary": {
+      "title": "Temporary permissions",
+      "description": "Give a user a different role valid until the date you choose. At the end of that day, the user automatically returns to their previous role — this is a separate action from the main permissions above.",
+      "user": "User",
+      "select": "Select...",
+      "newRole": "New role",
+      "endDate": "End date",
+      "grant": "Grant",
+      "none": "There is no active temporary permission right now.",
+      "statusLine": "{{role}} · until {{date}} · then back to {{previous}}",
+      "endNow": "End now"
+    },
+    "confirm": {
+      "message": "\"{{name}}\"'s name, email, and phone numbers will be permanently deleted, and the account will no longer be able to sign in. This cannot be undone — past task/note records will remain as \"Deleted User\".",
+      "confirmLabel": "Delete data"
+    }
+  }
+}

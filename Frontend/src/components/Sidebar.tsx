@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   Home,
   Folder,
@@ -19,23 +20,24 @@ import { useAuth } from '../context/AuthContext'
 import ConfirmDialog from './ConfirmDialog'
 import NotificationBell from './NotificationBell'
 
-const NAV_ITEMS: { to: string; label: string; icon: LucideIcon }[] = [
-  { to: '/', label: 'Ana Sayfa', icon: Home },
-  { to: '/projects', label: 'Proje Takibi', icon: Folder },
-  { to: '/routine', label: 'Günlük Görevler', icon: Repeat },
-  { to: '/reports', label: 'Raporlar', icon: BarChart3 },
-  { to: '/profile', label: 'Profil', icon: User },
-  { to: '/calendar', label: 'Takvim', icon: Calendar },
-  { to: '/trash', label: 'Geri Dönüşüm Kutusu', icon: Trash2 },
-  { to: '/settings', label: 'Ayarlar', icon: Settings },
+const NAV_ITEMS: { to: string; labelKey: string; icon: LucideIcon }[] = [
+  { to: '/', labelKey: 'sidebar.nav.home', icon: Home },
+  { to: '/projects', labelKey: 'sidebar.nav.projects', icon: Folder },
+  { to: '/routine', labelKey: 'sidebar.nav.routine', icon: Repeat },
+  { to: '/reports', labelKey: 'sidebar.nav.reports', icon: BarChart3 },
+  { to: '/profile', labelKey: 'sidebar.nav.profile', icon: User },
+  { to: '/calendar', labelKey: 'sidebar.nav.calendar', icon: Calendar },
+  { to: '/trash', labelKey: 'sidebar.nav.trash', icon: Trash2 },
+  { to: '/settings', labelKey: 'sidebar.nav.settings', icon: Settings },
 ]
 
-const ADMIN_NAV_ITEMS: { to: string; label: string; icon: LucideIcon }[] = [
-  { to: '/activity', label: 'Çalışan Hareketleri', icon: Activity },
-  { to: '/admin', label: 'Yönetim', icon: Shield },
+const ADMIN_NAV_ITEMS: { to: string; labelKey: string; icon: LucideIcon }[] = [
+  { to: '/activity', labelKey: 'sidebar.nav.activity', icon: Activity },
+  { to: '/admin', labelKey: 'sidebar.nav.admin', icon: Shield },
 ]
 
 export default function Sidebar() {
+  const { t } = useTranslation()
   const [expanded, setExpanded] = useState(false)
   const [confirmLogout, setConfirmLogout] = useState(false)
   const { role, logout } = useAuth()
@@ -50,7 +52,7 @@ export default function Sidebar() {
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
-        title={expanded ? 'Daralt' : 'Genişlet'}
+        title={expanded ? t('sidebar.collapse') : t('sidebar.expand')}
         className="flex h-12 w-full shrink-0 items-center gap-2 overflow-hidden px-2 hover:bg-gray-100 dark:hover:bg-gray-800"
       >
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-600)] text-xs font-bold text-white">
@@ -58,7 +60,7 @@ export default function Sidebar() {
         </span>
         {expanded && (
           <>
-            <span className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">Proje Takip</span>
+            <span className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">{t('sidebar.brand')}</span>
             <Menu size={16} className="ml-auto shrink-0 text-gray-400 dark:text-gray-500" />
           </>
         )}
@@ -74,7 +76,7 @@ export default function Sidebar() {
               key={item.to}
               to={item.to}
               end={item.to === '/'}
-              title={item.label}
+              title={t(item.labelKey)}
               className={({ isActive }) =>
                 `flex items-center gap-3 overflow-hidden rounded-md px-2.5 py-2 text-sm font-medium ${
                   isActive
@@ -84,7 +86,7 @@ export default function Sidebar() {
               }
             >
               <Icon size={18} strokeWidth={2} className="shrink-0" />
-              {expanded && <span className="truncate">{item.label}</span>}
+              {expanded && <span className="truncate">{t(item.labelKey)}</span>}
             </NavLink>
           )
         })}
@@ -93,19 +95,19 @@ export default function Sidebar() {
         <button
           type="button"
           onClick={() => setConfirmLogout(true)}
-          title="Çıkış Yap"
+          title={t('sidebar.logout')}
           className="flex w-full items-center gap-3 overflow-hidden rounded-md px-2.5 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
         >
           <LogOut size={18} strokeWidth={2} className="shrink-0" />
-          {expanded && <span className="truncate">Çıkış Yap</span>}
+          {expanded && <span className="truncate">{t('sidebar.logout')}</span>}
         </button>
       </div>
 
       {confirmLogout && (
         <ConfirmDialog
-          title="Çıkış yap"
-          message="Oturumu kapatmak istediğine emin misin?"
-          confirmLabel="Çıkış Yap"
+          title={t('sidebar.logoutTitle')}
+          message={t('sidebar.logoutMessage')}
+          confirmLabel={t('sidebar.logout')}
           onCancel={() => setConfirmLogout(false)}
           onConfirm={() => {
             setConfirmLogout(false)

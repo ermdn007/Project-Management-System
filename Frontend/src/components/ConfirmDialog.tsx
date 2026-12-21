@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 
 interface Props {
   title: string
@@ -8,7 +9,8 @@ interface Props {
   onCancel: () => void
 }
 
-export default function ConfirmDialog({ title, message, confirmLabel = 'Sil', onConfirm, onCancel }: Props) {
+export default function ConfirmDialog({ title, message, confirmLabel, onConfirm, onCancel }: Props) {
+  const { t } = useTranslation()
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Enter') {
@@ -40,14 +42,14 @@ export default function ConfirmDialog({ title, message, confirmLabel = 'Sil', on
             onClick={onCancel}
             className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
           >
-            İptal
+            {t('common.cancel')}
           </button>
           <button
             type="button"
             onClick={onConfirm}
             className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700"
           >
-            {confirmLabel}
+            {confirmLabel ?? t('common.delete')}
           </button>
         </div>
       </div>

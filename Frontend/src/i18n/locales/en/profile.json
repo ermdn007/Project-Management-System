@@ -1,0 +1,30 @@
+{
+  "profile": {
+    "title": "Profile",
+    "personalInfo": "Personal information",
+    "saved": "Saved",
+    "fullName": "Full name",
+    "phoneNumbers": "Phone numbers",
+    "emailAddresses": "Email addresses",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phonePlaceholder": "05XX XXX XX XX",
+    "emailPlaceholder": "example@mail.com",
+    "addPhone": "+ Add phone",
+    "addEmail": "+ Add email",
+    "removeItem": "Remove",
+    "password": {
+      "title": "Change password",
+      "current": "Current password",
+      "new": "New password",
+      "newPlaceholder": "New password (at least 10 characters)",
+      "repeat": "Repeat new password",
+      "mismatch": "New passwords do not match.",
+      "tooManyAttempts": "Too many attempts. Please try again later.",
+      "genericError": "Something went wrong. Please try again.",
+      "changed": "Your password has been changed.",
+      "saving": "Saving...",
+      "submit": "Change password"
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import axios from 'axios'
 import { useAuth } from '../../context/AuthContext'
 import * as profileApi from './profileApi'
@@ -9,6 +10,7 @@ const INPUT_CLASS =
 // Güvenlik bulgusu B-09: hesabı Admin açıp ilk parolayı ilettiği için kişi bu parolayı
 // ilk girişten sonra kendisi değiştirebilmeli. Kural (en az 10 karakter) backend'de de denetlenir.
 export default function ChangePasswordForm() {
+  const { t } = useTranslation()
   const { login } = useAuth()
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
@@ -22,7 +24,7 @@ export default function ChangePasswordForm() {
     setError(null)
     setDone(false)
     if (next !== repeat) {
-      setError('Yeni parolalar eşleşmiyor.')
+      setError(t('profile.password.mismatch'))
       return
     }
     setSaving(true)
@@ -38,9 +40,9 @@ export default function ChangePasswordForm() {
       if (axios.isAxiosError(err) && typeof err.response?.data?.message === 'string') {
         setError(err.response.data.message)
       } else if (axios.isAxiosError(err) && err.response?.status === 429) {
-        setError('Çok fazla deneme yapıldı, biraz sonra tekrar dene.')
+        setError(t('profile.password.tooManyAttempts'))
       } else {
-        setError('Bir şeyler ters gitti, tekrar dene.')
+        setError(t('profile.password.genericError'))
       }
     } finally {
       setSaving(false)
@@ -52,10 +54,10 @@ export default function ChangePasswordForm() {
       onSubmit={handleSubmit}
       className="space-y-3 rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900"
     >
-      <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Parolayı Değiştir</h2>
+      <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('profile.password.title')}</h2>
       <input
-        aria-label="Mevcut parola"
-        placeholder="Mevcut parola"
+        aria-label={t('profile.password.current')}
+        placeholder={t('profile.password.current')}
         type="password"
         required
         autoComplete="current-password"
@@ -64,8 +66,8 @@ export default function ChangePasswordForm() {
         className={INPUT_CLASS}
       />
       <input
-        aria-label="Yeni parola"
-        placeholder="Yeni parola (en az 10 karakter)"
+        aria-label={t('profile.password.new')}
+        placeholder={t('profile.password.newPlaceholder')}
         type="password"
         required
         minLength={10}
@@ -76,8 +78,8 @@ export default function ChangePasswordForm() {
         className={INPUT_CLASS}
       />
       <input
-        aria-label="Yeni parola (tekrar)"
-        placeholder="Yeni parola (tekrar)"
+        aria-label={t('profile.password.repeat')}
+        placeholder={t('profile.password.repeat')}
         type="password"
         required
         autoComplete="new-password"
@@ -86,13 +88,13 @@ export default function ChangePasswordForm() {
         className={INPUT_CLASS}
       />
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-      {done && <p className="text-sm text-green-700 dark:text-green-400">Parolan değiştirildi.</p>}
+      {done && <p className="text-sm text-green-700 dark:text-green-400">{t('profile.password.changed')}</p>}
       <button
         type="submit"
         disabled={saving}
         className="rounded-md bg-[var(--accent-600)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-700)] disabled:opacity-50"
       >
-        {saving ? 'Kaydediliyor...' : 'Parolayı değiştir'}
+        {saving ? t('profile.password.saving') : t('profile.password.submit')}
       </button>
     </form>
   )

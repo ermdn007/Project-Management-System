@@ -1,0 +1,13 @@
+{
+  "notifications": {
+    "title": "Bildirimler",
+    "empty": "Bildirim yok.",
+    "time": {
+      "justNow": "az önce",
+      "minutesAgo_other": "{{count}} dakika önce",
+      "hoursAgo_other": "{{count}} saat önce",
+      "yesterday": "dün",
+      "daysAgo_other": "{{count}} gün önce"
+    }
+  }
+}

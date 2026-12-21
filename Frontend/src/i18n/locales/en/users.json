@@ -1,0 +1,18 @@
+{
+  "users": {
+    "title": "Add user",
+    "description": "Only administrators can create accounts. The password must be at least 10 characters; you share the first password with the user yourself.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phone": "Phone",
+    "role": "Role",
+    "email": "Email",
+    "firstPassword": "First password",
+    "firstPasswordPlaceholder": "First password (at least 10 characters)",
+    "created": "Account {{email}} has been created. Don't forget to share the email and first password with the user.",
+    "duplicateEmail": "This email address is already registered.",
+    "genericError": "Something went wrong. Please try again.",
+    "saving": "Creating...",
+    "submit": "Create account"
+  }
+}

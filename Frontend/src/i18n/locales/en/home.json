@@ -1,0 +1,42 @@
+{
+  "home": {
+    "title": "Project Tracking System",
+    "greeting": "Welcome,",
+    "editingDone": "Done",
+    "editHint": "Drag the cards to put them in the order you want. This layout applies only to your account.",
+    "tiles": {
+      "projects": {
+        "label": "Project Tracking",
+        "description": "Manage projects and tasks by status"
+      },
+      "routine": {
+        "label": "Daily Tasks",
+        "description": "Track daily, recurring work"
+      },
+      "calendar": {
+        "label": "Calendar",
+        "description": "Browse tasks by date"
+      },
+      "profile": {
+        "label": "Profile",
+        "description": "View and edit account details"
+      },
+      "trash": {
+        "label": "Recycle bin",
+        "description": "Restore deleted records"
+      },
+      "settings": {
+        "label": "Settings",
+        "description": "Change application preferences"
+      },
+      "activity": {
+        "label": "Employee Activity",
+        "description": "View recent employee activity"
+      },
+      "admin": {
+        "label": "Administration",
+        "description": "Manage users and permissions"
+      }
+    }
+  }
+}

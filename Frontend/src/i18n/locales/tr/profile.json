@@ -1,0 +1,30 @@
+{
+  "profile": {
+    "title": "Profil",
+    "personalInfo": "Kişisel Bilgiler",
+    "saved": "Kaydedildi",
+    "fullName": "Ad Soyad",
+    "phoneNumbers": "Telefon Numaraları",
+    "emailAddresses": "Mail Adresleri",
+    "firstName": "Ad",
+    "lastName": "Soyad",
+    "phonePlaceholder": "05XX XXX XX XX",
+    "emailPlaceholder": "ornek@mail.com",
+    "addPhone": "+ Telefon Ekle",
+    "addEmail": "+ Mail Ekle",
+    "removeItem": "Kaldır",
+    "password": {
+      "title": "Parolayı Değiştir",
+      "current": "Mevcut parola",
+      "new": "Yeni parola",
+      "newPlaceholder": "Yeni parola (en az 10 karakter)",
+      "repeat": "Yeni parola (tekrar)",
+      "mismatch": "Yeni parolalar eşleşmiyor.",
+      "tooManyAttempts": "Çok fazla deneme yapıldı, biraz sonra tekrar dene.",
+      "genericError": "Bir şeyler ters gitti, tekrar dene.",
+      "changed": "Parolan değiştirildi.",
+      "saving": "Kaydediliyor...",
+      "submit": "Parolayı değiştir"
+    }
+  }
+}
