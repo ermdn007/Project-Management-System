@@ -1,0 +1,61 @@
+{
+  "errors": {
+    "auth": {
+      "invalidCredentials": "Invalid email or password."
+    },
+    "account": {
+      "emailInvalid": "Enter a valid email address.",
+      "nameRequired": "First name and last name cannot be empty.",
+      "phoneRequired": "Phone number cannot be empty.",
+      "passwordTooShort": "Password must be at least {{min}} characters.",
+      "passwordTooLong": "Password can be at most {{max}} bytes (about {{max}} characters).",
+      "passwordUnchanged": "The new password cannot be the same as the current password.",
+      "currentPasswordWrong": "Current password is incorrect.",
+      "emailTaken": "This email address is already registered."
+    },
+    "file": {
+      "empty": "An empty file cannot be uploaded.",
+      "tooLarge": "File size cannot exceed {{maxMb}}MB.",
+      "typeNotAllowed": "This file type is not allowed. Allowed types: {{allowed}}.",
+      "contentMismatch": "File content does not match its extension.",
+      "notSelected": "No file selected."
+    },
+    "table": {
+      "tooManyColumns": "A table can have at most {{max}} columns.",
+      "tooManyRows": "A table can have at most {{max}} rows.",
+      "textTooLong": "Cell and column names can be at most {{max}} characters."
+    },
+    "report": {
+      "required": "A report is required."
+    },
+    "note": {
+      "empty": "Note content cannot be empty."
+    },
+    "status": {
+      "lastRemaining": "The last status cannot be deleted.",
+      "inUse": "There are tasks assigned to this status; move them first."
+    },
+    "task": {
+      "invalidStatus": "Invalid status selected.",
+      "invalidParent": "Invalid parent task selected.",
+      "titleRequired": "Title cannot be empty.",
+      "grantRoleInvalid": "Authorization must be either Full Access or Work Access."
+    },
+    "user": {
+      "cannotCreateAdmin": "Admin accounts cannot be created from this screen.",
+      "adminRoleLocked": "The role of an Admin user cannot be changed.",
+      "cannotMakeAdmin": "A user cannot be made Admin from this screen.",
+      "grantEndMustBeFuture": "The end time must be in the future.",
+      "noActiveGrant": "This user has no active temporary permission.",
+      "cannotDeleteOwnData": "You cannot delete your own account's data from this screen.",
+      "cannotDeleteAdminData": "An Admin user's data cannot be deleted.",
+      "dataAlreadyDeleted": "This user's data has already been deleted."
+    },
+    "request": {
+      "invalid": "Invalid request."
+    },
+    "conflict": {
+      "concurrent": "The record was changed or deleted by another operation at the same time. Refresh the page and try again."
+    }
+  }
+}

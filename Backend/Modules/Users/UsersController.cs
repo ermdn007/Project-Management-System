@@ -1,3 +1,4 @@
+using Backend.Common;
 using Backend.Data;
 using Backend.Modules.ActivityLog;
 using Backend.Modules.Auth;
@@ -42,7 +43,7 @@ public class UsersController(
         var role = request.Role ?? Role.CalismaYetkisi;
         if (role == Role.Admin)
         {
-            return BadRequest("Bu ekrandan Admin hesabı oluşturulamaz.");
+            return BadRequest(ApiErrorBody.Create("user.cannotCreateAdmin", "Admin accounts cannot be created from this screen."));
         }
 
         var user = await authService.CreateUserAsync(
@@ -50,7 +51,7 @@ public class UsersController(
             role);
         if (user is null)
         {
-            return Conflict(new { message = "Bu e-posta adresi zaten kayıtlı." });
+            return Conflict(ApiErrorBody.Create("account.emailTaken", "This email address is already registered."));
         }
 
         activityLog.Log(currentUser.UserId, $"{user.Email} için yeni kullanıcı hesabı oluşturdu.", ActivityCategory.Create);
@@ -79,12 +80,12 @@ public class UsersController(
 
         if (user.Role == Role.Admin)
         {
-            return BadRequest("Admin kullanıcının rolü değiştirilemez.");
+            return BadRequest(ApiErrorBody.Create("user.adminRoleLocked", "The role of an Admin user cannot be changed."));
         }
 
         if (request.Role == Role.Admin)
         {
-            return BadRequest("Bu ekrandan bir kullanıcı Admin yapılamaz.");
+            return BadRequest(ApiErrorBody.Create("user.cannotMakeAdmin", "A user cannot be made Admin from this screen."));
         }
 
         var changed = user.Role != request.Role;
@@ -120,17 +121,17 @@ public class UsersController(
 
         if (user.Role == Role.Admin)
         {
-            return BadRequest("Admin kullanıcının rolü değiştirilemez.");
+            return BadRequest(ApiErrorBody.Create("user.adminRoleLocked", "The role of an Admin user cannot be changed."));
         }
 
         if (request.Role == Role.Admin)
         {
-            return BadRequest("Bu ekrandan bir kullanıcı Admin yapılamaz.");
+            return BadRequest(ApiErrorBody.Create("user.cannotMakeAdmin", "A user cannot be made Admin from this screen."));
         }
 
         if (request.ExpiresAt <= DateTime.UtcNow)
         {
-            return BadRequest("Bitiş zamanı gelecekte olmalı.");
+            return BadRequest(ApiErrorBody.Create("user.grantEndMustBeFuture", "The end time must be in the future."));
         }
 
         // Keep the very first permanent role as the revert target — re-granting a
@@ -163,7 +164,7 @@ public class UsersController(
 
         if (user.PreviousRole is null)
         {
-            return BadRequest("Bu kullanıcının aktif bir geçici yetkisi yok.");
+            return BadRequest(ApiErrorBody.Create("user.noActiveGrant", "This user has no active temporary permission."));
         }
 
         var revertedRole = user.PreviousRole.Value;
@@ -231,17 +232,17 @@ public class UsersController(
 
         if (user.Id == currentUser.UserId)
         {
-            return BadRequest("Kendi hesabınızın verisini bu ekrandan silemezsiniz.");
+            return BadRequest(ApiErrorBody.Create("user.cannotDeleteOwnData", "You cannot delete your own account's data from this screen."));
         }
 
         if (user.Role == Role.Admin)
         {
-            return BadRequest("Admin kullanıcının verisi silinemez.");
+            return BadRequest(ApiErrorBody.Create("user.cannotDeleteAdminData", "An Admin user's data cannot be deleted."));
         }
 
         if (user.AnonymizedAt is not null)
         {
-            return BadRequest("Bu kullanıcının verisi zaten silinmiş.");
+            return BadRequest(ApiErrorBody.Create("user.dataAlreadyDeleted", "This user's data has already been deleted."));
         }
 
         var erasedName = displayNameFor(user);
@@ -337,7 +338,7 @@ public class UsersController(
         var renewed = await authService.ChangePasswordAsync(currentUser.UserId, request.CurrentPassword, request.NewPassword);
         if (renewed is null)
         {
-            return BadRequest(new { message = "Mevcut parola hatalı." });
+            return BadRequest(ApiErrorBody.Create("account.currentPasswordWrong", "Current password is incorrect."));
         }
 
         activityLog.Log(currentUser.UserId, "Hesap parolasını değiştirdi.", ActivityCategory.Edit);

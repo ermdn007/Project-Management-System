@@ -77,7 +77,7 @@ public class AuthService(AppDbContext db, IConfiguration config)
         AccountInputValidator.ValidatePassword(newPassword);
         if (newPassword == currentPassword)
         {
-            throw new ValidationException("Yeni parola mevcut parolayla aynı olamaz.");
+            throw new ValidationException("account.passwordUnchanged", "The new password cannot be the same as the current password.");
         }
 
         user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);

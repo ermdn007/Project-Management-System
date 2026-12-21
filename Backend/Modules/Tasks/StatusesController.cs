@@ -1,3 +1,4 @@
+using Backend.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -52,8 +53,8 @@ public class StatusesController(StatusesService statusesService) : ControllerBas
         {
             DeleteStatusResult.Deleted => NoContent(),
             DeleteStatusResult.NotFound => NotFound(),
-            DeleteStatusResult.LastRemaining => Conflict(new { message = "Son durum silinemez." }),
-            DeleteStatusResult.InUse => Conflict(new { message = "Bu duruma atanmış görevler var, önce onları taşı." }),
+            DeleteStatusResult.LastRemaining => Conflict(ApiErrorBody.Create("status.lastRemaining", "The last status cannot be deleted.")),
+            DeleteStatusResult.InUse => Conflict(ApiErrorBody.Create("status.inUse", "There are tasks assigned to this status; move them first.")),
             _ => Conflict(),
         };
     }

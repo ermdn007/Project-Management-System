@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Backend.Common;
 using Backend.Data;
@@ -29,10 +30,9 @@ builder.Services.AddControllers()
     // B-11: varsayılan 400 yanıtı iç sınıf adlarını ve JSON ayrıştırıcı ayrıntılarını (ör. "Backend.Modules.Tasks.
     // CreateTaskRequest", satır/bayt konumu) istemciye döker. Yalnızca hatalı alan adları ve genel bir mesaj dönülür.
     .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = context =>
-        new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(new
+        new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(new ApiErrorBody("request.invalid", "Invalid request.")
         {
-            message = "Geçersiz istek.",
-            fields = context.ModelState.Where(entry => entry.Value?.Errors.Count > 0).Select(entry => entry.Key).ToArray(),
+            Fields = context.ModelState.Where(entry => entry.Value?.Errors.Count > 0).Select(entry => entry.Key).ToArray(),
         }));
 builder.Services.AddSwaggerGen();
 
@@ -186,13 +186,17 @@ if (!app.Environment.IsDevelopment())
 
 app.UseExceptionHandler(handler =>
 {
+    var errorJsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web)
+    {
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    };
     handler.Run(context =>
     {
         var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
-        if (ApiErrorMapper.TryMap(exception, out var statusCode, out var message))
+        if (ApiErrorMapper.TryMap(exception, out var statusCode, out var body))
         {
             context.Response.StatusCode = statusCode;
-            return message is null ? Task.CompletedTask : context.Response.WriteAsJsonAsync(new { message });
+            return body is null ? Task.CompletedTask : context.Response.WriteAsJsonAsync(body, errorJsonOptions);
         }
 
         throw exception!;

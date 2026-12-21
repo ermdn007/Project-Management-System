@@ -4,6 +4,7 @@ import axios from 'axios'
 import type { Role } from '../../context/AuthContext'
 import type { UserPermission } from '../tasks/types'
 import { ROLE_LABEL_KEYS } from '../../lib/roleLabels'
+import { getApiErrorMessage } from '../../lib/apiError'
 import * as usersApi from './usersApi'
 
 const ROLES: Role[] = ['CalismaYetkisi', 'TamYetki', 'Ziyaretci']
@@ -41,13 +42,11 @@ export default function CreateUserForm({ onCreated }: { onCreated: (user: UserPe
       setPassword('')
       setRole('CalismaYetkisi')
     } catch (err) {
-      if (axios.isAxiosError(err) && err.response?.status === 409) {
-        setError(t('users.duplicateEmail'))
-      } else if (axios.isAxiosError(err) && typeof err.response?.data?.message === 'string') {
-        setError(err.response.data.message)
-      } else {
-        setError(t('users.genericError'))
-      }
+      const fallback =
+        axios.isAxiosError(err) && err.response?.status === 409
+          ? t('users.duplicateEmail')
+          : t('users.genericError')
+      setError(getApiErrorMessage(err, fallback))
     } finally {
       setSaving(false)
     }

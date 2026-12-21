@@ -136,7 +136,7 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
         {
             if (grant.Role != Role.TamYetki && grant.Role != Role.CalismaYetkisi)
             {
-                throw new ValidationException("Yetkilendirme sadece Tam Yetki veya Çalışma Yetkisi olabilir.");
+                throw new ValidationException("task.grantRoleInvalid", "Authorization must be either Full Access or Work Access.");
             }
         }
 
@@ -147,7 +147,7 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
     {
         if (string.IsNullOrWhiteSpace(title))
         {
-            throw new ValidationException("Başlık boş olamaz.");
+            throw new ValidationException("task.titleRequired", "Title cannot be empty.");
         }
     }
 
@@ -526,7 +526,7 @@ public class TasksService(AppDbContext db, ICurrentUserService currentUser, Noti
 
         if (request.IsResolved && !currentUser.IsAdmin && string.IsNullOrWhiteSpace(request.Report))
         {
-            throw new ValidationException("Rapor girilmesi zorunludur.");
+            throw new ValidationException("report.required", "A report is required.");
         }
 
         var myResolution = task.Resolutions.FirstOrDefault(r => r.UserId == currentUser.UserId);

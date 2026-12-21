@@ -60,7 +60,7 @@ public class RoutineWorkLogController(RoutineWorkLogService service) : Controlle
         }
         catch (ValidationException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return BadRequest(ApiErrorBody.FromValidation(ex));
         }
     }
 

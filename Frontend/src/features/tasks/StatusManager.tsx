@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import axios from 'axios'
+import { getApiErrorMessage } from '../../lib/apiError'
 import ColorPicker from '../customtable/ColorPicker'
 import type { Status } from './types'
 
@@ -37,7 +38,7 @@ export default function StatusManager({ statuses, onCreate, onRename, onDelete, 
       await onDelete(id)
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.status === 409) {
-        setError(err.response.data?.message ?? t('statuses.deleteFailed'))
+        setError(getApiErrorMessage(err, t('statuses.deleteFailed')))
       } else {
         setError(t('statuses.deleteFailed'))
       }

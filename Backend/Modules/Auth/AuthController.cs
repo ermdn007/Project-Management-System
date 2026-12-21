@@ -1,3 +1,4 @@
+using Backend.Common;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -14,7 +15,7 @@ public class AuthController(AuthService authService) : ControllerBase
         var result = await authService.LoginAsync(request);
         if (result is null)
         {
-            return Unauthorized(new { message = "E-posta veya şifre hatalı." });
+            return Unauthorized(ApiErrorBody.Create("auth.invalidCredentials", "Invalid email or password."));
         }
 
         return Ok(result);

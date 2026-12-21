@@ -1,0 +1,61 @@
+{
+  "errors": {
+    "auth": {
+      "invalidCredentials": "E-posta veya şifre hatalı."
+    },
+    "account": {
+      "emailInvalid": "Geçerli bir e-posta adresi girin.",
+      "nameRequired": "Ad ve soyad boş olamaz.",
+      "phoneRequired": "Telefon numarası boş olamaz.",
+      "passwordTooShort": "Parola en az {{min}} karakter olmalı.",
+      "passwordTooLong": "Parola en fazla {{max}} bayt (yaklaşık {{max}} karakter) olabilir.",
+      "passwordUnchanged": "Yeni parola mevcut parolayla aynı olamaz.",
+      "currentPasswordWrong": "Mevcut parola hatalı.",
+      "emailTaken": "Bu e-posta adresi zaten kayıtlı."
+    },
+    "file": {
+      "empty": "Boş dosya yüklenemez.",
+      "tooLarge": "Dosya boyutu {{maxMb}}MB'ı aşamaz.",
+      "typeNotAllowed": "Bu dosya türüne izin verilmiyor. İzin verilenler: {{allowed}}.",
+      "contentMismatch": "Dosya içeriği uzantısıyla uyuşmuyor.",
+      "notSelected": "Dosya seçilmedi."
+    },
+    "table": {
+      "tooManyColumns": "Tabloda en fazla {{max}} kolon olabilir.",
+      "tooManyRows": "Tabloda en fazla {{max}} satır olabilir.",
+      "textTooLong": "Hücre ve kolon adları en fazla {{max}} karakter olabilir."
+    },
+    "report": {
+      "required": "Rapor girilmesi zorunludur."
+    },
+    "note": {
+      "empty": "Not içeriği boş olamaz."
+    },
+    "status": {
+      "lastRemaining": "Son durum silinemez.",
+      "inUse": "Bu duruma atanmış görevler var, önce onları taşı."
+    },
+    "task": {
+      "invalidStatus": "Geçersiz durum (status) seçildi.",
+      "invalidParent": "Geçersiz üst görev (parent task) seçildi.",
+      "titleRequired": "Başlık boş olamaz.",
+      "grantRoleInvalid": "Yetkilendirme sadece Tam Yetki veya Çalışma Yetkisi olabilir."
+    },
+    "user": {
+      "cannotCreateAdmin": "Bu ekrandan Admin hesabı oluşturulamaz.",
+      "adminRoleLocked": "Admin kullanıcının rolü değiştirilemez.",
+      "cannotMakeAdmin": "Bu ekrandan bir kullanıcı Admin yapılamaz.",
+      "grantEndMustBeFuture": "Bitiş zamanı gelecekte olmalı.",
+      "noActiveGrant": "Bu kullanıcının aktif bir geçici yetkisi yok.",
+      "cannotDeleteOwnData": "Kendi hesabınızın verisini bu ekrandan silemezsiniz.",
+      "cannotDeleteAdminData": "Admin kullanıcının verisi silinemez.",
+      "dataAlreadyDeleted": "Bu kullanıcının verisi zaten silinmiş."
+    },
+    "request": {
+      "invalid": "Geçersiz istek."
+    },
+    "conflict": {
+      "concurrent": "Kayıt aynı anda başka bir işlemle değiştirildi veya silindi. Sayfayı yenileyip tekrar dene."
+    }
+  }
+}

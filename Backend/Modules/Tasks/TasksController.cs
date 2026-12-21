@@ -47,14 +47,14 @@ public class TasksController(TasksService tasksService) : ControllerBase
             var result = await tasksService.CreateAsync(request);
             if (result is null)
             {
-                return BadRequest(new { message = "Geçersiz durum (status) seçildi." });
+                return BadRequest(ApiErrorBody.Create("task.invalidStatus", "Invalid status selected."));
             }
 
             return Ok(result);
         }
         catch (InvalidParentTaskException)
         {
-            return BadRequest(new { message = "Geçersiz üst görev (parent task) seçildi." });
+            return BadRequest(ApiErrorBody.Create("task.invalidParent", "Invalid parent task selected."));
         }
     }
 
@@ -73,7 +73,7 @@ public class TasksController(TasksService tasksService) : ControllerBase
         }
         catch (InvalidStatusException)
         {
-            return BadRequest(new { message = "Geçersiz durum (status) seçildi." });
+            return BadRequest(ApiErrorBody.Create("task.invalidStatus", "Invalid status selected."));
         }
     }
 
@@ -105,7 +105,7 @@ public class TasksController(TasksService tasksService) : ControllerBase
         }
         catch (ValidationException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return BadRequest(ApiErrorBody.FromValidation(ex));
         }
     }
 

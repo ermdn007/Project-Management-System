@@ -18,19 +18,22 @@ public class FileStorageService
     {
         if (file.Length == 0)
         {
-            throw new ValidationException("Boş dosya yüklenemez.");
+            throw new ValidationException("file.empty", "An empty file cannot be uploaded.");
         }
 
         if (file.Length > MaxFileSizeBytes)
         {
-            throw new ValidationException("Dosya boyutu 20MB'ı aşamaz.");
+            var maxMb = MaxFileSizeBytes / (1024 * 1024);
+            throw new ValidationException("file.tooLarge", $"File size cannot exceed {maxMb}MB.", new { maxMb });
         }
 
         // B-07 / B-12: yalnızca izin listesindeki uzantılar; uzantı küçük harfe çevrilir, diskteki ad GUID + güvenli uzantıdır.
         if (FileTypePolicy.ContentTypeFor(file.FileName) is null)
         {
             throw new ValidationException(
-                $"Bu dosya türüne izin verilmiyor. İzin verilenler: {FileTypePolicy.AllowedExtensionsText}.");
+                "file.typeNotAllowed",
+                $"This file type is not allowed. Allowed types: {FileTypePolicy.AllowedExtensionsText}.",
+                new { allowed = FileTypePolicy.AllowedExtensionsText });
         }
 
         // İçeriğin ilk baytları uzantıyla uyumlu olmalı (ör. .png adıyla gelen bir .exe reddedilir).
@@ -43,7 +46,7 @@ public class FileStorageService
 
         if (!FileTypePolicy.HeaderMatches(file.FileName, header.AsSpan(0, read).ToArray()))
         {
-            throw new ValidationException("Dosya içeriği uzantısıyla uyuşmuyor.");
+            throw new ValidationException("file.contentMismatch", "File content does not match its extension.");
         }
 
         var storedFileName = $"{Guid.NewGuid()}{Path.GetExtension(file.FileName).ToLowerInvariant()}";

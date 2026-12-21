@@ -765,19 +765,28 @@ public class CustomTableService(AppDbContext db, ICurrentUserService currentUser
     {
         if (request.Columns.Count > MaxRestoreColumns)
         {
-            throw new ValidationException($"Tabloda en fazla {MaxRestoreColumns} kolon olabilir.");
+            throw new ValidationException(
+                "table.tooManyColumns",
+                $"A table can have at most {MaxRestoreColumns} columns.",
+                new { max = MaxRestoreColumns });
         }
 
         if (request.Rows.Count > MaxRestoreRows)
         {
-            throw new ValidationException($"Tabloda en fazla {MaxRestoreRows} satır olabilir.");
+            throw new ValidationException(
+                "table.tooManyRows",
+                $"A table can have at most {MaxRestoreRows} rows.",
+                new { max = MaxRestoreRows });
         }
 
         var tooLongName = request.Columns.Any(c => (c.Name?.Length ?? 0) > MaxRestoreTextLength);
         var tooLongCell = request.Rows.Any(r => r.Cells.Any(cell => (cell.Value?.Length ?? 0) > MaxRestoreTextLength));
         if (tooLongName || tooLongCell)
         {
-            throw new ValidationException($"Hücre ve kolon adları en fazla {MaxRestoreTextLength} karakter olabilir.");
+            throw new ValidationException(
+                "table.textTooLong",
+                $"Cell and column names can be at most {MaxRestoreTextLength} characters.",
+                new { max = MaxRestoreTextLength });
         }
     }
 

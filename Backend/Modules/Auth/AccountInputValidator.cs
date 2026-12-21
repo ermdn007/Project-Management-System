@@ -16,19 +16,19 @@ public static class AccountInputValidator
     {
         if (!IsValidEmail(email))
         {
-            throw new ValidationException("Geçerli bir e-posta adresi girin.");
+            throw new ValidationException("account.emailInvalid", "Enter a valid email address.");
         }
 
         ValidatePassword(password);
 
         if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName))
         {
-            throw new ValidationException("Ad ve soyad boş olamaz.");
+            throw new ValidationException("account.nameRequired", "First name and last name cannot be empty.");
         }
 
         if (string.IsNullOrWhiteSpace(phone))
         {
-            throw new ValidationException("Telefon numarası boş olamaz.");
+            throw new ValidationException("account.phoneRequired", "Phone number cannot be empty.");
         }
     }
 
@@ -36,12 +36,18 @@ public static class AccountInputValidator
     {
         if (string.IsNullOrEmpty(password) || password.Length < MinPasswordLength)
         {
-            throw new ValidationException($"Parola en az {MinPasswordLength} karakter olmalı.");
+            throw new ValidationException(
+                "account.passwordTooShort",
+                $"Password must be at least {MinPasswordLength} characters.",
+                new { min = MinPasswordLength });
         }
 
         if (Encoding.UTF8.GetByteCount(password) > MaxPasswordBytes)
         {
-            throw new ValidationException($"Parola en fazla {MaxPasswordBytes} bayt (yaklaşık {MaxPasswordBytes} karakter) olabilir.");
+            throw new ValidationException(
+                "account.passwordTooLong",
+                $"Password can be at most {MaxPasswordBytes} bytes (about {MaxPasswordBytes} characters).",
+                new { max = MaxPasswordBytes });
         }
     }
 

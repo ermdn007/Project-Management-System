@@ -228,7 +228,7 @@ public class RoutineWorkLogService(AppDbContext db, ICurrentUserService currentU
 
         if (request.IsResolved && !currentUser.IsAdmin && string.IsNullOrWhiteSpace(request.Report))
         {
-            throw new ValidationException("Rapor girilmesi zorunludur.");
+            throw new ValidationException("report.required", "A report is required.");
         }
 
         var wasResolved = log.IsResolved;

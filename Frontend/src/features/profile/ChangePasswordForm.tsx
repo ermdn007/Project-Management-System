@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import axios from 'axios'
 import { useAuth } from '../../context/AuthContext'
+import { getApiErrorMessage } from '../../lib/apiError'
 import * as profileApi from './profileApi'
 
 const INPUT_CLASS =
@@ -37,13 +38,11 @@ export default function ChangePasswordForm() {
       setNext('')
       setRepeat('')
     } catch (err) {
-      if (axios.isAxiosError(err) && typeof err.response?.data?.message === 'string') {
-        setError(err.response.data.message)
-      } else if (axios.isAxiosError(err) && err.response?.status === 429) {
-        setError(t('profile.password.tooManyAttempts'))
-      } else {
-        setError(t('profile.password.genericError'))
-      }
+      const fallback =
+        axios.isAxiosError(err) && err.response?.status === 429
+          ? t('profile.password.tooManyAttempts')
+          : t('profile.password.genericError')
+      setError(getApiErrorMessage(err, fallback))
     } finally {
       setSaving(false)
     }

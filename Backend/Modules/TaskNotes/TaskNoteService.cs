@@ -72,7 +72,7 @@ public class TaskNoteService(AppDbContext db, ICurrentUserService currentUser, F
 
         if (string.IsNullOrWhiteSpace(request.Content))
         {
-            throw new ValidationException("Not içeriği boş olamaz.");
+            throw new ValidationException("note.empty", "Note content cannot be empty.");
         }
 
         var note = new TaskNote
@@ -119,7 +119,7 @@ public class TaskNoteService(AppDbContext db, ICurrentUserService currentUser, F
 
         if (string.IsNullOrWhiteSpace(request.Content))
         {
-            throw new ValidationException("Not içeriği boş olamaz.");
+            throw new ValidationException("note.empty", "Note content cannot be empty.");
         }
 
         note.Content = request.Content.Trim();
@@ -176,7 +176,7 @@ public class TaskNoteService(AppDbContext db, ICurrentUserService currentUser, F
 
         if (files.Count == 0)
         {
-            throw new ValidationException("Dosya seçilmedi.");
+            throw new ValidationException("file.notSelected", "No file selected.");
         }
 
         var uploadedBy = await db.Users.FindAsync(currentUser.UserId);
