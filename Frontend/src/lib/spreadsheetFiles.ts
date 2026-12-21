@@ -6,7 +6,28 @@ export type SpreadsheetRows = (string | number | boolean | Date | null)[][]
 
 export const IMPORT_ACCEPT = '.xlsx,.csv'
 
+// Erken uyarı sınırları. Asıl koruma sunucudadır (CustomTableService.MaxRestore*); değerler aynı tutulur.
+export const MAX_IMPORT_FILE_BYTES = 5 * 1024 * 1024
+export const MAX_IMPORT_ROWS = 5_000
+export const MAX_IMPORT_COLUMNS = 100
+export const MAX_IMPORT_TEXT_LENGTH = 2_000
+
 export class UnsupportedSpreadsheetError extends Error {}
+
+/** Throws a user-readable error when the sheet is larger than the server will accept. First row = header. */
+export function ensureWithinImportLimits(rows: SpreadsheetRows): void {
+  const columnCount = rows.reduce((max, row) => Math.max(max, row.length), 0)
+  if (columnCount > MAX_IMPORT_COLUMNS) {
+    throw new UnsupportedSpreadsheetError(`Dosyada en fazla ${MAX_IMPORT_COLUMNS} kolon olabilir.`)
+  }
+  if (rows.length - 1 > MAX_IMPORT_ROWS) {
+    throw new UnsupportedSpreadsheetError(`Dosyada en fazla ${MAX_IMPORT_ROWS} satır olabilir.`)
+  }
+  const tooLong = rows.some((row) => row.some((value) => (cellToText(value) ?? '').length > MAX_IMPORT_TEXT_LENGTH))
+  if (tooLong) {
+    throw new UnsupportedSpreadsheetError(`Hücreler en fazla ${MAX_IMPORT_TEXT_LENGTH} karakter olabilir.`)
+  }
+}
 
 function extensionOf(name: string): string {
   const dot = name.lastIndexOf('.')
@@ -17,13 +38,21 @@ function extensionOf(name: string): string {
 export async function readSpreadsheetRows(file: File): Promise<SpreadsheetRows> {
   const extension = extensionOf(file.name)
 
+  if (file.size > MAX_IMPORT_FILE_BYTES) {
+    throw new UnsupportedSpreadsheetError(`Dosya en fazla ${MAX_IMPORT_FILE_BYTES / 1024 / 1024} MB olabilir.`)
+  }
+
   if (extension === '.csv') {
-    return parseCsv(await file.text())
+    const rows = parseCsv(await file.text())
+    ensureWithinImportLimits(rows)
+    return rows
   }
 
   if (extension === '.xlsx') {
     const { readSheet } = await import('read-excel-file/browser')
-    return (await readSheet(file)) as SpreadsheetRows
+    const rows = (await readSheet(file)) as SpreadsheetRows
+    ensureWithinImportLimits(rows)
+    return rows
   }
 
   throw new UnsupportedSpreadsheetError(
@@ -47,7 +76,7 @@ export function cellToText(value: string | number | boolean | Date | null | unde
 }
 
 // Minimal RFC 4180 parser: quoted fields, "" escapes, CRLF/LF, delimiter guessed from the header line.
-function parseCsv(text: string): SpreadsheetRows {
+export function parseCsv(text: string): SpreadsheetRows {
   const source = text.replace(/^\uFEFF/, '')
   const firstLine = source.split(/\r?\n/, 1)[0] ?? ''
   const delimiter = [';', '\t', ','].reduce((best, candidate) =>
