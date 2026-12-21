@@ -21,6 +21,9 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// B-06: "Server: Kestrel" başlığı sunucu yazılımını gereksiz yere açık eder.
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+
 builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddSwaggerGen();
@@ -172,6 +175,14 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
+}
+
+app.UseMiddleware<SecurityHeadersMiddleware>();
+
+// HSTS yalnızca HTTPS isteklerinde gönderilir ve geliştirmede kapalıdır (localhost'a yapışmasın).
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
 }
 
 app.UseExceptionHandler(handler =>
