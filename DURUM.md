@@ -1,51 +1,37 @@
-# DURUM (güncelleme: 21 Aralık 2026)
+# DURUM (güncelleme: 21 Aralık 2026, oturum sonu devri)
 
-**Odak değişti (bkz. `docs/KARARLAR.md`):** canlıya çıkış ertelendi; proje iki ders için hazırlanıyor: (1) COEN423 güvenlik, Option 3, bireysel, plan `docs/guvenlik/PLAN.md`; (2) Design Engineering: yalnız İngilizce dil seçeneği eksik.
+Yeni oturum yalnızca bu dosya + `CLAUDE.md` ile kaldığı yerden devam edebilmeli. Bir iş bitince / karar alınca burası güncellenir. Biten işin ayrıntısı git geçmişinde ve `docs/` altındadır.
 
-Yeni oturum yalnızca bu dosya + `CLAUDE.md` ile kaldığı yerden devam edebilmeli. Bir iş bitince / karar alınca burası güncellenir.
+**Odak (bkz. `docs/KARARLAR.md`):** canlıya çıkış ertelendi; proje iki ders için hazırlanıyor. (1) **COEN423 güvenlik, Option 3, bireysel** (şimdi): plan `docs/guvenlik/PLAN.md`. (2) **Design Engineering:** hoca projeyi beğendi, yalnız **İngilizce dil seçeneği** eksik; **güvenlik işi bittikten sonra** yapılacak.
 
 ## Nerede kaldık
 
-- Özellik tarafı büyük ölçüde hazır: görevler, özelleştirilebilir tablo, günlük iş kaydı, görev/genel notlar + dosya ekleri, etiketler, raporlar, aktivite günlüğü, çöp kutusu, bildirimler, takvim, rol/geçici rol, Excel içe/dışa aktarım, görev bazlı yetki, tema/ayarlar/gizlilik sayfası.
-- Son commit: son iş: kalan modül testleri + etiket büyük/küçük harf düzeltmesi. Git temiz, push edilmedi. Uzak depo: github.com/ermdn007/Project-Management-System.
-- Backend testleri 179/179 geçiyor.
-- Bu oturumda proje düzeni kuruldu (`CLAUDE.md`, `DURUM.md`) ve Tasks testleri eklendi (63 yeni test). Commit izni kalıcı verildi; push yalnız istenince.
+- **Kod tarafı bitti:** güvenlik bulguları B-01…B-07 ve B-09…B-12 düzeltildi; **B-08 kısmen** (npm'de 6/7 uyarı ve NuGet kapandı, `xlsx` açık). Backend testleri **247/247**, `npm run build` hatasız. Git temiz, **push edilmedi**; son commit `c5d492f` (+ bu devir notu). Uzak depo: github.com/ermdn007/Project-Management-System.
+- **Gerçek veritabanı** (`Backend/projetakip.db`): B-04 migration'ı uygulandı (önce özdeş yedek `Backend/backups/B04-migration-oncesi_2026-12-21.db`), uygulama açılışı doğrulandı. Bundan sonraki her migration'dan önce yine yedek al (yedek betiği 30 günden eski yedekleri siler; elle kopyala).
+- **Bulgu kaydı:** `docs/guvenlik/BULGULAR.md` (her bulgu: ne, kanıt, önce/sonra, sınır). Kanıt betikleri ve çıktıları `docs/guvenlik/kanit/` (`probe1…9`, `bench_*`). **Güvenlik mekanizmaları rehberi:** `docs/guvenlik/MEKANIZMALAR.md` (auth, yetki, dosya, token, başlıklara dokunmadan önce oku).
+- Özellik tarafı büyük ölçüde hazır (görevler, özel tablo, günlük iş kaydı, notlar + ekler, etiketler, raporlar, aktivite günlüğü, çöp kutusu, bildirimler, takvim, roller, Excel aktarımı, görev bazlı yetki, tema / ayar / gizlilik sayfaları).
 
-## Canlıya hazırlık (hafızadaki sıra) ve gerçek durum
+## Sıradaki ilk adım
 
-| # | Madde | Durum |
-|---|---|---|
-| 1 | Gizli bilgi | Yapıldı. JWT anahtarı user-secrets'ta; `appsettings.json` içinde boş. Git geçmişi tarandı, geçmişte gerçek anahtar yok. |
-| 2 | KVKK | Kodu yazıldı (anonimleştirme, veri dışa aktarma, aydınlatma sayfası, bildirim temizliği). **Aydınlatma metni hukuki gözden geçirme bekliyor.** |
-| 3 | SQLite → Postgres | Config anahtarı var, **geçiş yapılmadı** (bu ortamda Postgres/Docker yok, doğrulanamadı). |
-| 4 | Dağıtım | `Backend/Dockerfile` ve `appsettings.Production.json` şablonu var, **hiç derlenip çalıştırılmadı.** Frontend `baseURL` artık `VITE_API_URL`'den okunuyor (`Frontend/.env.example`). Barındırma, HTTPS, alan adı, CORS kararı yok. |
-| 5 | Yedek | Betik var ve bir kez çalıştı. Zamanlama (Task Scheduler) için gerçek sunucu gerek. |
-| 6 | Test | 179 test: Auth, Users'ın bir kısmı, Tasks, CustomTable, RoutineWorkLog, TaskNotes, Reports, Tags, Trash. Eksik: controller'ların çoğu (ince), CustomTable'da renk/yeniden adlandırma varyantları, bildirim ve aktivite günlüğü metinleri. |
+**Risk tablosunu yaz:** `docs/guvenlik/RISK_TABLOSU.md` (dosya henüz yok, ilk içerikle açılır). `BULGULAR.md`'deki her bulgu için: kimlik (B-xx), kısa ad, olasılık, etki, puan (olasılık × etki, 1-5 ölçeği; ölçek tanımı tabloda yazılı olsun), düzeltme durumu, kalan risk. Puanlar **benim yargım**, geliştiriciyle gözden geçirilir; ölçülmemiş şeyi ölçülmüş gibi yazma.
 
-## Tasks testlerinin ortaya çıkardığı açıklar
+Sonra: **rapor** (İngilizce PDF; ders gereksinimi `docs/guvenlik/PLAN.md`: kapak, giriş, problem, hedefler, literatür **en az 5 akademik kaynak** (kaynakları geliştirici doğrular, uydurma kaynak yazılmaz), metodoloji, sistem tanımı, tehdit / zafiyet analizi, risk tablosu, uygulama / önce-sonra, sonuçlar, öneriler, sınırlar, kaynakça) → **sunum** (7-10 dk, Week 13/14) → **İngilizce dil seçeneği** (react-i18next önerildi, kütüphane eklemeden önce geliştiriciye sorulur; kapsam: ≈43 dosya, ≥400 Türkçe metin, 15 `tr-TR` tarih yeri, backend hata mesajları; aktivite günlüğü metinleri veritabanında Türkçe saklı, bilinçli sınır).
 
-- **Kapatıldı:** etiket eşleşmesi kültüre duyarlıydı (Türkçe sunucuda `ACIL`/`Acil` kopya etiket üretirdi), `ToLowerInvariant` ile düzeltildi. **Kapatıldı:** boş / boşluk başlık artık `ValidationException` (400) veriyor (create + update; 2 test).
-- **Kapatılmadı, bilerek:** başlangıç > bitiş tarihi kontrolü yok. Arayüzde tarih alanları elle, adım adım düzenleniyor; sert kontrol düzenleme sırasını bozabilir. Eklenecekse önce arayüz davranışına bakılıp geliştiriciye sorulur.
-- **Düzeltme gerekmiyor:** `SetEditorsAsync` yetkiyi serviste değil controller'daki `[Authorize(Roles="Admin")]` ile alıyor; tek çağıran o controller. Yeni bir çağıran eklenirse servise kontrol konur.
-- **Düzeltme gerekmiyor:** durum silerken çöp kutusundaki görevlerin de sayılması doğru; sayılmasa çöpten geri alınan görev silinmiş duruma bağlı kalırdı.
+## Geliştiriciye sorulacak / açık
 
-## Sıradaki iş
+- **`xlsx` kütüphanesi** (Excel içe / dışa aktarma): npm'de yamalı sürüm yok; SheetJS'in resmi CDN paketine geçilsin mi? (harici adresten paket indirir, onay gerekir; gerçek etki sınırlı olabilir, doğrulanmadı).
+- **Ziyaretçi herkese açık görevde rapor oluşturabilsin mi?** (şimdilik oluşturabiliyor; ders önceliği nedeniyle açık not, `docs/KARARLAR.md`).
+- **ZAP** kurulsun mu? (isteğe bağlı otomatik tarama; Java var, Docker yok; denenmedi.) **Denenmeyen:** Excel dosyasının kötü amaçlı içeriği, yük / DoS.
+- Ek türü izin listesi (png, jpg, gif, webp, mp4, webm, pdf, Office, zip, txt, csv) benim önerimdi; değiştirilebilir (`Backend/Common/FileTypePolicy.cs` + `Frontend/src/lib/attachmentFiles.ts`).
 
-Test yüklemeleri `Backend/Uploads`'a düşer, işten sonra silinir.
+## Nasıl çalıştırılır / doğrulanır
 
-**Bitti (21 Aralık):** B-01…B-07, B-09…B-12 düzeltildi (B-08 kısmen: `xlsx` açık), test (backend 200/200), build, lab ölçümü ve tarayıcı denemesi tamam; kanıt `docs/guvenlik/kanit/probe2_*`, ayrıntı `docs/guvenlik/BULGULAR.md`. Lab (5174 / 5199) kapatıldı; gerekirse yeniden kurma: `dotnet ef database update --connection <yol>` + ortam değişkenleri (`ConnectionStrings__Default`, `Jwt__Key`, `Bootstrap__AdminEmail/Password`, `Cors__FrontendOrigin`) ile `dotnet run --no-launch-profile`. **Gerçek `projetakip.db` kullanılmaz.**
+- Testler: `cd Backend.Tests && dotnet test` (önce çalışan backend'i kapat; backend aç/kapa izni kalıcı, hafıza `feedback_backend_start_stop`). Frontend: `cd Frontend && npm run build` + `npm run lint`.
+- **İzole güvenlik laboratuvarı** (boş DB, `localhost:5199`; gerçek `projetakip.db` kullanılmaz): `sh docs/guvenlik/kanit/lab_kur.sh` (başlık yorumlarında arayüz, kapatma ve giriş bilgisi var). Probe: `cd /tmp && python -I <repo>/docs/guvenlik/kanit/probeN_*.py`. Probe'lar `Backend/Uploads`'a küçük test dosyaları bırakır; işten sonra yalnız kendi oluşturduklarını sil (son N dakikada, küçük boyutlu).
+- Tarayıcı denemesi: ekran görüntüsü yerine `find` / `read_page` tercih et; **görev detay sayfasında ekran görüntüsü aracı zaman aşımına uğruyor** (boş görevde bile; B-06'dan bağımsız, nedeni araştırılmadı, gerçek tarayıcıda sorun var mı bilinmiyor).
 
-Sıradaki:
-0. **B-04 migration'ı gerçek veritabanına uygulandı (21 Aralık):** önce özdeş yedek `Backend/backups/B04-migration-oncesi_2026-12-21.db` (yedek betiği 30 günden eski yedeği sildiği için elle kopyalandı), sonra `dotnet ef database update`; 9 kullanıcının hepsinde `TokenVersion = 0`, uygulama açılışı doğrulandı.
-0b. **B-06 bitti.** Kalan: B-05 (token URL'de), B-07 (dosya türü), B-08 (bağımlılıklar) için kapsam geliştiriciyle konuşulur; rapor için 5-6 ana bulgu yeter (B-01…B-04, B-06, B-09 hazır). Gözlem: görev sayfasında "Göster" düğmesine basınca tarayıcı otomasyonu takılıyor (B-06'dan bağımsız; nedeni araştırılmadı, belki bir iletişim penceresi).
-1. **Kalan denemeler yapıldı** (B-10…B-12, yatay yetki, XSS, hata sızması, dosya adı hileleri; ayrıntı BULGULAR). Denenmedi: Excel içe aktarma içeriği, ZAP (kurulu değil; Java var, Docker yok; kurulum geliştiriciye sorulacak).
-2. **Kararlar (21 Aralık):** B-05 / B-07 / B-08 uygulandı. Açık: `xlsx` (SheetJS CDN paketine geçilsin mi, geliştiriciye sorulacak) ve Ziyaretçi-rapor sorusu (`docs/KARARLAR.md`). **İngilizce dil seçeneği güvenlik işi bittikten sonra.** Sırada: risk tablosu (`docs/guvenlik/RISK_TABLOSU.md`, olasılık × etki) → rapor (İngilizce PDF) + sunum → dil seçeneği. Güvenlik mekanizmaları rehberi: `docs/guvenlik/MEKANIZMALAR.md`.
-3. Düzelt, önce/sonra ölç, test ekle; sonra rapor (İngilizce PDF) + sunum; İngilizce dil seçeneği (kütüphane seçimi öncesi sorulur).
+## Canlıya hazırlık (BEKLEMEDE; ders işi önce)
 
-Bekleyen (ders işi sonrası): tarih aralığı kontrolü (UI'ye bakıp sorulacak), Postgres/Docker, dağıtım.
+Gizli bilgi (user-secrets / ortam değişkeni) yapıldı. KVKK kodu yazıldı, **aydınlatma metni hukuki onay bekliyor**. SQLite → Postgres config anahtarı var, geçilmedi (bu ortamda Postgres / Docker yok); `appsettings.Production.json` Postgres seçer. Dockerfile var, hiç derlenip çalıştırılmadı. Yedek betiği var, zamanlama için gerçek sunucu gerek. Ters vekil arkasında IP için `ForwardedHeaders` eklenmeli (hız sınırı). Arayüz (React) için CSP yok (barındırma kararına bağlı). Hafıza: `ankara_sanayi_odasi_production_readiness`.
 
-## Açık sorular
-
-- Kurum nerede barındıracak (kendi sunucusu mu, bulut mu)? 3-5. maddeler buna bağlı.
-- Aydınlatma metnini kim hukuken onaylayacak?
-- `Project Fazs.txt`'deki fazların hepsi bitti mi? Dosya yalnız istek listesi, durum yazmıyor; geliştirici işaretlerse buraya taşınır.
+Bekleyen küçük işler: başlangıç > bitiş tarihi kontrolü yok (arayüzde tarihler elle, adım adım düzenlendiği için bilerek eklenmedi; eklenecekse önce arayüze bakılıp sorulur). Açık sorular: kurum nerede barındıracak, aydınlatma metnini kim onaylayacak, `Project Fazs.txt` fazları bitti mi.
