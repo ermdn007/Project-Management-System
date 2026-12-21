@@ -168,13 +168,15 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
+// Güvenlik başlıkları Swagger'dan ÖNCE: Swagger belgesi isteği kısa devre yaptığı için sonra gelirse
+// swagger.json başlıksız kalır (ZAP: X-Content-Type-Options eksik).
+app.UseMiddleware<SecurityHeadersMiddleware>();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-
-app.UseMiddleware<SecurityHeadersMiddleware>();
 
 // HSTS yalnızca HTTPS isteklerinde gönderilir ve geliştirmede kapalıdır (localhost'a yapışmasın).
 if (!app.Environment.IsDevelopment())
@@ -187,16 +189,10 @@ app.UseExceptionHandler(handler =>
     handler.Run(context =>
     {
         var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
-        if (exception is ForbiddenException)
+        if (ApiErrorMapper.TryMap(exception, out var statusCode, out var message))
         {
-            context.Response.StatusCode = StatusCodes.Status403Forbidden;
-            return Task.CompletedTask;
-        }
-
-        if (exception is ValidationException validationException)
-        {
-            context.Response.StatusCode = StatusCodes.Status400BadRequest;
-            return context.Response.WriteAsJsonAsync(new { message = validationException.Message });
+            context.Response.StatusCode = statusCode;
+            return message is null ? Task.CompletedTask : context.Response.WriteAsJsonAsync(new { message });
         }
 
         throw exception!;
