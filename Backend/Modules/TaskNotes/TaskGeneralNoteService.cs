@@ -56,6 +56,12 @@ public class TaskGeneralNoteService(AppDbContext db, ICurrentUserService current
             return null;
         }
 
+        // B-10: Ziyaretçi yalnızca görüntüler; CustomTable ve RoutineWorkLog servisleriyle aynı kural.
+        if (currentUser.IsVisitor)
+        {
+            throw new ForbiddenException();
+        }
+
         await EnsureCanAccessTaskAsync(taskId);
 
         if (string.IsNullOrWhiteSpace(request.Content))

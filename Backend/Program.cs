@@ -25,7 +25,15 @@ var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 builder.Services.AddControllers()
-    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
+    // B-11: varsayılan 400 yanıtı iç sınıf adlarını ve JSON ayrıştırıcı ayrıntılarını (ör. "Backend.Modules.Tasks.
+    // CreateTaskRequest", satır/bayt konumu) istemciye döker. Yalnızca hatalı alan adları ve genel bir mesaj dönülür.
+    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = context =>
+        new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(new
+        {
+            message = "Geçersiz istek.",
+            fields = context.ModelState.Where(entry => entry.Value?.Errors.Count > 0).Select(entry => entry.Key).ToArray(),
+        }));
 builder.Services.AddSwaggerGen();
 
 // "Sqlite" (default, local dev) or "Postgres" (institutional deployment — needs real

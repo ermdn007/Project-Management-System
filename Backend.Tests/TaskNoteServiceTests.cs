@@ -237,6 +237,20 @@ public class TaskNoteServiceTests
         Assert.Null(await f.GeneralNotes.CreateAsync(999, new CreateTaskNoteRequest("x")));
     }
 
+    // B-10 (docs/guvenlik/BULGULAR.md): Ziyaretçi "sadece görüntüler" rolü; tablo ve günlük iş servisleri
+    // bunu uyguluyordu ama genel not oluşturma uygulamıyordu (arayüzde gizlemek yetmez, sunucu denetler).
+    [Fact]
+    public async Task GeneralNote_Create_Visitor_Forbidden_EvenOnPublicTask()
+    {
+        using var f = await new Fixture().InitAsync();
+        f.Env.As(Visitor);
+
+        await Assert.ThrowsAsync<ForbiddenException>(() => f.GeneralNotes.CreateAsync(f.TaskId, new CreateTaskNoteRequest("izinsiz")));
+
+        f.Env.As(Admin);
+        Assert.Empty((await f.GeneralNotes.GetForTaskAsync(f.TaskId))!);
+    }
+
     [Fact]
     public async Task GeneralNote_PrivateTask_OutsiderForbidden_AssigneeCreatorAdminAllowed()
     {

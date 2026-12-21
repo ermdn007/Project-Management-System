@@ -26,13 +26,22 @@ public class FileStorageService
             throw new ValidationException("Dosya boyutu 20MB'ı aşamaz.");
         }
 
-        var storedFileName = $"{Guid.NewGuid()}{Path.GetExtension(file.FileName)}";
+        var storedFileName = $"{Guid.NewGuid()}{SafeExtension(file.FileName)}";
         var path = Path.Combine(_uploadsDirectory, storedFileName);
 
         await using var stream = new FileStream(path, FileMode.Create);
         await file.CopyToAsync(stream);
 
         return (storedFileName, file.Length);
+    }
+
+    // B-12: uzantı istemciden gelir; çok uzun ya da garip karakterli olursa geçersiz dosya adı üretip 500
+    // fırlatıyordu. Yalnızca kısa, harf/rakam uzantı korunur; aksi halde dosya uzantısız saklanır
+    // (indirirken kullanılan ad ve tür veritabanında ayrıca tutulur, diskteki ad yalnızca GUID'dir).
+    private static string SafeExtension(string fileName)
+    {
+        var extension = Path.GetExtension(fileName);
+        return extension.Length is > 1 and <= 11 && extension.Skip(1).All(char.IsAsciiLetterOrDigit) ? extension : string.Empty;
     }
 
     public string GetPhysicalPath(string storedFileName) => Path.Combine(_uploadsDirectory, storedFileName);

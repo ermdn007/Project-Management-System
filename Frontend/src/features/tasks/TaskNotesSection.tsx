@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import ConfirmDialog from '../../components/ConfirmDialog'
+import { useAuth } from '../../context/AuthContext'
 import { useDateFormat } from '../../context/DateFormatContext'
 import NoteAttachments from './NoteAttachments'
 import * as taskNotesApi from './taskNotesApi'
@@ -14,6 +15,7 @@ interface Props {
 
 export default function TaskNotesSection({ taskId, userId, taskResolved, isAdmin }: Props) {
   const { timeFormat } = useDateFormat()
+  const { role } = useAuth()
   const [notes, setNotes] = useState<TaskNote[]>([])
   const [loading, setLoading] = useState(true)
   const [expanded, setExpanded] = useState(false)
@@ -255,7 +257,8 @@ export default function TaskNotesSection({ taskId, userId, taskResolved, isAdmin
                 </button>
               </div>
             </form>
-          ) : (
+          ) : role === 'Ziyaretci' ? null : (
+            // Ziyaretçi yalnızca görüntüler; sunucu da not oluşturmayı reddeder (B-10).
             <button
               type="button"
               onClick={() => setShowAddForm(true)}
