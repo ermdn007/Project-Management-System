@@ -6,21 +6,21 @@ Yeni oturum yalnızca bu dosya + `CLAUDE.md` ile kaldığı yerden devam edebilm
 
 ## Nerede kaldık
 
-- **Kod tarafı bitti:** güvenlik bulguları B-01…B-07 ve B-09…B-12 düzeltildi; B-08 dahil **tüm bulgular kapandı** (`xlsx` kaldırıldı, `npm audit` 0). Backend testleri **247/247**, `npm run build` hatasız. Git temiz, **push edilmedi**; son commit `0765df5` (+ belge güncellemesi). Uzak depo: github.com/ermdn007/Project-Management-System.
+- **Kod tarafı bitti:** güvenlik bulguları **B-01…B-14 hepsi kapandı** (`xlsx` kaldırıldı, `npm audit` 0; B-13 / B-14 ZAP taramasından çıktı). Backend testleri **255/255**, Frontend Vitest **14/14**, `npm run build` hatasız. **ZAP aktif taraması yapıldı** (48 bin istek, 3 düşük / bilgi uyarısı; `docs/guvenlik/OLCUMLER.md`). Git temiz, **push edilmedi** (Dependabot yapılandırması `.github/dependabot.yml` push edilince etkin olur). Uzak depo: github.com/ermdn007/Project-Management-System.
 - **Gerçek veritabanı** (`Backend/projetakip.db`): B-04 migration'ı uygulandı (önce özdeş yedek `Backend/backups/B04-migration-oncesi_2026-12-21.db`), uygulama açılışı doğrulandı. Bundan sonraki her migration'dan önce yine yedek al (yedek betiği 30 günden eski yedekleri siler; elle kopyala).
 - **Bulgu kaydı:** `docs/guvenlik/BULGULAR.md` (her bulgu: ne, kanıt, önce/sonra, sınır). Kanıt betikleri ve çıktıları `docs/guvenlik/kanit/` (`probe1…9`, `bench_*`). **Güvenlik mekanizmaları rehberi:** `docs/guvenlik/MEKANIZMALAR.md` (auth, yetki, dosya, token, başlıklara dokunmadan önce oku).
 - Özellik tarafı büyük ölçüde hazır (görevler, özel tablo, günlük iş kaydı, notlar + ekler, etiketler, raporlar, aktivite günlüğü, çöp kutusu, bildirimler, takvim, roller, Excel aktarımı, görev bazlı yetki, tema / ayar / gizlilik sayfaları).
 
 ## Sıradaki ilk adım
 
-**Risk tablosu yazıldı** (`docs/guvenlik/RISK_TABLOSU.md`); puanlar benim yargım, geliştiriciyle gözden geçirilecek. `BULGULAR.md`'nin "Henüz denenmedi" bölümü eski (XSS, yatay yetki, hata sızması sonradan denendi); rapordan önce temizlenmeli.
+**Risk tablosu yazıldı** (`docs/guvenlik/RISK_TABLOSU.md`); puanlar benim yargım, geliştiriciyle gözden geçirilecek (B-13 / B-14 dahil, toplam 139 → 51).
 
 Sonra: **rapor** (İngilizce PDF; ders gereksinimi `docs/guvenlik/PLAN.md`: kapak, giriş, problem, hedefler, literatür **en az 5 akademik kaynak** (kaynakları geliştirici doğrular, uydurma kaynak yazılmaz), metodoloji, sistem tanımı, tehdit / zafiyet analizi, risk tablosu, uygulama / önce-sonra, sonuçlar, öneriler, sınırlar, kaynakça) → **sunum** (7-10 dk, Week 13/14) → **İngilizce dil seçeneği** (react-i18next önerildi, kütüphane eklemeden önce geliştiriciye sorulur; kapsam: ≈43 dosya, ≥400 Türkçe metin, 15 `tr-TR` tarih yeri, backend hata mesajları; aktivite günlüğü metinleri veritabanında Türkçe saklı, bilinçli sınır).
 
 ## Geliştiriciye sorulacak / açık
 
 - **Ziyaretçi herkese açık görevde rapor oluşturabilsin mi?** (şimdilik oluşturabiliyor; ders önceliği nedeniyle açık not, `docs/KARARLAR.md`).
-- **ZAP** kurulsun mu? (isteğe bağlı otomatik tarama; Java var, Docker yok; denenmedi.) **Denenmeyen:** büyük / bozuk Excel dosyası, yük / DoS.
+- **Denenmeyen / sınır:** ZAP yalnız Admin jetonuyla koşuldu; gerçek bozuk / kötü amaçlı Excel dosyası, yük / DoS denenmedi. ZAP'ın saklanan 3 uyarısı "kabul edildi" (gerekçe `OLCUMLER.md`); durum adına karakter kısıtı eklenip eklenmeyeceği geliştirici kararı (savunma derinliği, zorunlu değil).
 - Ek türü izin listesi (png, jpg, gif, webp, mp4, webm, pdf, Office, zip, txt, csv) benim önerimdi; değiştirilebilir (`Backend/Common/FileTypePolicy.cs` + `Frontend/src/lib/attachmentFiles.ts`).
 
 ## Nasıl çalıştırılır / doğrulanır

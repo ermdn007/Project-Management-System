@@ -20,15 +20,17 @@ Her bulgunun düzeltmeden **önceki** ve **sonraki** (kalan) riski. Bulgu ayrın
 | B-05 | Token URL sorgusunda kabul ediliyor | Güvensiz oturum yönetimi | 3×4 | 12 Yüksek | Düzeltildi | 1×4 | 4 Düşük | Token hâlâ `localStorage`'da: arayüzde XSS çıkarsa okunur (şu an XSS bulunamadı) |
 | B-06 | Güvenlik başlıkları yok | Yanlış yapılandırma | 3×3 | 9 Orta | Düzeltildi (yalnız API) | 2×3 | 6 Orta | React arayüzünde CSP yok (barındırma kararı bekliyor); HSTS labda gözlenemedi |
 | B-07 | Dosya yüklemede tür denetimi yok | Güvensiz dosya yükleme | 3×4 | 12 Yüksek | Düzeltildi | 2×3 | 6 Orta | Yalnız ilk bayt denetimi; zip içi ve derin içerik / virüs taraması yok; eski ekler olduğu gibi |
-| B-08 | Zafiyetli bağımlılıklar | Bilinen zafiyetli bileşen | 3×4 | 12 Yüksek | Düzeltildi | 1×3 | 3 Düşük | `npm audit` 0 / NuGet temiz; `xlsx` kaldırıldı (yerine `read-excel-file` + `write-excel-file`). Yeni kütüphanelerin ileride açığı çıkabilir (`npm audit` düzenli koşulmalı); eski `.xls` içe aktarılamaz |
+| B-08 | Zafiyetli bağımlılıklar | Bilinen zafiyetli bileşen | 3×4 | 12 Yüksek | Düzeltildi | 1×3 | 3 Düşük | `npm audit` 0 / NuGet temiz; `xlsx` kaldırıldı (yerine `read-excel-file` + `write-excel-file`). Yeni kütüphanelerin ileride açığı çıkabilir: Dependabot yapılandırıldı ama **push edilene dek etkisiz**; eski `.xls` içe aktarılamaz. İçe aktarmada sunucu boyut sınırı var (5.000 satır / 100 kolon / 2.000 karakter) |
 | B-09 | Parola değiştirme akışı yok | Zayıf parola yönetimi | 3×3 | 9 Orta | Düzeltildi | 1×3 | 3 Düşük | — |
 | B-10 | Ziyaretçi herkese açık görevde not yazabiliyor | Bozuk erişim denetimi | 3×2 | 6 Orta | Düzeltildi | 1×2 | 2 Düşük | **Açık karar:** Ziyaretçi rapor oluşturabiliyor (`POST /tasks/{id}/reports`); salt-okur sayılırsa kapatılır |
 | B-11 | 400 yanıtı iç sınıf adı sızdırıyor | Bilgi sızması | 3×1 | 3 Düşük | Düzeltildi | 1×1 | 1 Düşük | — |
 | B-12 | Uzun uzantı 500 hatası veriyor | Girdi doğrulama | 3×2 | 6 Orta | Düzeltildi | 1×2 | 2 Düşük | — |
+| B-13 | Eşzamanlı güncelleme + silme 500 veriyor (ZAP) | Hata yönetimi | 3×1 | 3 Düşük | Düzeltildi | 1×1 | 1 Düşük | Yalnız bu istisna türü eşlendi |
+| B-14 | `swagger.json` güvenlik başlıksız (ZAP) | Yanlış yapılandırma | 2×1 | 2 Düşük | Düzeltildi | 1×1 | 1 Düşük | Swagger yalnız geliştirmede açık |
 
 ## Toplam etki (puan toplamı; yalnız göstergedir)
 
-Önce: 25+12+16+12+12+9+12+12+9+6+3+6 = **134**. Sonra: 5+3+8+6+4+6+6+3+3+2+1+2 = **49**. Yaklaşık %63 azalma. Bu, benim puanlarımın toplamıdır; olasılık / etki tahminleri değiştikçe oynar, ölçülmüş bir risk azalması değildir. Ölçülmüş olanlar: önce/sonra probları (`kanit/probe*`) ve B-04 gecikme ölçümü (`BULGULAR.md`).
+Önce: 25+12+16+12+12+9+12+12+9+6+3+6+3+2 = **139**. Sonra: 5+3+8+6+4+6+6+3+3+2+1+2+1+1 = **51**. Yaklaşık %63 azalma. (B-13 ve B-14 ZAP taramasında, diğer düzeltmelerden sonra çıktı; "önce" puanları o andaki durum içindir.) Bu, benim puanlarımın toplamıdır; olasılık / etki tahminleri değiştikçe oynar, ölçülmüş bir risk azalması değildir. Ölçülmüş olanlar: önce/sonra probları (`kanit/probe*`) ve B-04 gecikme ölçümü (`BULGULAR.md`).
 
 ## Savunmanın tuttuğu yerler (test edildi, bulgu çıkmadı)
 
@@ -42,4 +44,4 @@ Puanlanmaz; raporda "çalışan kontroller" olarak geçer. Kanıt: `BULGULAR.md`
 
 ## Denenmedi (raporda açıkça "sınır" olarak yazılır)
 
-Büyük / bozuk / kötü amaçlı Excel dosyasıyla zorlama (yalnız formül gibi görünen bir metin denendi, düz metin geldi), ZAP otomatik taraması, gerçek yük / DoS, arayüzde CSP, HSTS'in gerçek HTTPS'te gözlemi, BCrypt maliyet ayarının incelenmesi.
+Gerçek bozuk / kötü amaçlı Excel dosyasıyla zorlama (yalnız formül gibi görünen bir metin denendi, düz metin geldi), ZAP'ın farklı rollerle taraması (yalnız Admin jetonuyla koşuldu; ZAP sonucu: `OLCUMLER.md`), gerçek yük / DoS, arayüzde CSP, HSTS'in gerçek HTTPS'te gözlemi, BCrypt maliyet ayarının incelenmesi.

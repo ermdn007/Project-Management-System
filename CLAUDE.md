@@ -25,8 +25,10 @@ Ankara Sanayi Odası için görev / proje takip sistemi (öğrenme projesi olara
 | Backend çalıştır | `cd Backend && dotnet run` (http://localhost:5132, https 7207) |
 | Frontend çalıştır | `cd Frontend && npm run dev` (http://localhost:5173) |
 | Sunucuları kapat | `Get-NetTCPConnection -LocalPort 5173,5132,7207 -State Listen \| % { Stop-Process -Id $_.OwningProcess -Force }` (PowerShell) |
-| Backend testleri | `cd Backend.Tests && dotnet test` (78 test; son koşu geçti). **Önce çalışan backend'i kapat** (`Backend.dll` kilitli kalır, derleme düşer) |
+| Backend testleri | `cd Backend.Tests && dotnet test` (255 test; son koşu geçti). **Önce çalışan backend'i kapat** (`Backend.dll` kilitli kalır, derleme düşer) |
 | Frontend derleme + tip | `cd Frontend && npm run build` |
+| Frontend testleri | `cd Frontend && npm test` (Vitest, 14 test; yalnız `src/lib/spreadsheetFiles.ts` kapsanıyor) |
+| ZAP taraması (yalnız izole lab) | `sh docs/guvenlik/kanit/lab_kur.sh` sonra `sh docs/guvenlik/kanit/zap_calistir.sh` (ZAP `C:\Users\erdem\zap-tools\`; bkz. `docs/guvenlik/OLCUMLER.md`) |
 | Frontend lint | `cd Frontend && npm run lint` (oxlint) |
 | Yedek | `Backend/scripts/backup-database.ps1` |
 | Migration | `cd Backend && dotnet ef migrations add <Ad>` |
@@ -58,7 +60,7 @@ Karar / bulgu / ölçüm **çıktığı mesajda** evine yazılır. **Dosya yaln�
 | Ders gereksinimi, rubrik, rapor iskeleti | `docs/guvenlik/PLAN.md` | var |
 | Zafiyet / bulgu kaydı (B-01…: ne, nerede, risk, durum) | `docs/guvenlik/BULGULAR.md` | ilk bulguyla açılır |
 | Risk tablosu (olasılık × etki) | `docs/guvenlik/RISK_TABLOSU.md` | bulgular oturunca |
-| Önce/sonra ölçümü, ZAP / test özeti (tarih + commit; tekrarda üzerine yaz) | `docs/guvenlik/OLCUMLER.md` | ilk ölçümle açılır |
+| Önce/sonra ölçümü, ZAP / test özeti (tarih + commit; tekrarda üzerine yaz) | `docs/guvenlik/OLCUMLER.md` | var |
 | Okunan kaynak / makale (doğrulandı mı) | `docs/guvenlik/KAYNAKLAR.md` | ilk kaynakla açılır |
 | Ham çıktı, ekran görüntüsü (rapora girecek kanıt) | `docs/guvenlik/kanit/` | ilk kanıtla açılır |
 | Güvenlik mekanizmaları: ne var, nerede, neye dokunulmaz (kod yazmadan / değiştirmeden önce oku) | `docs/guvenlik/MEKANIZMALAR.md` | var |
