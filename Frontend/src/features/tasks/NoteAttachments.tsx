@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { FileText, Paperclip } from 'lucide-react'
 import { fetchFileBlob } from '../../lib/api'
+import { ATTACHMENT_ACCEPT, validateAttachmentFiles } from '../../lib/attachmentFiles'
 import { useBlobUrl } from './useBlobUrl'
 import type { Attachment } from './types'
 
@@ -54,13 +55,22 @@ async function downloadAttachment(path: string, fileName: string) {
 export default function NoteAttachments({ attachments, canManage, canUpload, onUpload, onDelete, downloadPath }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState<string | null>(null)
 
   async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = event.target.files
     if (!files || files.length === 0) return
+    const problem = validateAttachmentFiles(files)
+    setUploadError(problem)
+    if (problem) {
+      event.target.value = ''
+      return
+    }
     setUploading(true)
     try {
       await onUpload(files)
+    } catch {
+      setUploadError('Dosya yüklenemedi (tür veya boyut sunucu tarafından reddedildi).')
     } finally {
       setUploading(false)
       event.target.value = ''
@@ -115,7 +125,8 @@ export default function NoteAttachments({ attachments, canManage, canUpload, onU
 
       {canUpload && (
         <>
-          <input ref={fileInputRef} type="file" multiple className="hidden" onChange={handleFileChange} />
+          <input ref={fileInputRef} type="file" multiple accept={ATTACHMENT_ACCEPT} className="hidden" onChange={handleFileChange} />
+          {uploadError && <p className="text-xs text-red-600 dark:text-red-400">{uploadError}</p>}
           <button
             type="button"
             disabled={uploading}

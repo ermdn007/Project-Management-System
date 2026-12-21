@@ -110,9 +110,24 @@ public sealed class TempUploads : IDisposable
 
     public static IFormFile File(string name = "a.txt", int bytes = 10)
     {
-        var stream = new MemoryStream(new byte[bytes]);
-        return new FormFile(stream, 0, bytes, "files", name) { Headers = new HeaderDictionary(), ContentType = "text/plain" };
+        // İçerik uzantıyla uyumlu başlık taşır (B-07: dosya türü ve içerik denetlenir); gerisi 'x'.
+        var content = new byte[bytes];
+        Array.Fill(content, (byte)'x');
+        var header = Path.GetExtension(name).ToLowerInvariant() switch
+        {
+            ".pdf" => "%PDF-1.4"u8.ToArray(),
+            ".png" => new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A },
+            ".jpg" or ".jpeg" => new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 },
+            ".zip" or ".docx" or ".xlsx" or ".pptx" => new byte[] { 0x50, 0x4B, 0x03, 0x04 },
+            _ => Array.Empty<byte>(),
+        };
+        header.AsSpan(0, Math.Min(header.Length, bytes)).CopyTo(content);
+        return new FormFile(new MemoryStream(content), 0, bytes, "files", name) { Headers = new HeaderDictionary(), ContentType = "application/octet-stream" };
     }
+
+    // İçeriği elle verilen dosya (sahte uzantı / içerik uyuşmazlığı testleri için).
+    public static IFormFile FileWithContent(string name, byte[] content) =>
+        new FormFile(new MemoryStream(content), 0, content.Length, "files", name) { Headers = new HeaderDictionary(), ContentType = "image/png" };
 
     // Claims a length without allocating it: SaveAsync rejects on Length before reading the stream.
     public static IFormFile FakeLength(string name, long length) =>

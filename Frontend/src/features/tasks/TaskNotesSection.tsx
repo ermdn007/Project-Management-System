@@ -1,3 +1,4 @@
+import { ATTACHMENT_ACCEPT, validateAttachmentFiles } from '../../lib/attachmentFiles'
 import { useEffect, useState, type FormEvent } from 'react'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { useAuth } from '../../context/AuthContext'
@@ -22,6 +23,7 @@ export default function TaskNotesSection({ taskId, userId, taskResolved, isAdmin
   const [showAddForm, setShowAddForm] = useState(false)
   const [newContent, setNewContent] = useState('')
   const [newFiles, setNewFiles] = useState<FileList | null>(null)
+  const [fileError, setFileError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [editDraft, setEditDraft] = useState('')
@@ -232,9 +234,16 @@ export default function TaskNotesSection({ taskId, userId, taskResolved, isAdmin
                 <input
                   type="file"
                   multiple
-                  onChange={(e) => setNewFiles(e.target.files)}
+                  accept={ATTACHMENT_ACCEPT}
+                  onChange={(e) => {
+                    const problem = validateAttachmentFiles(e.target.files)
+                    setFileError(problem)
+                    setNewFiles(problem ? null : e.target.files)
+                    if (problem) e.target.value = ''
+                  }}
                   className="text-xs text-gray-600 file:mr-2 file:rounded-md file:border file:border-gray-300 file:bg-white file:px-2 file:py-1 file:text-xs file:font-medium file:text-gray-700 hover:file:bg-gray-100 dark:text-gray-400 dark:file:border-gray-700 dark:file:bg-gray-800 dark:file:text-gray-300"
                 />
+                {fileError && <p className="text-xs text-red-600 dark:text-red-400">{fileError}</p>}
               </div>
               <div className="flex items-center gap-2">
                 <button

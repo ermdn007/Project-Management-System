@@ -166,7 +166,7 @@ public class TaskGeneralNoteService(AppDbContext db, ICurrentUserService current
                 TaskGeneralNoteId = noteId,
                 FileName = file.FileName,
                 StoredFileName = storedFileName,
-                ContentType = file.ContentType,
+                ContentType = FileTypePolicy.ContentTypeFor(file.FileName)!, // B-07: içerik türünü istemci değil sunucu belirler
                 SizeBytes = sizeBytes,
                 UploadedByUserId = currentUser.UserId,
                 UploadedBy = uploadedBy,

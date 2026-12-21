@@ -1,3 +1,4 @@
+import { ATTACHMENT_ACCEPT, validateAttachmentFiles } from '../../lib/attachmentFiles'
 import { useEffect, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import ConfirmDialog from '../../components/ConfirmDialog'
@@ -251,6 +252,7 @@ function LogNotes({
   const [showAddForm, setShowAddForm] = useState(false)
   const [newContent, setNewContent] = useState('')
   const [newFiles, setNewFiles] = useState<FileList | null>(null)
+  const [fileError, setFileError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [editDraft, setEditDraft] = useState('')
@@ -423,9 +425,16 @@ function LogNotes({
           <input
             type="file"
             multiple
-            onChange={(e) => setNewFiles(e.target.files)}
+            accept={ATTACHMENT_ACCEPT}
+            onChange={(e) => {
+              const problem = validateAttachmentFiles(e.target.files)
+              setFileError(problem)
+              setNewFiles(problem ? null : e.target.files)
+              if (problem) e.target.value = ''
+            }}
             className="w-full text-[11px] text-gray-600 file:mr-2 file:rounded-md file:border file:border-gray-300 file:bg-white file:px-1.5 file:py-0.5 file:text-[11px] file:font-medium file:text-gray-700 hover:file:bg-gray-100 dark:text-gray-400 dark:file:border-gray-700 dark:file:bg-gray-800 dark:file:text-gray-300"
           />
+          {fileError && <p className="text-xs text-red-600 dark:text-red-400">{fileError}</p>}
           <div className="flex items-center gap-2">
             <button
               type="submit"
@@ -478,6 +487,7 @@ export default function RoutineWorkLogSection({
   const [newNote, setNewNote] = useState('')
   const [newDescription, setNewDescription] = useState('')
   const [newFiles, setNewFiles] = useState<FileList | null>(null)
+  const [fileError, setFileError] = useState<string | null>(null)
   const [extraAssigneeIds, setExtraAssigneeIds] = useState<number[]>([])
   const [submitting, setSubmitting] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
@@ -888,9 +898,16 @@ export default function RoutineWorkLogSection({
                   <input
                     type="file"
                     multiple
-                    onChange={(e) => setNewFiles(e.target.files)}
+                    accept={ATTACHMENT_ACCEPT}
+                    onChange={(e) => {
+                      const problem = validateAttachmentFiles(e.target.files)
+                      setFileError(problem)
+                      setNewFiles(problem ? null : e.target.files)
+                      if (problem) e.target.value = ''
+                    }}
                     className="text-xs text-gray-600 file:mr-2 file:rounded-md file:border file:border-gray-300 file:bg-white file:px-2 file:py-1 file:text-xs file:font-medium file:text-gray-700 hover:file:bg-gray-100 dark:text-gray-400 dark:file:border-gray-700 dark:file:bg-gray-800 dark:file:text-gray-300"
                   />
+                  {fileError && <p className="text-xs text-red-600 dark:text-red-400">{fileError}</p>}
                 </div>
 
                 <div className="flex flex-wrap items-end gap-2">
