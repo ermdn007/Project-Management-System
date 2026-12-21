@@ -403,6 +403,7 @@ For deployment beyond a course project (not implemented here):
 - One application, one reviewer, one laboratory configuration; the review is not an independent audit.
 - The ZAP scan used the administrator's token only, covered the 96 addresses and example values derived from the API description, and lasted about 11 s; deep workflows (attachment content, spreadsheet import) were out of its scope. Automated black-box scanners are known to struggle with complex applications [3].
 - Not tested: load and denial of service; malformed or malicious spreadsheet files beyond a formula-looking text value; deep attachment inspection and malware scanning; HSTS over real HTTPS; cracking the stored BCrypt hashes beyond the demonstration; distributed login attacks.
+- Not assessed: whether logging and monitoring are adequate beyond the existence of the activity log; server-side request forgery; the cross-origin (CORS) configuration; cross-site request forgery (authentication uses a header token rather than a cookie, but this was not tested); and software supply-chain risks beyond the package audits. The review is therefore broad for a course project but not exhaustive.
 - The risk scores are the author's judgement and could reasonably differ; the "sum of scores" is only a summary.
 - The per-request latency cost of the token check is an indication, not a benchmark.
 - Several findings are verified by reproduction but "after" states for some items rely on a single laboratory run.

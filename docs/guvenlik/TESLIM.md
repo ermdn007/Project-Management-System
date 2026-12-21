@@ -13,6 +13,7 @@ Doğrulandı (21 Aralık 2026, `git ls-files` + `git grep`): izlenen dosyalarda 
 | `Backend/`, `Backend.Tests/`, `Frontend/` (kaynak) | "Code" |
 | `docs/guvenlik/kanit/` (probe / bench / lab / ZAP betikleri, çıktılar, ZAP raporu) | "Scripts, configuration" + önce/sonra kanıtı |
 | `.github/dependabot.yml`, `Backend/Dockerfile`, `Backend/appsettings*.json` | "Configuration" |
+| `Diagrams/` (rapordaki mimari ve risk şekilleri, SVG; hocanın "diyagramlar" isteği) | "Network diagrams" |
 | `README.md` (şablon: `docs/guvenlik/teslim/PAKET_README.md`, İngilizce) | hocanın paketi nasıl doğrulayacağı |
 | `Report.pdf` (`--report` ile) | teslim edilecek rapor |
 

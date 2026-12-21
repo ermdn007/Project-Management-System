@@ -94,6 +94,12 @@ def main():
                 kept.append(line)
         gi.write_text("\n".join(kept) + "\n", encoding="utf-8")
 
+    # Hocanın istediği "diyagramlar": rapordaki iki şekil (rapor klasörü paket dışı olduğu için ayrıca kopyalanır).
+    diagrams = ROOT / "docs/guvenlik/rapor"
+    for fig in sorted(diagrams.glob("fig_*.svg")):
+        (out / "Diagrams").mkdir(exist_ok=True)
+        shutil.copy2(fig, out / "Diagrams" / fig.name)
+
     if README_TEMPLATE.exists():
         shutil.copy2(README_TEMPLATE, out / "README.md")
     else:

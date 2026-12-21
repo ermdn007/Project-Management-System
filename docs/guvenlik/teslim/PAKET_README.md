@@ -9,6 +9,7 @@ This package accompanies the technical report (`Report.pdf`). It contains the so
 | Path | Content |
 |---|---|
 | `Report.pdf` | The technical report |
+| `Diagrams/` | Architecture / trust-boundary diagram and the risk chart (SVG) used in the report |
 | `Backend/` | ASP.NET Core (net9.0) API, EF Core migrations, security components (`Backend/Common/`) |
 | `Backend.Tests/` | xUnit tests (255 at submission time) |
 | `Frontend/` | React 19 + TypeScript + Vite client; Vitest tests in `Frontend/src/lib/` (14) |
