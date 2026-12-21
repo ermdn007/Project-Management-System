@@ -4,6 +4,8 @@ Geliştiricinin kararları ve nedenleri; yeni karar en üste. Karar alındığı
 
 ## 21 Aralık 2026
 
+- **Token iptali (B-04):** sürüm numarası + her istekte veritabanı denetimi seçildi (kara liste ya da kısa token ömrü + yenileme yerine: ek altyapı gerektirmez). Rol artık veritabanından okunur, rol değişikliği çıkış yaptırmadan anında etki eder. Bedel istek başına bir ek sorgu (+≈0,3 ms, bkz. BULGULAR). Migration üretildi ama **gerçek veritabanına uygulanmadı**: `cd Backend && dotnet ef database update` çalıştırılmadan backend giriş isteklerinde hata verir.
+
 - **Güvenlik düzeltmeleri ana dalda** (ayrı `security-lab` dalı yok; bulgular yeterli).
 - **Kayıt (B-01):** herkese açık kayıt kaldırıldı; hesabı Admin açar ve ilk parolayı kişiye iletir (kurumsal kullanım, e-posta / doğrulama altyapısı gerekmesin). İlk Admin yapılandırmadan. Parola ≥ 10 karakter (en çok 72 bayt: BCrypt sınırı); giriş ucuna IP başına dakikada 10 deneme; hesap kilidi bilerek yok.
 

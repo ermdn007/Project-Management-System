@@ -1,0 +1,7 @@
+# bench SONRA (B-04 düzeltmesinden sonra): çalışma ağacı, GET /api/users/me, izole lab, SQLite
+tur 1: medyan 1.12 ms, p95 1.48 ms
+tur 2: medyan 1.01 ms, p95 1.86 ms
+tur 3: medyan 1.68 ms, p95 2.04 ms
+tur 4: medyan 1.70 ms, p95 2.23 ms
+tur 5: medyan 1.81 ms, p95 2.32 ms
+TOPLAM (1500 istek): ortalama 1.56 ms, medyan 1.65 ms, p95 2.09 ms, p99 2.67 ms

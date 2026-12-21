@@ -1,0 +1,7 @@
+# bench ÖNCE (B-04 düzeltmesinden önce): commit ecfae85, GET /api/users/me, izole lab, SQLite
+tur 1: medyan 0.95 ms, p95 1.32 ms
+tur 2: medyan 0.84 ms, p95 1.11 ms
+tur 3: medyan 1.37 ms, p95 1.78 ms
+tur 4: medyan 1.41 ms, p95 1.73 ms
+tur 5: medyan 1.40 ms, p95 1.94 ms
+TOPLAM (1500 istek): ortalama 1.25 ms, medyan 1.30 ms, p95 1.71 ms, p99 2.15 ms

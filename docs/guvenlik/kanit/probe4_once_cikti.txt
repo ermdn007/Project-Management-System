@@ -1,0 +1,10 @@
+# probe4 Ã–NCE (B-04 dÃ¼zeltmesinden Ã¶nce): commit ecfae85, izole lab
+B-04 TamYetki token creates task (baseline) => 200
+B-04 admin demotes to Ziyaretci => 200
+B-04 OLD token creates task after demotion (200 = yetki sürüyor) => 200
+B-04 pw: /me before change => 200
+B-04 pw: change password => 204
+B-04 pw: OLD token /me after change (200 = eski oturum sürüyor) => 200
+B-04 anon: /me before => 200
+B-04 anon: admin anonymizes => 200
+B-04 anon: OLD token /me after (200 = sürüyor) => 200
