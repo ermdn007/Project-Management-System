@@ -4,6 +4,10 @@ Geliştiricinin kararları ve nedenleri; yeni karar en üste. Karar alındığı
 
 ## 21 Aralık 2026
 
+- **Açık soru (cevap beklemiyor, not):** Ziyaretçi herkese açık görevde rapor oluşturabilsin mi? Şimdilik oluşturabiliyor (B-10 notu). Proje şu an geliştirilmiyor, derslere göre çevriliyor; karar gerekirse sonra.
+- **B-05, B-07, B-08 uygulanmayacak, raporda yalnız anlatılacak** (tespit + risk + çözüm önerisi). Gerekçe: ders teslimi için 10 düzeltilmiş bulgu yeterli, önceliği İngilizce dil seçeneği.
+- **Öncelik sırası (geliştirici, 21 Aralık):** (1) İngilizce dil seçeneği, (2) güvenlik raporu + risk tablosu + sunum.
+
 - **Token iptali (B-04):** sürüm numarası + her istekte veritabanı denetimi seçildi (kara liste ya da kısa token ömrü + yenileme yerine: ek altyapı gerektirmez). Rol artık veritabanından okunur, rol değişikliği çıkış yaptırmadan anında etki eder. Bedel istek başına bir ek sorgu (+≈0,3 ms, bkz. BULGULAR). Migration üretildi ama **gerçek veritabanına uygulanmadı**: `cd Backend && dotnet ef database update` çalıştırılmadan backend giriş isteklerinde hata verir.
 
 - **Güvenlik düzeltmeleri ana dalda** (ayrı `security-lab` dalı yok; bulgular yeterli).

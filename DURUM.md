@@ -39,7 +39,7 @@ Sıradaki:
 0. **B-04 migration'ı gerçek veritabanına uygulandı (21 Aralık):** önce özdeş yedek `Backend/backups/B04-migration-oncesi_2026-12-21.db` (yedek betiği 30 günden eski yedeği sildiği için elle kopyalandı), sonra `dotnet ef database update`; 9 kullanıcının hepsinde `TokenVersion = 0`, uygulama açılışı doğrulandı.
 0b. **B-06 bitti.** Kalan: B-05 (token URL'de), B-07 (dosya türü), B-08 (bağımlılıklar) için kapsam geliştiriciyle konuşulur; rapor için 5-6 ana bulgu yeter (B-01…B-04, B-06, B-09 hazır). Gözlem: görev sayfasında "Göster" düğmesine basınca tarayıcı otomasyonu takılıyor (B-06'dan bağımsız; nedeni araştırılmadı, belki bir iletişim penceresi).
 1. **Kalan denemeler yapıldı** (B-10…B-12, yatay yetki, XSS, hata sızması, dosya adı hileleri; ayrıntı BULGULAR). Denenmedi: Excel içe aktarma içeriği, ZAP (kurulu değil; Java var, Docker yok; kurulum geliştiriciye sorulacak).
-2. **Geliştiriciye sorulacak:** (a) Ziyaretçi herkese açık görevde rapor oluşturabilsin mi (B-10 notu), (b) B-05 / B-07 / B-08 uygulansın mı yoksa raporda yalnız anlatılsın mı. Sonra risk tablosu (`docs/guvenlik/RISK_TABLOSU.md`, olasılık × etki).
+2. **Kararlar (21 Aralık):** B-05 / B-07 / B-08 uygulanmayacak, raporda yalnız anlatılacak; Ziyaretçi-rapor sorusu açık not olarak `docs/KARARLAR.md`'de. **Şimdiki öncelik: İngilizce dil seçeneği**, sonra risk tablosu (`docs/guvenlik/RISK_TABLOSU.md`) + rapor + sunum.
 3. Düzelt, önce/sonra ölç, test ekle; sonra rapor (İngilizce PDF) + sunum; İngilizce dil seçeneği (kütüphane seçimi öncesi sorulur).
 
 Bekleyen (ders işi sonrası): tarih aralığı kontrolü (UI'ye bakıp sorulacak), Postgres/Docker, dağıtım.
