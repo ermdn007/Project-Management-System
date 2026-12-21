@@ -33,10 +33,10 @@ Yeni oturum yalnızca bu dosya + `CLAUDE.md` ile kaldığı yerden devam edebilm
 
 Test yüklemeleri `Backend/Uploads`'a düşer, işten sonra silinir.
 
-**Bitti (21 Aralık):** B-02, B-03, B-01 düzeltildi, test (backend 200/200), build, lab ölçümü ve tarayıcı denemesi tamam; kanıt `docs/guvenlik/kanit/probe2_*`, ayrıntı `docs/guvenlik/BULGULAR.md`. Lab (5174 / 5199) kapatıldı; gerekirse yeniden kurma: `dotnet ef database update --connection <yol>` + ortam değişkenleri (`ConnectionStrings__Default`, `Jwt__Key`, `Bootstrap__AdminEmail/Password`, `Cors__FrontendOrigin`) ile `dotnet run --no-launch-profile`. **Gerçek `projetakip.db` kullanılmaz.**
+**Bitti (21 Aralık):** B-02, B-03, B-01, B-09 düzeltildi, test (backend 200/200), build, lab ölçümü ve tarayıcı denemesi tamam; kanıt `docs/guvenlik/kanit/probe2_*`, ayrıntı `docs/guvenlik/BULGULAR.md`. Lab (5174 / 5199) kapatıldı; gerekirse yeniden kurma: `dotnet ef database update --connection <yol>` + ortam değişkenleri (`ConnectionStrings__Default`, `Jwt__Key`, `Bootstrap__AdminEmail/Password`, `Cors__FrontendOrigin`) ile `dotnet run --no-launch-profile`. **Gerçek `projetakip.db` kullanılmaz.**
 
 Sıradaki:
-0. B-09 (parola değiştirme yok): geliştiriciye sorulacak, eklensin mi (backend `PUT /api/users/me/password` + Profil sayfası).
+0. **Sıradaki: B-04 (token iptali).** Plan: `User.TokenVersion` (migration) + token'a `ver` claim'i; her istekte (`OnTokenValidated`) DB'deki sürümle karşılaştır; parola değişimi, anonimleştirme ve rol değişiminde sürümü artır. Rol artık claim yerine DB'den okunabilir. Önce testler. B-09 bitti (bkz. BULGULAR).
 1. Kalan denemeler (BULGULAR "Henüz denenmedi"): XSS, Excel içe aktarma, yatay yetki, hata sızması; ZAP kurulumu geliştiriciye sorulacak (Java var, Docker yok).
 2. Kalan bulgular (B-04 token iptali, B-05 token URL'de, B-06 başlıklar, B-07 dosya türü, B-08 bağımlılıklar) için sıra / kapsam geliştiriciyle konuşulur; sonra risk tablosu (`docs/guvenlik/RISK_TABLOSU.md`, olasılık × etki).
 3. Düzelt, önce/sonra ölç, test ekle; sonra rapor (İngilizce PDF) + sunum; İngilizce dil seçeneği (kütüphane seçimi öncesi sorulur).

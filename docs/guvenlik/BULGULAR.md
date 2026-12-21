@@ -22,7 +22,8 @@ Puanlama (olasılık × etki) risk tablosu açılınca oraya girer; buradaki "et
 - **B-02:** düzeltildi ve commitlendi (`626f100`); `AccountInputValidator`, 11 yeni test. Lab: 4 geçersiz girdi → 400.
 - **B-03:** `login` ucuna IP başına dakikada 10 deneme (`RateLimit:LoginPerMinute`); lab: 60 yanlış denemede 8 × 401 sonra 52 × 429, doğru parola da sınır doluyken 429. Otomatik test yok (projede entegrasyon testi altyapısı yok), kanıt lab ölçümü. **Sınırı:** aynı IP'yi paylaşan (NAT / vekil) kullanıcılar birbirini etkiler; hesap bazlı kilit bilerek eklenmedi (başkasının hesabını kilitleme riski).
 - **B-01:** herkese açık `/api/auth/register` kaldırıldı (lab: 404); hesabı yalnız Admin açar (`POST /api/users`: Admin dışı 403, token yok 401, Admin rolü verilemez 400, tekrar e-posta 409); ilk Admin `Bootstrap:AdminEmail/AdminPassword` yapılandırmasından, yalnız boş veritabanında. 10 yeni test. Arayüz: kayıt sayfası silindi, Yönetim sayfasına "Kullanıcı ekle" formu eklendi; **tarayıcıda denendi** (lab, 21 Aralık): `/register` girişe yönleniyor, çift e-posta uyarısı, backend doğrulama mesajı (`a@b`), başarılı oluşturma + liste güncellenmesi, yeni hesapla giriş, yönetici olmayanda Yönetim menüsü yok ve `/admin` ana sayfaya dönüyor.
-- Kanıt: `kanit/probe2_duzeltme_sonrasi.py` + `kanit/probe2_cikti.txt`.
+- **B-09:** düzeltildi. `PUT /api/users/me/password` (mevcut parola doğrulanır; yeni parola ≥ 10 karakter ve eskisinden farklı; yanlış mevcut parola 400, `login` hız sınırını paylaşır) + Profil sayfasında "Parolayı Değiştir" kartı. 7 yeni test (207 toplam), lab probu (`probe3_*`) ve tarayıcı: başarı, yanlış mevcut parola ve 429 mesajları göründü. **Açık kalan:** parola değişince eski token'lar geçerli kalır (B-04).
+- Kanıt: `kanit/probe2_duzeltme_sonrasi.py` + `kanit/probe2_cikti.txt`; `kanit/probe3_parola_degistirme.py` + `kanit/probe3_cikti.txt`.
 
 ## Çürütülenler (iyi haber, raporda "savunma çalışıyor" olarak kullanılır)
 

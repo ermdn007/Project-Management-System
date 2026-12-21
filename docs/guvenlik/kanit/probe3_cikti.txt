@@ -1,0 +1,8 @@
+# probe3 çıktısı: 21 Aralık 2026, izole lab
+B-09 no token => 401
+B-09 wrong current => 400
+B-09 weak new => 400
+B-09 same as current => 400
+B-09 correct => 204
+B-09 old password login => 401
+B-09 new password login => 200
