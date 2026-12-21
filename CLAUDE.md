@@ -34,7 +34,7 @@ başka kurumlara satış ihtimali). Kurum adı / markası koda gömülmez, confi
 
 ## İş bitti mi (doğrulama yolu)
 
-- Backend değişti → `dotnet test` geçer; yeni davranış için test eklenir (şu an yalnız Auth ve Users'ın bir kısmı test kapsamında; Tasks, CustomTable, RoutineWorkLog, Reports test edilmedi).
+- Backend değişti → `dotnet test` geçer; yeni davranış için test eklenir (test kapsamı: Auth, Users'ın bir kısmı, Tasks; CustomTable, RoutineWorkLog, Reports, TaskNotes, Tags, Trash test edilmedi).
 - Frontend değişti → `npm run build` hatasız; arayüz değişikliği tarayıcıda gerçekten denenir (sadece derleme "çalışıyor" demek değil).
 - Şema değişti → migration üretildi ve uygulama açılışta hata vermiyor.
 

@@ -5,9 +5,9 @@ Yeni oturum yalnızca bu dosya + `CLAUDE.md` ile kaldığı yerden devam edebilm
 ## Nerede kaldık
 
 - Özellik tarafı büyük ölçüde hazır: görevler, özelleştirilebilir tablo, günlük iş kaydı, görev/genel notlar + dosya ekleri, etiketler, raporlar, aktivite günlüğü, çöp kutusu, bildirimler, takvim, rol/geçici rol, Excel içe/dışa aktarım, görev bazlı yetki, tema/ayarlar/gizlilik sayfası.
-- Son commit: `8d32fb6` (dosya ekleri, Excel, görev yetkileri). Git temiz. Uzak depo: github.com/ermdn007/Project-Management-System.
+- Son commit: `c8f208e` (Tasks testleri + boş başlık kontrolü). Git temiz, push edilmedi. Uzak depo: github.com/ermdn007/Project-Management-System.
 - Backend testleri 78/78 geçiyor.
-- Bu oturumda proje düzeni kuruldu (`CLAUDE.md`, `DURUM.md`) ve Tasks testleri eklendi (63 yeni test). Hepsi commit edilmedi, onay bekliyor.
+- Bu oturumda proje düzeni kuruldu (`CLAUDE.md`, `DURUM.md`) ve Tasks testleri eklendi (63 yeni test). Commit izni kalıcı verildi; push yalnız istenince.
 
 ## Canlıya hazırlık (hafızadaki sıra) ve gerçek durum
 
