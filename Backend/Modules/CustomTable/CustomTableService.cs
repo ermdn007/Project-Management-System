@@ -694,6 +694,7 @@ public class CustomTableService(AppDbContext db, ICurrentUserService currentUser
         }
 
         await EnsureCanEditTaskAsync(taskId);
+        EnsureWithinLimits(request);
 
         var taskTitle = await GetTaskTitleAsync(taskId);
         activityLog.Log(currentUser.UserId, $"\"{taskTitle}\" tablosunu önceki bir haline geri aldı (undo).", ActivityCategory.Edit, taskId);
@@ -711,6 +712,7 @@ public class CustomTableService(AppDbContext db, ICurrentUserService currentUser
         }
 
         await EnsureCanEditTaskAsync(taskId);
+        EnsureWithinLimits(request);
 
         var taskTitle = await GetTaskTitleAsync(taskId);
         var fileSuffix = string.IsNullOrWhiteSpace(fileName) ? "" : $" (\"{fileName}\")";
@@ -744,12 +746,39 @@ public class CustomTableService(AppDbContext db, ICurrentUserService currentUser
         }
 
         await EnsureCanEditTaskAsync(row.TaskItemId);
+        EnsureWithinLimits(request);
 
         var taskTitle = await GetTaskTitleAsync(row.TaskItemId);
         activityLog.Log(currentUser.UserId, $"\"{taskTitle}\" tablosundaki alt tabloyu önceki bir haline geri aldı (undo).", ActivityCategory.Edit, row.TaskItemId);
 
         await RestoreInternalAsync(row.TaskItemId, rowId, request);
         return await GetSubTableAsync(rowId);
+    }
+
+    // Size caps for whole-table replacement (Excel import, undo). The client checks too, but only
+    // this check protects the server: the request body is otherwise capped only by Kestrel (~30 MB).
+    public const int MaxRestoreRows = 5_000;
+    public const int MaxRestoreColumns = 100;
+    public const int MaxRestoreTextLength = 2_000;
+
+    private static void EnsureWithinLimits(RestoreTableRequest request)
+    {
+        if (request.Columns.Count > MaxRestoreColumns)
+        {
+            throw new ValidationException($"Tabloda en fazla {MaxRestoreColumns} kolon olabilir.");
+        }
+
+        if (request.Rows.Count > MaxRestoreRows)
+        {
+            throw new ValidationException($"Tabloda en fazla {MaxRestoreRows} satır olabilir.");
+        }
+
+        var tooLongName = request.Columns.Any(c => (c.Name?.Length ?? 0) > MaxRestoreTextLength);
+        var tooLongCell = request.Rows.Any(r => r.Cells.Any(cell => (cell.Value?.Length ?? 0) > MaxRestoreTextLength));
+        if (tooLongName || tooLongCell)
+        {
+            throw new ValidationException($"Hücre ve kolon adları en fazla {MaxRestoreTextLength} karakter olabilir.");
+        }
     }
 
     private async Task RestoreInternalAsync(int taskId, int? parentRowId, RestoreTableRequest request)

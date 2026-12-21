@@ -448,4 +448,76 @@ public class CustomTableServiceTests
         var result = await table.ImportAsync(task.Id, request.FileName, new RestoreTableRequest(request.Columns, request.Rows));
         Assert.Equal("v", result!.Rows.Single().Cells[result.Columns.Single().Id].Value);
     }
+
+    // ---------- Import size limits ----------
+
+    private static RestoreTableRequest Grid(int columns, int rows, string cellValue = "v") =>
+        new(
+            Enumerable.Range(0, columns).Select(i => new RestoreColumnDto($"K{i}", null)).ToList(),
+            Enumerable.Range(0, rows)
+                .Select(_ => new RestoreRowDto(null, Enumerable.Range(0, columns).Select(_ => new RestoreCellDto(cellValue, null, null)).ToList(), null))
+                .ToList());
+
+    [Fact]
+    public async Task Import_AtTheLimits_Succeeds()
+    {
+        using var env = new TasksTestEnv();
+        var task = await ModuleSeed.TaskAsync(env, creatorId: WorkerA);
+        var table = ModuleSeed.Table(env);
+        env.As(Admin);
+
+        var result = await table.ImportAsync(task.Id, "sinir.xlsx", Grid(CustomTableService.MaxRestoreColumns, 3, new string('x', CustomTableService.MaxRestoreTextLength)));
+        Assert.Equal(CustomTableService.MaxRestoreColumns, result!.Columns.Count);
+    }
+
+    [Fact]
+    public async Task Import_TooManyRows_IsRejectedAndTableIsUnchanged()
+    {
+        using var env = new TasksTestEnv();
+        var task = await ModuleSeed.TaskAsync(env, creatorId: WorkerA);
+        var table = ModuleSeed.Table(env);
+        env.As(Admin);
+        await table.ImportAsync(task.Id, "ilk.xlsx", Grid(1, 1));
+
+        await Assert.ThrowsAsync<ValidationException>(() => table.ImportAsync(task.Id, "buyuk.xlsx", Grid(1, CustomTableService.MaxRestoreRows + 1)));
+
+        var current = await table.GetForTaskAsync(task.Id);
+        Assert.Single(current!.Rows);
+    }
+
+    [Fact]
+    public async Task Import_TooManyColumns_IsRejected()
+    {
+        using var env = new TasksTestEnv();
+        var task = await ModuleSeed.TaskAsync(env, creatorId: WorkerA);
+        var table = ModuleSeed.Table(env);
+        env.As(Admin);
+
+        await Assert.ThrowsAsync<ValidationException>(() => table.ImportAsync(task.Id, "genis.xlsx", Grid(CustomTableService.MaxRestoreColumns + 1, 1)));
+    }
+
+    [Fact]
+    public async Task Import_TooLongCellOrColumnName_IsRejected()
+    {
+        using var env = new TasksTestEnv();
+        var task = await ModuleSeed.TaskAsync(env, creatorId: WorkerA);
+        var table = ModuleSeed.Table(env);
+        env.As(Admin);
+        var tooLong = new string('x', CustomTableService.MaxRestoreTextLength + 1);
+
+        await Assert.ThrowsAsync<ValidationException>(() => table.ImportAsync(task.Id, "uzun.xlsx", Grid(1, 1, tooLong)));
+        var longName = new RestoreTableRequest([new RestoreColumnDto(tooLong, null)], []);
+        await Assert.ThrowsAsync<ValidationException>(() => table.ImportAsync(task.Id, "uzun.xlsx", longName));
+    }
+
+    [Fact]
+    public async Task Restore_UndoAlsoHonoursTheLimits()
+    {
+        using var env = new TasksTestEnv();
+        var task = await ModuleSeed.TaskAsync(env, creatorId: WorkerA);
+        var table = ModuleSeed.Table(env);
+        env.As(Admin);
+
+        await Assert.ThrowsAsync<ValidationException>(() => table.RestoreAsync(task.Id, Grid(1, CustomTableService.MaxRestoreRows + 1)));
+    }
 }
