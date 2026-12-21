@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useDateFormat } from '../../context/DateFormatContext'
 import { useTheme } from '../../context/ThemeContext'
 import { paletteSwatch } from '../../lib/colorAdapt'
@@ -20,6 +21,7 @@ function Field({ label, value, full }: { label: string; value: string; full?: bo
 }
 
 export default function TaskReportModal({ report, onClose }: Props) {
+  const { t } = useTranslation()
   const { format: dateFormat, timeFormat } = useDateFormat()
   const { mode } = useTheme()
   const isDark = mode === 'dark'
@@ -49,21 +51,21 @@ export default function TaskReportModal({ report, onClose }: Props) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="no-print flex shrink-0 items-center justify-between border-b border-gray-200 px-5 py-3 dark:border-gray-800">
-          <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Rapor</h3>
+          <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('taskReport.title')}</h3>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => window.print()}
               className="rounded-md bg-[var(--accent-600)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--accent-700)]"
             >
-              Yazdır
+              {t('taskReport.print')}
             </button>
             <button
               type="button"
               onClick={onClose}
               className="rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
             >
-              Kapat
+              {t('common.close')}
             </button>
           </div>
         </div>
@@ -72,32 +74,32 @@ export default function TaskReportModal({ report, onClose }: Props) {
           <div className="mb-4 space-y-1 border-b border-gray-200 pb-4 dark:border-gray-800">
             <h1 className="text-lg font-semibold">{task.title}</h1>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              Oluşturuldu: {formatDateTime(report.generatedAt)} · {report.generatedByName}
+              {t('taskReport.generated', { date: formatDateTime(report.generatedAt) })} · {report.generatedByName}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <Field label="Durum" value={task.isRoutine && task.isResolved ? 'Sonuçlandı' : task.status.name} />
-            <Field label="Öncelik" value={PRIORITY_LABELS[task.priority]} />
+            <Field label={t('taskReport.status')} value={task.isRoutine && task.isResolved ? t('taskReport.resolved') : task.status.name} />
+            <Field label={t('taskReport.priority')} value={PRIORITY_LABELS[task.priority]} />
             <Field
-              label="Başlangıç Tarihi"
+              label={t('taskReport.startDate')}
               value={task.isRoutine ? formatDateTime(task.createdAt) : formatDate(task.startDate)}
             />
-            <Field label="Bitiş Tarihi" value={formatDate(task.endDate)} />
-            {task.isRoutine && <Field label="Talep Eden" value={task.requester ? displayName(task.requester) : '—'} />}
+            <Field label={t('taskReport.endDate')} value={formatDate(task.endDate)} />
+            {task.isRoutine && <Field label={t('taskReport.requestedBy')} value={task.requester ? displayName(task.requester) : '—'} />}
             <Field
-              label={task.isRoutine ? 'Sorumlular' : 'Atananlar'}
-              value={task.assignees.length > 0 ? task.assignees.map((a) => displayName(a)).join(', ') : 'Atanan yok'}
+              label={task.isRoutine ? t('taskReport.assigneesRoutine') : t('taskReport.assignees')}
+              value={task.assignees.length > 0 ? task.assignees.map((a) => displayName(a)).join(', ') : t('taskReport.noAssignees')}
               full
             />
-            {task.isRoutine && task.description && <Field label="Açıklama" value={task.description} full />}
-            {task.isRoutine && task.dutyDescription && <Field label="Görev" value={task.dutyDescription} full />}
-            {task.isResolved && task.resultNote && <Field label="Sonuç Notu" value={task.resultNote} full />}
+            {task.isRoutine && task.description && <Field label={t('taskReport.description')} value={task.description} full />}
+            {task.isRoutine && task.dutyDescription && <Field label={t('taskReport.duty')} value={task.dutyDescription} full />}
+            {task.isResolved && task.resultNote && <Field label={t('taskReport.resultNote')} value={task.resultNote} full />}
           </div>
 
           {usedTags.length > 0 && (
             <div className="mt-4">
-              <div className="mb-1 text-xs font-medium text-gray-500 dark:text-gray-400">Kullanılan Etiketler</div>
+              <div className="mb-1 text-xs font-medium text-gray-500 dark:text-gray-400">{t('taskReport.usedTags')}</div>
               <div className="flex flex-wrap gap-1">
                 {usedTags.map((tag) => (
                   <span
@@ -114,7 +116,7 @@ export default function TaskReportModal({ report, onClose }: Props) {
 
           {table && table.columns.length > 0 && (
             <div className="mt-4">
-              <div className="mb-1 text-xs font-medium text-gray-500 dark:text-gray-400">{table.name || 'Özel Tablo'}</div>
+              <div className="mb-1 text-xs font-medium text-gray-500 dark:text-gray-400">{table.name || t('taskReport.customTable')}</div>
               <table className="w-full border-collapse text-xs">
                 <thead>
                   <tr>
@@ -138,13 +140,13 @@ export default function TaskReportModal({ report, onClose }: Props) {
                             {cell?.value && <div>{cell.value}</div>}
                             {cell && cell.tags.length > 0 && (
                               <div className="mt-1 flex flex-wrap gap-1">
-                                {cell.tags.map((t) => (
+                                {cell.tags.map((tag) => (
                                   <span
-                                    key={t.id}
+                                    key={tag.id}
                                     className="rounded-full px-1.5 py-0.5 text-[10px] font-medium text-gray-800"
-                                    style={paletteSwatch(t.color ?? '#e5e7eb', isDark)}
+                                    style={paletteSwatch(tag.color ?? '#e5e7eb', isDark)}
                                   >
-                                    {t.name}
+                                    {tag.name}
                                   </span>
                                 ))}
                               </div>
@@ -161,7 +163,7 @@ export default function TaskReportModal({ report, onClose }: Props) {
 
           {workLogs && workLogs.length > 0 && (
             <div className="mt-4 space-y-2">
-              <div className="text-xs font-medium text-gray-500 dark:text-gray-400">İş Akışı Kayıtları</div>
+              <div className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('taskReport.workLogs')}</div>
               <ul className="space-y-2">
                 {workLogs.map((log) => (
                   <li key={log.id} className="rounded-md border border-gray-200 p-2 dark:border-gray-700">
@@ -172,11 +174,11 @@ export default function TaskReportModal({ report, onClose }: Props) {
                           log.isResolved ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'
                         }
                       >
-                        {log.isResolved ? 'Sonuçlandı' : 'Devam Ediyor'}
+                        {log.isResolved ? t('taskReport.resolved') : t('taskReport.inProgress')}
                       </span>
                     </div>
                     {log.description && <p className="mt-1 text-gray-600 dark:text-gray-400">{log.description}</p>}
-                    {log.resultNote && <p className="mt-1 text-gray-600 dark:text-gray-400">Sonuç: {log.resultNote}</p>}
+                    {log.resultNote && <p className="mt-1 text-gray-600 dark:text-gray-400">{t('taskReport.result', { note: log.resultNote })}</p>}
                     <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500">
                       {formatDateTime(log.createdAt)}
                       {log.createdByName && ` · ${log.createdByName}`}

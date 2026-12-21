@@ -1,0 +1,15 @@
+{
+  "activity": {
+    "title": "Çalışan Hareketleri",
+    "subtitle": "Bir çalışanın profiline girerek sadece onun proje tablolarında ve günlük görevlerde yaptığı değişiklikleri görüntüle.",
+    "searchPlaceholder": "İsim veya e-posta ara...",
+    "noMatchingEmployees": "Eşleşen çalışan yok.",
+    "backToEmployees": "Çalışanlar",
+    "employeeNotFound": "Çalışan bulunamadı.",
+    "entrySearchPlaceholder": "Görev adı, not veya tablo değeri ara...",
+    "dateSearch": "Tarih Ara",
+    "clear": "Temizle",
+    "noMatchingEntries": "Eşleşen bir hareket bulunamadı.",
+    "loadMore": "Daha fazla yükle"
+  }
+}

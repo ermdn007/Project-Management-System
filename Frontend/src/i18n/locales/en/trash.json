@@ -1,0 +1,38 @@
+{
+  "trash": {
+    "title": "Recycle bin",
+    "subtitle": "Deleted tasks, routine tasks, work log entries and task tables stay here for 30 days, then are permanently deleted.",
+    "emptyAll": "Empty bin",
+    "emptyConfirmTitle": "Empty the recycle bin",
+    "emptyConfirmMessage": "Everything in the bin will be permanently deleted. This cannot be undone. Continue?",
+    "emptyConfirmLabel": "Delete all",
+    "purgeTitle": "Delete permanently",
+    "purgeMessage": "\"{{title}}\" will be permanently deleted. This cannot be undone. Continue?",
+    "purge": "Delete permanently",
+    "restore": "Restore",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "searchPlaceholder": "Search by title or context...",
+    "filters": {
+      "all": "All",
+      "tasks": "Tasks",
+      "workLog": "Work log",
+      "notes": "Notes",
+      "taskTables": "Task tables"
+    },
+    "dateSearch": "Search date",
+    "deletedDate": "Deleted on:",
+    "clear": "Clear",
+    "empty": "The recycle bin is empty.",
+    "noMatches": "No matching records.",
+    "lastDeleted": "Last deleted: {{date}}",
+    "groups": {
+      "routineTasks": "Routine tasks",
+      "projects": "Project tracking",
+      "workLogs": "Work log entries",
+      "taskNotes": "Task notes",
+      "workLogNotes": "Work log notes",
+      "taskTables": "Task tables"
+    }
+  }
+}

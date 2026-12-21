@@ -1,0 +1,24 @@
+{
+  "taskReport": {
+    "title": "Report",
+    "print": "Print",
+    "generated": "Created: {{date}}",
+    "status": "Status",
+    "priority": "Priority",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "requestedBy": "Requested by",
+    "assigneesRoutine": "Responsible",
+    "assignees": "Assignees",
+    "noAssignees": "No assignees",
+    "description": "Description",
+    "duty": "Task",
+    "resultNote": "Result note",
+    "usedTags": "Used tags",
+    "customTable": "Custom table",
+    "workLogs": "Work log entries",
+    "resolved": "Resolved",
+    "inProgress": "In progress",
+    "result": "Result: {{note}}"
+  }
+}

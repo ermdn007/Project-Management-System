@@ -1,0 +1,15 @@
+{
+  "activity": {
+    "title": "Employee activity",
+    "subtitle": "Open an employee's profile to see only the changes they made in project tables and routine tasks.",
+    "searchPlaceholder": "Search by name or email...",
+    "noMatchingEmployees": "No matching employees.",
+    "backToEmployees": "Employees",
+    "employeeNotFound": "Employee not found.",
+    "entrySearchPlaceholder": "Search task name, note or table value...",
+    "dateSearch": "Search date",
+    "clear": "Clear",
+    "noMatchingEntries": "No matching activity found.",
+    "loadMore": "Load more"
+  }
+}

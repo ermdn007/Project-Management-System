@@ -1,0 +1,24 @@
+{
+  "taskReport": {
+    "title": "Rapor",
+    "print": "Yazdır",
+    "generated": "Oluşturuldu: {{date}}",
+    "status": "Durum",
+    "priority": "Öncelik",
+    "startDate": "Başlangıç Tarihi",
+    "endDate": "Bitiş Tarihi",
+    "requestedBy": "Talep Eden",
+    "assigneesRoutine": "Sorumlular",
+    "assignees": "Atananlar",
+    "noAssignees": "Atanan yok",
+    "description": "Açıklama",
+    "duty": "Görev",
+    "resultNote": "Sonuç Notu",
+    "usedTags": "Kullanılan Etiketler",
+    "customTable": "Özel Tablo",
+    "workLogs": "İş Akışı Kayıtları",
+    "resolved": "Sonuçlandı",
+    "inProgress": "Devam Ediyor",
+    "result": "Sonuç: {{note}}"
+  }
+}

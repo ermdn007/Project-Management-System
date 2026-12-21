@@ -1,0 +1,19 @@
+{
+  "activityLog": {
+    "title": "Activity log",
+    "empty": "No activity recorded for this project yet.",
+    "loadMore": "Load more",
+    "entriesCount_one": "{{count}} action",
+    "entriesCount_other": "{{count}} actions",
+    "categories": {
+      "create": "Creation",
+      "edit": "Value change",
+      "rename": "Rename",
+      "status": "Status change",
+      "delete": "Deletion",
+      "resolve": "Resolution",
+      "import": "Import",
+      "export": "Export"
+    }
+  }
+}

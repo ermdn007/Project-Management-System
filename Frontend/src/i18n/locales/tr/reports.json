@@ -1,0 +1,18 @@
+{
+  "reports": {
+    "title": "Raporlar",
+    "tags": "Etiketler",
+    "tagsDescription": "Özel tablolardaki hücrelere eklenen etiketlerin toplam sayıları ve hangi görevlerde kaç kez kullanıldığı.",
+    "totalTags": "Toplam Etiket",
+    "used": "Kullanılan",
+    "unused": "Hiç Kullanılmayan",
+    "noTags": "Henüz hiçbir tabloya etiket eklenmemiş. Görev tablolarında bir hücreye \"+ Etiket\" ile ekleyebilirsin.",
+    "tagNeverUsed": "Hiç kullanılmadı",
+    "tagUsedInTasks_other": "{{count}} görevde kullanılıyor",
+    "historyTitle": "Rapor Geçmişi",
+    "historyDescription": "Görev detayından \"Rapor Oluştur\" ile üretilen tüm raporların kaydı.",
+    "noReports": "Henüz oluşturulmuş bir rapor yok.",
+    "routine": "Günlük İş",
+    "project": "Proje"
+  }
+}

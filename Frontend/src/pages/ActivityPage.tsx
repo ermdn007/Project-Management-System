@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import * as usersApi from '../features/users/usersApi'
 import type { UserPermission } from '../features/tasks/types'
@@ -6,6 +7,7 @@ import { displayName, initials } from '../lib/userDisplay'
 import { ROLE_LABELS } from '../lib/roleLabels'
 
 export default function ActivityPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [users, setUsers] = useState<UserPermission[]>([])
   const [loading, setLoading] = useState(true)
@@ -28,25 +30,24 @@ export default function ActivityPage() {
     <div className="min-h-screen bg-gray-50 px-4 py-8 dark:bg-gray-950">
       <div className="mx-auto max-w-2xl space-y-4">
         <div>
-          <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Çalışan Hareketleri</h1>
+          <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{t('activity.title')}</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Bir çalışanın profiline girerek sadece onun proje tablolarında ve günlük görevlerde yaptığı
-            değişiklikleri görüntüle.
+            {t('activity.subtitle')}
           </p>
         </div>
 
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="İsim veya e-posta ara..."
+          placeholder={t('activity.searchPlaceholder')}
           className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-gray-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
         />
 
         {loading ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Yükleniyor...</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('common.loading')}</p>
         ) : filteredUsers.length === 0 ? (
           <p className="rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
-            Eşleşen çalışan yok.
+            {t('activity.noMatchingEmployees')}
           </p>
         ) : (
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

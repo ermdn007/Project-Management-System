@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { createPortal } from 'react-dom'
 import { BookOpen, X } from 'lucide-react'
 import { useDateFormat } from '../../context/DateFormatContext'
@@ -16,6 +17,7 @@ interface Props {
 // Trigger button lives in the page header; the log itself opens as a right-side drawer
 // that overlays the page (fixed + portal) instead of pushing task content around.
 export default function TaskActivityLog({ taskId }: Props) {
+  const { t } = useTranslation()
   const { timeFormat } = useDateFormat()
   const [mounted, setMounted] = useState(false)
   const [visible, setVisible] = useState(false)
@@ -95,7 +97,7 @@ export default function TaskActivityLog({ taskId }: Props) {
         className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
       >
         <BookOpen size={15} strokeWidth={2} />
-        Kayıt Defteri
+        {t('activityLog.title')}
       </button>
 
       {mounted &&
@@ -115,7 +117,7 @@ export default function TaskActivityLog({ taskId }: Props) {
               <div className="flex shrink-0 items-center justify-between border-b border-gray-200 p-4 dark:border-gray-800">
                 <span className="flex items-center gap-2">
                   <BookOpen size={16} strokeWidth={2} className="text-gray-400 dark:text-gray-500" />
-                  <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Kayıt Defteri</h2>
+                  <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('activityLog.title')}</h2>
                 </span>
                 <button
                   type="button"
@@ -128,9 +130,9 @@ export default function TaskActivityLog({ taskId }: Props) {
 
               <div className="flex-1 space-y-4 overflow-y-auto p-4">
                 {loading ? (
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Yükleniyor...</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">{t('common.loading')}</p>
                 ) : entries.length === 0 ? (
-                  <p className="text-sm text-gray-400 dark:text-gray-500">Bu projede henüz bir kayıt yok.</p>
+                  <p className="text-sm text-gray-400 dark:text-gray-500">{t('activityLog.empty')}</p>
                 ) : (
                   <>
                     <ActivityEntryList
@@ -149,7 +151,7 @@ export default function TaskActivityLog({ taskId }: Props) {
                           disabled={loadingMore}
                           className="rounded-md border border-gray-300 px-4 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-400 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                         >
-                          {loadingMore ? 'Yükleniyor...' : 'Daha fazla yükle'}
+                          {loadingMore ? t('common.loading') : t('activityLog.loadMore')}
                         </button>
                       </div>
                     )}

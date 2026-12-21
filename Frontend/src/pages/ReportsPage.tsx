@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Tag, CheckCircle2, AlertCircle, ChevronRight, ChevronDown } from 'lucide-react'
 import { useDateFormat } from '../context/DateFormatContext'
@@ -11,6 +12,7 @@ import * as taskReportsApi from '../features/taskReports/taskReportsApi'
 import type { TaskReportDetail, TaskReportSummary } from '../features/taskReports/types'
 
 export default function ReportsPage() {
+  const { t } = useTranslation()
   const { timeFormat } = useDateFormat()
   const { mode } = useTheme()
   const isDark = mode === 'dark'
@@ -50,7 +52,7 @@ export default function ReportsPage() {
     <div className="min-h-screen bg-gray-50 px-4 py-8 dark:bg-gray-950">
       <div className="mx-auto max-w-2xl space-y-4">
         <div>
-          <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Raporlar</h1>
+          <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{t('reports.title')}</h1>
         </div>
 
         <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
@@ -61,7 +63,7 @@ export default function ReportsPage() {
           >
             <div className="min-w-0">
               <span className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
-                Etiketler
+                {t('reports.tags')}
                 {!loading && items.length > 0 && (
                   <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-600 dark:bg-gray-800 dark:text-gray-300">
                     {items.length}
@@ -69,7 +71,7 @@ export default function ReportsPage() {
                 )}
               </span>
               <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-                Özel tablolardaki hücrelere eklenen etiketlerin toplam sayıları ve hangi görevlerde kaç kez kullanıldığı.
+                {t('reports.tagsDescription')}
               </p>
             </div>
             {tagsOpen ? (
@@ -89,7 +91,7 @@ export default function ReportsPage() {
                     </span>
                     <div className="min-w-0">
                       <p className="text-lg font-semibold leading-tight text-gray-900 dark:text-gray-100">{items.length}</p>
-                      <p className="truncate text-xs text-gray-500 dark:text-gray-400">Toplam Etiket</p>
+                      <p className="truncate text-xs text-gray-500 dark:text-gray-400">{t('reports.totalTags')}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900">
@@ -98,7 +100,7 @@ export default function ReportsPage() {
                     </span>
                     <div className="min-w-0">
                       <p className="text-lg font-semibold leading-tight text-gray-900 dark:text-gray-100">{usedTags}</p>
-                      <p className="truncate text-xs text-gray-500 dark:text-gray-400">Kullanılan</p>
+                      <p className="truncate text-xs text-gray-500 dark:text-gray-400">{t('reports.used')}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900">
@@ -107,17 +109,17 @@ export default function ReportsPage() {
                     </span>
                     <div className="min-w-0">
                       <p className="text-lg font-semibold leading-tight text-gray-900 dark:text-gray-100">{missingTags}</p>
-                      <p className="truncate text-xs text-gray-500 dark:text-gray-400">Hiç Kullanılmayan</p>
+                      <p className="truncate text-xs text-gray-500 dark:text-gray-400">{t('reports.unused')}</p>
                     </div>
                   </div>
                 </div>
               )}
 
               {loading ? (
-                <p className="text-sm text-gray-500 dark:text-gray-400">Yükleniyor...</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{t('common.loading')}</p>
               ) : items.length === 0 ? (
                 <p className="rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
-                  Henüz hiçbir tabloya etiket eklenmemiş. Görev tablolarında bir hücreye "+ Etiket" ile ekleyebilirsin.
+                  {t('reports.noTags')}
                 </p>
               ) : (
                 <ul className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 dark:divide-gray-800 dark:border-gray-800">
@@ -138,7 +140,9 @@ export default function ReportsPage() {
                             {item.tagName}
                           </span>
                           <span className="flex-1 truncate text-sm text-gray-500 dark:text-gray-400">
-                            {item.totalCount === 0 ? 'Hiç kullanılmadı' : `${item.byTask.length} görevde kullanılıyor`}
+                            {item.totalCount === 0
+                              ? t('reports.tagNeverUsed')
+                              : t('reports.tagUsedInTasks', { count: item.byTask.length })}
                           </span>
                           <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-700 dark:bg-gray-800 dark:text-gray-300">
                             {item.totalCount}
@@ -176,17 +180,17 @@ export default function ReportsPage() {
         </div>
 
         <div className="pt-4">
-          <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Rapor Geçmişi</h2>
+          <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('reports.historyTitle')}</h2>
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            Görev detayından "Rapor Oluştur" ile üretilen tüm raporların kaydı.
+            {t('reports.historyDescription')}
           </p>
         </div>
 
         {historyLoading ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Yükleniyor...</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('common.loading')}</p>
         ) : history.length === 0 ? (
           <p className="rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
-            Henüz oluşturulmuş bir rapor yok.
+            {t('reports.noReports')}
           </p>
         ) : (
           <ul className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
@@ -210,7 +214,7 @@ export default function ReportsPage() {
                         : 'bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400'
                     }`}
                   >
-                    {r.isRoutine ? 'Günlük İş' : 'Proje'}
+                    {r.isRoutine ? t('reports.routine') : t('reports.project')}
                   </span>
                 </button>
               </li>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ClipboardList, NotepadText, Table2, StickyNote, MessageSquare, CalendarRange, type LucideIcon } from 'lucide-react'
 import ConfirmDialog from '../components/ConfirmDialog'
 import DateField from '../components/DateField'
@@ -24,22 +25,22 @@ const TYPE_COLOR: Record<TrashItemType, string> = {
   TaskNote: '#f43f5e',
 }
 
-const FILTERS: { label: string; types: TrashItemType[] | null }[] = [
-  { label: 'Tümü', types: null },
-  { label: 'Görevler', types: ['Task'] },
-  { label: 'İş Akışı', types: ['RoutineWorkLog'] },
-  { label: 'Notlar', types: ['TaskGeneralNote', 'TaskNote'] },
-  { label: 'Görev Tabloları', types: ['CustomSubTable', 'CustomTable'] },
+const FILTERS: { labelKey: string; types: TrashItemType[] | null }[] = [
+  { labelKey: 'trash.filters.all', types: null },
+  { labelKey: 'trash.filters.tasks', types: ['Task'] },
+  { labelKey: 'trash.filters.workLog', types: ['RoutineWorkLog'] },
+  { labelKey: 'trash.filters.notes', types: ['TaskGeneralNote', 'TaskNote'] },
+  { labelKey: 'trash.filters.taskTables', types: ['CustomSubTable', 'CustomTable'] },
 ]
 
-function groupLabelFor(item: TrashItem): string {
+function groupLabelFor(item: TrashItem, t: (key: string) => string): string {
   if (item.type === 'Task') {
-    return item.subtitleContext === 'Günlük görev' ? 'Günlük Görevler' : 'Proje Takibi'
+    return item.subtitleContext === 'Günlük görev' ? t('trash.groups.routineTasks') : t('trash.groups.projects')
   }
-  if (item.type === 'RoutineWorkLog') return 'İş Akışı Kayıtları'
-  if (item.type === 'TaskGeneralNote') return 'Görev Notları'
-  if (item.type === 'TaskNote') return 'İş Akışı Notları'
-  return 'Görev Tabloları'
+  if (item.type === 'RoutineWorkLog') return t('trash.groups.workLogs')
+  if (item.type === 'TaskGeneralNote') return t('trash.groups.taskNotes')
+  if (item.type === 'TaskNote') return t('trash.groups.workLogNotes')
+  return t('trash.groups.taskTables')
 }
 
 interface TrashCluster {
@@ -52,10 +53,10 @@ interface TrashCluster {
 // the same type collapse into one cluster instead of every deletion getting its own row —
 // two "İş Akışı" deletions with a "Görevler" deletion between them stay separate clusters,
 // since that's what the chronological list actually looked like.
-function buildClusters(items: TrashItem[]): TrashCluster[] {
+function buildClusters(items: TrashItem[], t: (key: string) => string): TrashCluster[] {
   const clusters: TrashCluster[] = []
   for (const item of items) {
-    const label = groupLabelFor(item)
+    const label = groupLabelFor(item, t)
     const last = clusters[clusters.length - 1]
     if (last && last.label === label) {
       last.items.push(item)
@@ -75,6 +76,7 @@ interface ItemRowProps {
 }
 
 function TrashItemRow({ item, formatDateTime, daysRemaining, onRestore, onPurgeRequest }: ItemRowProps) {
+  const { t } = useTranslation()
   const Icon = TYPE_ICON[item.type]
   const [datePart, timePart] = formatDateTime(item.deletedAt).split(' ')
   return (
@@ -99,7 +101,7 @@ function TrashItemRow({ item, formatDateTime, daysRemaining, onRestore, onPurgeR
               <p className="truncate text-xs text-gray-500 dark:text-gray-400">{item.subtitleContext}</p>
             )}
           </div>
-          <span className="shrink-0 text-xs text-gray-400 dark:text-gray-500">{daysRemaining(item.expiresAt)} gün kaldı</span>
+          <span className="shrink-0 text-xs text-gray-400 dark:text-gray-500">{t('trash.daysLeft', { count: daysRemaining(item.expiresAt) })}</span>
         </div>
         <div className="mt-2 flex items-center gap-3">
           <button
@@ -107,14 +109,14 @@ function TrashItemRow({ item, formatDateTime, daysRemaining, onRestore, onPurgeR
             onClick={() => onRestore(item)}
             className="rounded-md bg-[var(--accent-600)] px-3 py-1 text-xs font-medium text-white hover:bg-[var(--accent-700)]"
           >
-            Geri Al
+            {t('trash.restore')}
           </button>
           <button
             type="button"
             onClick={() => onPurgeRequest(item)}
             className="text-xs text-red-600 hover:underline dark:text-red-400"
           >
-            Kalıcı Sil
+            {t('trash.purge')}
           </button>
         </div>
       </div>
@@ -123,6 +125,7 @@ function TrashItemRow({ item, formatDateTime, daysRemaining, onRestore, onPurgeR
 }
 
 export default function TrashPage() {
+  const { t } = useTranslation()
   const { timeFormat } = useDateFormat()
   const [items, setItems] = useState<TrashItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -242,10 +245,9 @@ export default function TrashPage() {
       <div className="mx-auto max-w-2xl space-y-4">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Geri Dönüşüm Kutusu</h1>
+            <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{t('trash.title')}</h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Silinen görevler, günlük görevler, iş akışı kayıtları ve görev tabloları 30 gün burada kalır, sonra
-              kalıcı olarak silinir.
+              {t('trash.subtitle')}
             </p>
           </div>
           {items.length > 0 && (
@@ -254,16 +256,16 @@ export default function TrashPage() {
               onClick={() => setConfirmEmptyAll(true)}
               className="shrink-0 rounded-md border border-red-300 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/40"
             >
-              Tümünü Temizle
+              {t('trash.emptyAll')}
             </button>
           )}
         </div>
 
         {confirmEmptyAll && (
           <ConfirmDialog
-            title="Geri dönüşüm kutusunu boşalt"
-            message="Kutudaki her şey kalıcı olarak silinecek. Bu işlem geri alınamaz, devam edilsin mi?"
-            confirmLabel="Tümünü Sil"
+            title={t('trash.emptyConfirmTitle')}
+            message={t('trash.emptyConfirmMessage')}
+            confirmLabel={t('trash.emptyConfirmLabel')}
             onCancel={() => setConfirmEmptyAll(false)}
             onConfirm={handleEmptyAll}
           />
@@ -271,9 +273,9 @@ export default function TrashPage() {
 
         {purgeTarget && (
           <ConfirmDialog
-            title="Kalıcı olarak sil"
-            message={`"${purgeTarget.title}" kalıcı olarak silinecek. Bu işlem geri alınamaz, devam edilsin mi?`}
-            confirmLabel="Kalıcı Sil"
+            title={t('trash.purgeTitle')}
+            message={t('trash.purgeMessage', { title: purgeTarget.title })}
+            confirmLabel={t('trash.purge')}
             onCancel={() => setPurgeTarget(null)}
             onConfirm={() => handlePurge(purgeTarget)}
           />
@@ -284,13 +286,13 @@ export default function TrashPage() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Başlık veya bağlam ara..."
+              placeholder={t('trash.searchPlaceholder')}
               className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-gray-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
             />
             <div className="flex flex-wrap gap-2">
               {FILTERS.map((filter, index) => (
                 <button
-                  key={filter.label}
+                  key={filter.labelKey}
                   type="button"
                   onClick={() => setFilterIndex(index)}
                   className={`rounded-md border px-3 py-1 text-xs font-medium ${
@@ -299,7 +301,7 @@ export default function TrashPage() {
                       : 'border-gray-300 text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800'
                   }`}
                 >
-                  {filter.label}
+                  {t(filter.labelKey)}
                 </button>
               ))}
               <button
@@ -312,7 +314,7 @@ export default function TrashPage() {
                 }`}
               >
                 <CalendarRange size={14} strokeWidth={2} />
-                Tarih Ara{hasDateFilter ? ' ✓' : ''}
+                {t('trash.dateSearch')}{hasDateFilter ? ' ✓' : ''}
               </button>
             </div>
 
@@ -329,7 +331,7 @@ export default function TrashPage() {
                   }
                 }}
               >
-                <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Silinme tarihi:</span>
+                <span className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('trash.deletedDate')}</span>
                 <DateField value={draftDateFrom} onChange={setDraftDateFrom} />
                 <span className="text-gray-400 dark:text-gray-600">–</span>
                 <DateField value={draftDateTo} onChange={setDraftDateTo} />
@@ -338,14 +340,14 @@ export default function TrashPage() {
                   onClick={applyDateFilter}
                   className="rounded-md bg-[var(--accent-600)] px-3 py-1 text-xs font-medium text-white hover:bg-[var(--accent-700)]"
                 >
-                  Ara
+                  {t('common.search')}
                 </button>
                 <button
                   type="button"
                   onClick={closeDateFilterWithoutApplying}
                   className="rounded-md border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                 >
-                  İptal
+                  {t('common.cancel')}
                 </button>
                 {hasDateFilter && (
                   <button
@@ -353,7 +355,7 @@ export default function TrashPage() {
                     onClick={clearDateFilter}
                     className="text-xs text-gray-500 hover:underline dark:text-gray-400"
                   >
-                    Temizle
+                    {t('trash.clear')}
                   </button>
                 )}
               </div>
@@ -362,18 +364,18 @@ export default function TrashPage() {
         )}
 
         {loading ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Yükleniyor...</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('common.loading')}</p>
         ) : items.length === 0 ? (
           <p className="rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
-            Geri dönüşüm kutusu boş.
+            {t('trash.empty')}
           </p>
         ) : filteredItems.length === 0 ? (
           <p className="rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
-            Eşleşen kayıt yok.
+            {t('trash.noMatches')}
           </p>
         ) : (
           <ul className="space-y-2">
-            {buildClusters(filteredItems).map((cluster) => {
+            {buildClusters(filteredItems, t).map((cluster) => {
               if (cluster.items.length === 1) {
                 return (
                   <li
@@ -420,7 +422,7 @@ export default function TrashPage() {
                         <span className="text-xs font-normal text-gray-400 dark:text-gray-500">({cluster.items.length})</span>
                       </p>
                       <p className="truncate text-xs text-gray-500 dark:text-gray-400">
-                        Son silinme: {formatDateTime(latest.deletedAt)}
+                        {t('trash.lastDeleted', { date: formatDateTime(latest.deletedAt) })}
                       </p>
                     </div>
                     <span className="shrink-0 text-gray-400">{isExpanded ? '▾' : '▸'}</span>

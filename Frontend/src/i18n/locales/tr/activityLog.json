@@ -1,0 +1,18 @@
+{
+  "activityLog": {
+    "title": "Kayıt Defteri",
+    "empty": "Bu projede henüz bir kayıt yok.",
+    "loadMore": "Daha fazla yükle",
+    "entriesCount_other": "{{count}} işlem",
+    "categories": {
+      "create": "Oluşturma",
+      "edit": "Değer değişikliği",
+      "rename": "Yeniden adlandırma",
+      "status": "Durum değişikliği",
+      "delete": "Silme",
+      "resolve": "Sonuçlandırma",
+      "import": "İçe aktarma",
+      "export": "Dışa aktarma"
+    }
+  }
+}

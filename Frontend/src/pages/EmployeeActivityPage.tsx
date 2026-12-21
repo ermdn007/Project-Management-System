@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Activity, CalendarRange, Search } from 'lucide-react'
 import DateField from '../components/DateField'
@@ -15,6 +16,7 @@ import { deriveTaskSection } from '../lib/taskSection'
 const PAGE_SIZE = 50
 
 export default function EmployeeActivityPage() {
+  const { t } = useTranslation()
   const { userId } = useParams<{ userId: string }>()
   const numericUserId = Number(userId)
   const { timeFormat } = useDateFormat()
@@ -136,11 +138,11 @@ export default function EmployeeActivityPage() {
           className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
         >
           <ArrowLeft size={16} strokeWidth={2} />
-          Çalışanlar
+          {t('activity.backToEmployees')}
         </Link>
 
         {employeeLoading ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Yükleniyor...</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('common.loading')}</p>
         ) : employee ? (
           <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-teal-500 text-base font-semibold text-white">
@@ -157,7 +159,7 @@ export default function EmployeeActivityPage() {
             </span>
           </div>
         ) : (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Çalışan bulunamadı.</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('activity.employeeNotFound')}</p>
         )}
 
         <div className="relative">
@@ -165,7 +167,7 @@ export default function EmployeeActivityPage() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Görev adı, not veya tablo değeri ara..."
+            placeholder={t('activity.entrySearchPlaceholder')}
             className="w-full rounded-md border border-gray-300 py-1.5 pl-9 pr-3 text-sm focus:border-gray-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           />
         </div>
@@ -181,7 +183,7 @@ export default function EmployeeActivityPage() {
             }`}
           >
             <CalendarRange size={14} strokeWidth={2} />
-            Tarih Ara{hasDateFilter ? ' ✓' : ''}
+            {t('activity.dateSearch')}{hasDateFilter ? ' ✓' : ''}
           </button>
         </div>
 
@@ -206,14 +208,14 @@ export default function EmployeeActivityPage() {
               onClick={applyDateFilter}
               className="rounded-md bg-[var(--accent-600)] px-3 py-1 text-xs font-medium text-white hover:bg-[var(--accent-700)]"
             >
-              Ara
+              {t('common.search')}
             </button>
             <button
               type="button"
               onClick={closeDateFilterWithoutApplying}
               className="rounded-md border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
             >
-              İptal
+              {t('common.cancel')}
             </button>
             {hasDateFilter && (
               <button
@@ -221,20 +223,20 @@ export default function EmployeeActivityPage() {
                 onClick={clearDateFilter}
                 className="text-xs text-gray-500 hover:underline dark:text-gray-400"
               >
-                Temizle
+                {t('activity.clear')}
               </button>
             )}
           </div>
         )}
 
         {loading ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Yükleniyor...</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('common.loading')}</p>
         ) : entries.length === 0 ? (
           <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center dark:border-gray-700 dark:bg-gray-900">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500 text-white">
               <Activity size={20} strokeWidth={2} />
             </span>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Eşleşen bir hareket bulunamadı.</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('activity.noMatchingEntries')}</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -254,7 +256,7 @@ export default function EmployeeActivityPage() {
                   disabled={loadingMore}
                   className="rounded-md border border-gray-300 px-4 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-400 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                 >
-                  {loadingMore ? 'Yükleniyor...' : 'Daha fazla yükle'}
+                  {loadingMore ? t('common.loading') : t('activity.loadMore')}
                 </button>
               </div>
             )}

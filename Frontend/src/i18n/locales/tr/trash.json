@@ -1,0 +1,37 @@
+{
+  "trash": {
+    "title": "Geri Dönüşüm Kutusu",
+    "subtitle": "Silinen görevler, günlük görevler, iş akışı kayıtları ve görev tabloları 30 gün burada kalır, sonra kalıcı olarak silinir.",
+    "emptyAll": "Tümünü Temizle",
+    "emptyConfirmTitle": "Geri dönüşüm kutusunu boşalt",
+    "emptyConfirmMessage": "Kutudaki her şey kalıcı olarak silinecek. Bu işlem geri alınamaz, devam edilsin mi?",
+    "emptyConfirmLabel": "Tümünü Sil",
+    "purgeTitle": "Kalıcı olarak sil",
+    "purgeMessage": "\"{{title}}\" kalıcı olarak silinecek. Bu işlem geri alınamaz, devam edilsin mi?",
+    "purge": "Kalıcı Sil",
+    "restore": "Geri Al",
+    "daysLeft_other": "{{count}} gün kaldı",
+    "searchPlaceholder": "Başlık veya bağlam ara...",
+    "filters": {
+      "all": "Tümü",
+      "tasks": "Görevler",
+      "workLog": "İş Akışı",
+      "notes": "Notlar",
+      "taskTables": "Görev Tabloları"
+    },
+    "dateSearch": "Tarih Ara",
+    "deletedDate": "Silinme tarihi:",
+    "clear": "Temizle",
+    "empty": "Geri dönüşüm kutusu boş.",
+    "noMatches": "Eşleşen kayıt yok.",
+    "lastDeleted": "Son silinme: {{date}}",
+    "groups": {
+      "routineTasks": "Günlük Görevler",
+      "projects": "Proje Takibi",
+      "workLogs": "İş Akışı Kayıtları",
+      "taskNotes": "Görev Notları",
+      "workLogNotes": "İş Akışı Notları",
+      "taskTables": "Görev Tabloları"
+    }
+  }
+}

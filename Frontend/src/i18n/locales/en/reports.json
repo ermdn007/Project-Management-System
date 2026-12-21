@@ -1,0 +1,19 @@
+{
+  "reports": {
+    "title": "Reports",
+    "tags": "Tags",
+    "tagsDescription": "Total counts of the tags added to cells in custom tables, and how many times each is used in which tasks.",
+    "totalTags": "Total tags",
+    "used": "Used",
+    "unused": "Never used",
+    "noTags": "No tags have been added to any table yet. You can add one to a cell in a task table with \"+ Tag\".",
+    "tagNeverUsed": "Never used",
+    "tagUsedInTasks_one": "used in {{count}} task",
+    "tagUsedInTasks_other": "used in {{count}} tasks",
+    "historyTitle": "Report history",
+    "historyDescription": "All reports generated from a task detail with \"Generate report\".",
+    "noReports": "No reports have been generated yet.",
+    "routine": "Routine work",
+    "project": "Project"
+  }
+}

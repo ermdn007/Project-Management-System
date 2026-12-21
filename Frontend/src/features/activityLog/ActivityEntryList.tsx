@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { ACTIVITY_CATEGORY_STYLES } from './activityCategory'
 import type { ActivityLogEntry } from './types'
@@ -64,6 +65,7 @@ export default function ActivityEntryList({
   showUserName,
   showTaskTitle,
 }: Props) {
+  const { t } = useTranslation()
   const [expandedClusters, setExpandedClusters] = useState<Set<string>>(new Set())
 
   function toggleCluster(key: string) {
@@ -121,7 +123,7 @@ export default function ActivityEntryList({
                           <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
                             {label}{' '}
                             <span className="font-normal text-gray-400 dark:text-gray-500">
-                              · {cluster.entries.length} işlem
+                              · {t('activityLog.entriesCount', { count: cluster.entries.length })}
                             </span>
                           </p>
                           <p className="mt-0.5 truncate text-xs text-gray-500 dark:text-gray-400">
