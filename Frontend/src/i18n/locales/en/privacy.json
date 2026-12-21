@@ -1,0 +1,32 @@
+{
+  "privacy": {
+    "back": "Back to the sign-in page",
+    "title": "Privacy Notice on the Processing of Personal Data",
+    "subtitle": "Pursuant to Article 10 of the Turkish Personal Data Protection Law No. 6698 (\"KVKK\")",
+    "controller": {
+      "title": "Data Controller",
+      "body": "This system is operated by the organization you work for, for the purpose of internal project and task tracking. The organization is the \"data controller\" of your data under the KVKK."
+    },
+    "categories": {
+      "title": "Categories of Personal Data Processed",
+      "identity": "Identity and contact details: first name, last name, e-mail, phone number",
+      "audit": "Transaction security and audit records: sign-in details and records of who performed which of your actions (creating, editing or completing tasks/projects, etc.) and when"
+    },
+    "purposes": {
+      "title": "Purposes of Processing",
+      "body": "Your data is processed to carry out project and task tracking, to plan work processes, to provide authorization and access control, and to ensure transaction security and accountability (audit trail)."
+    },
+    "legalBasis": {
+      "title": "Legal Basis",
+      "body": "Your data is processed on the legal grounds in Article 5/2 of the KVKK that it is \"directly related to the establishment or performance of a contract\" and that \"processing is necessary for the legitimate interests of the data controller\". Because it is processed within an employer-employee relationship, your explicit consent is not required separately."
+    },
+    "retention": {
+      "title": "Retention Period",
+      "body": "When task/project content is deleted, it is permanently erased within 30 days. Identity/contact details of your account are kept while your account is active, until deleted at your request as described in the data subject rights section. Transaction security/audit records may be kept longer to meet the accountability obligation; when your account is deleted, your identity details in these records are anonymized."
+    },
+    "rights": {
+      "title": "Your Rights as a Data Subject (KVKK Article 11)",
+      "body": "Under Article 11 of the KVKK, you have the right to learn whether your data is processed, to request information if it has been processed, to obtain a copy of your data, and to request its deletion if you believe it is incomplete or processed unlawfully. You can send these requests to your organization's system administrator; the administrator can export your data or anonymize your account under the KVKK."
+    }
+  }
+}

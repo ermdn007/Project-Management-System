@@ -1,0 +1,32 @@
+{
+  "privacy": {
+    "back": "Giriş sayfasına dön",
+    "title": "Kişisel Verilerin İşlenmesine İlişkin Aydınlatma Metni",
+    "subtitle": "6698 sayılı Kişisel Verilerin Korunması Kanunu (\"KVKK\") madde 10 uyarınca",
+    "controller": {
+      "title": "Veri Sorumlusu",
+      "body": "Bu sistem, çalıştığınız kurum tarafından iç proje ve görev takibi amacıyla işletilmektedir. Kurum, verileriniz bakımından KVKK kapsamında \"veri sorumlusu\" sıfatını taşır."
+    },
+    "categories": {
+      "title": "İşlenen Kişisel Veri Kategorileri",
+      "identity": "Kimlik ve iletişim bilgileri: ad, soyad, e-posta, telefon numarası",
+      "audit": "İşlem güvenliği ve denetim kayıtları: sisteme giriş bilgileri, yaptığınız işlemlerin (görev/proje oluşturma, düzenleme, sonuçlandırma vb.) kim tarafından, ne zaman yapıldığına dair kayıtlar"
+    },
+    "purposes": {
+      "title": "İşleme Amaçları",
+      "body": "Verileriniz; proje ve görev takibinin yürütülmesi, iş süreçlerinin planlanması, yetkilendirme ve erişim kontrolünün sağlanması ile işlem güvenliğinin ve hesap verebilirliğin (denetim izi) temini amacıyla işlenmektedir."
+    },
+    "legalBasis": {
+      "title": "Hukuki Sebep",
+      "body": "Verileriniz, KVKK madde 5/2 kapsamında \"bir sözleşmenin kurulması veya ifasıyla doğrudan doğruya ilgili olması\" ve \"veri sorumlusunun meşru menfaati için veri işlenmesinin zorunlu olması\" hukuki sebeplerine dayanılarak işlenir. Bu, bir işveren-çalışan ilişkisi kapsamında işlendiğinden ayrıca açık rızanıza ihtiyaç duyulmamaktadır."
+    },
+    "retention": {
+      "title": "Saklama Süresi",
+      "body": "Görev/proje içerikleri silindiğinde 30 gün içinde kalıcı olarak temizlenir. Hesabınıza ait kimlik/iletişim bilgileri, hesabınız aktif olduğu sürece ve ilgili kişi hakları bölümünde açıklanan başvurunuz üzerine silinene kadar saklanır. İşlem güvenliği/denetim kayıtları, hesap verebilirlik yükümlülüğü gereği daha uzun süre saklanabilir; hesabınız silindiğinde bu kayıtlardaki kimlik bilginiz anonim hale getirilir."
+    },
+    "rights": {
+      "title": "İlgili Kişi Hakkınız (KVKK madde 11)",
+      "body": "KVKK madde 11 uyarınca; verilerinizin işlenip işlenmediğini öğrenme, işlenmişse buna ilişkin bilgi talep etme, verilerinizin bir kopyasını edinme ve eksiksiz/hukuka aykırı işlendiğini düşünüyorsanız silinmesini talep etme haklarına sahipsiniz. Bu talepleri kurumunuzun sistem yöneticisine iletebilirsiniz; yönetici verilerinizi dışa aktarabilir veya hesabınızı KVKK kapsamında anonimleştirebilir."
+    }
+  }
+}
