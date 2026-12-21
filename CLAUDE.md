@@ -1,12 +1,11 @@
 # CLAUDE.md
 
 Ortak çalışma biçimi global `~/.claude/CLAUDE.md`'de; burada tekrarlanmaz. Her oturumun başında **`DURUM.md`** okunur
-(nerede kaldık, sıradaki iş). Geçmiş kararların nedeni: `docs/KARARLAR.md` (gerektikçe).
+(nerede kaldık, sıradaki iş). Geçmiş kararların nedeni: `docs/KARARLAR.md`. **Şimdiki odak: COEN423 güvenlik projesi (Option 3) + İngilizce dil seçeneği; canlıya çıkış ertelendi** (bkz. KARARLAR).
 
 ## Proje
 
-Ankara Sanayi Odası için görev / proje takip sistemi (öğrenme projesi olarak başladı, canlıya hazırlık hedefi var; ileride
-başka kurumlara satış ihtimali). Kurum adı / markası koda gömülmez, config'e konur.
+Ankara Sanayi Odası için görev / proje takip sistemi (öğrenme projesi olarak başladı; şimdi iki üniversite dersi için kullanılıyor, canlıya çıkış ileride düşünülecek; satış ihtimali var). Kurum adı / markası koda gömülmez, config'e konur.
 **Geliştirici frontend'de yeni:** frontend ve backend kavramları yapılırken kısaca açıklanır, sessizce uygulanmaz.
 
 - **Backend:** ASP.NET Core (net9.0), EF Core, JWT + BCrypt. Veritabanı şu an SQLite; `Database:Provider=Postgres` anahtarı hazır ama devreye alınmadı.
@@ -45,5 +44,24 @@ başka kurumlara satış ihtimali). Kurum adı / markası koda gömülmez, confi
 - **Gizli bilgi git'e girmez:** JWT anahtarı `dotnet user-secrets`'ta (dev) ya da ortam değişkeninde (`Jwt__Key`, `ConnectionStrings__Default`; prod). `appsettings*.json`'a gerçek anahtar / şifre yazılmaz. `Notes.txt` ve `Project Fazs.txt` geliştiricinin özel notları (test girişleri var): `.gitignore`'da, commit'e alınmaz, içeriği başka yere kopyalanmaz.
 - **ActivityLog kalıcı denetim kaydıdır;** KVKK için süre sonu eklenmez (kişisel veri anonimleştirmeyle temizlenir).
 - **Postgres'e geçiş:** SQLite ve Postgres migration'ları aynı klasörde birlikte tutulmaz (snapshot bozulur); geçişte Postgres'e özel yeni migration seti üretilir.
-- Üretim hazırlık sırası ve durumu: hafıza `ankara-sanayi-odasi-production-readiness`; güncel durum `DURUM.md`.
+- Üretim hazırlık sırası (beklemede, ders işi önce): hafıza `ankara-sanayi-odasi-production-readiness`; güncel durum `DURUM.md`.
 - Kod yazmadan önce modülde benzeri var mı bak (kalıp, yardımcı); varsa onu kullan.
+
+## Kayıt haritası: her bilginin TEK evi; öbür yerler yalnız işaret eder
+
+Karar / bulgu / ölçüm **çıktığı mesajda** evine yazılır. **Dosya yalnızca ilk kaydı olunca açılır** (boş iskelet yok); uymayan yeni bir konu çıkarsa `docs/<konu>/` o zaman açılır ve bu tabloya satır eklenir.
+
+| Bilgi | Evi | Durum |
+|---|---|---|
+| Nerede kaldık, sıradaki ilk adım | `DURUM.md` (yalnız güncel; biten iş git geçmişinde) | var |
+| Geliştirici kararı + nedeni | `docs/KARARLAR.md` | var |
+| Ders gereksinimi, rubrik, rapor iskeleti | `docs/guvenlik/PLAN.md` | var |
+| Zafiyet / bulgu kaydı (B-01…: ne, nerede, risk, durum) | `docs/guvenlik/BULGULAR.md` | ilk bulguyla açılır |
+| Risk tablosu (olasılık × etki) | `docs/guvenlik/RISK_TABLOSU.md` | bulgular oturunca |
+| Önce/sonra ölçümü, ZAP / test özeti (tarih + commit; tekrarda üzerine yaz) | `docs/guvenlik/OLCUMLER.md` | ilk ölçümle açılır |
+| Okunan kaynak / makale (doğrulandı mı) | `docs/guvenlik/KAYNAKLAR.md` | ilk kaynakla açılır |
+| Ham çıktı, ekran görüntüsü (rapora girecek kanıt) | `docs/guvenlik/kanit/` | ilk kanıtla açılır |
+| Dil seçeneği (i18n) notları | `docs/dil/` | gerekirse |
+| Çalışma biçimi sözü, geliştirici bilgisi | hafıza (feedback / user) | var |
+
+Oturum başında: `DURUM.md` oku; konu açılırsa yalnızca ilgili dosyayı. Kararlar ve bulgular DURUM.md'ye kopyalanmaz, işaret edilir.

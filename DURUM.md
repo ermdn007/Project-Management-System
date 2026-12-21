@@ -1,5 +1,7 @@
 # DURUM (güncelleme: 21 Aralık 2026)
 
+**Odak değişti (bkz. `docs/KARARLAR.md`):** canlıya çıkış ertelendi; proje iki ders için hazırlanıyor: (1) COEN423 güvenlik, Option 3, bireysel, plan `docs/guvenlik/PLAN.md`; (2) Design Engineering: yalnız İngilizce dil seçeneği eksik.
+
 Yeni oturum yalnızca bu dosya + `CLAUDE.md` ile kaldığı yerden devam edebilmeli. Bir iş bitince / karar alınca burası güncellenir.
 
 ## Nerede kaldık
@@ -29,7 +31,11 @@ Yeni oturum yalnızca bu dosya + `CLAUDE.md` ile kaldığı yerden devam edebilm
 
 ## Sıradaki iş
 
-Karar bekliyor (geliştirici seçer): (a) tarih aralığı kontrolü eklensin mi, (b) test kapsamını kalan modüllere genişletmek, (c) Postgres/Docker kurup 3-4. maddeyi doğrulamak.
+1. **Güvenlik taraması (ilk adım):** kodu okuyup (kimlik doğrulama, yetki / IDOR, dosya yükleme, JWT saklama, XSS, başlıklar / CORS) yerelde ZAP + elle test; bulgular `docs/guvenlik/BULGULAR.md` (ilk bulguyla açılır). Tüm zafiyet maddeleri henüz **tahmin**, doğrulanmadı.
+2. Bulguları risk tablosuna dök, düzelt, önce/sonra ölç; sonra rapor (İngilizce PDF) + sunum. Uygulama zaten iyi korunuyorsa "önce/sonra" için ayrı `security-lab` dalı seçeneği var (geliştiriciye sorulur).
+3. İngilizce dil seçeneği (i18n; kütüphane seçimi öncesi geliştiriciye sorulur).
+
+Bekleyen (ders işi sonrası): tarih aralığı kontrolü (UI'ye bakıp sorulacak), Postgres/Docker, dağıtım.
 
 ## Açık sorular
 
