@@ -1,7 +1,11 @@
 import axios from 'axios'
 
+// Backend address. Vite bakes VITE_* variables into the bundle at build time, so a
+// production build sets VITE_API_URL (see .env.example); local dev falls back to localhost.
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5132'
+
 export const api = axios.create({
-  baseURL: 'http://localhost:5132',
+  baseURL: API_URL,
 })
 
 api.interceptors.request.use((config) => {
