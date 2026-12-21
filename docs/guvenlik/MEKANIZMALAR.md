@@ -18,7 +18,7 @@ Kodu okumak "ne yapıldığını" gösterir; "neden böyle" ve "neyi bozmamak ge
 - **Ek türü** (B-07, B-12): `Common/FileTypePolicy.cs` izin listesi + içerik başlığı denetimi, içerik türünü sunucu belirler; `FileStorageService.SaveAsync` uygular. Arayüzdeki liste (`lib/attachmentFiles.ts`) yalnız erken uyarı içindir, sunucudaki liste esastır. Yeni tür eklerken ikisini de güncelle (+ test). Eski kayıtlar (liste öncesi yüklenenler) olduğu gibi saklı.
 - **API yanıt başlıkları** (B-06): `Common/SecurityHeadersMiddleware.cs` (nosniff, DENY, no-referrer, deny-all CSP, no-store, Permissions-Policy); `Server` başlığı kapalı; HSTS yalnız geliştirme dışı. Arayüzü sunan sunucunun CSP'si ayrı (henüz yok).
 - **Hata yanıtları** (B-11): `Program.cs` `InvalidModelStateResponseFactory` iç tür adlarını sızdırmaz; `UseExceptionHandler` 403/400'ü üretir ve başlıkları yeniden ekleyen ara katmanla birlikte çalışır.
-- **Bağımlılıklar** (B-08): `npm audit` / `dotnet list package --vulnerable`; kalan açık: `xlsx` (npm'de düzeltme yok).
+- **Bağımlılıklar** (B-08): `npm audit` / `dotnet list package --vulnerable`; Excel için `read-excel-file` + `write-excel-file` (`Frontend/src/lib/spreadsheetFiles.ts`); eski `xlsx` kütüphanesi bilerek kaldırıldı, geri eklenmez. İçe aktarma yalnız `.xlsx` ve `.csv` (eski `.xls` reddedilir).
 
 ## Test ve kanıt nerede
 - Birim / servis testleri: `Backend.Tests/` (`AuthServiceTests`, `TokenRevocationTests`, `SecurityHeadersTests`, `FileStorageServiceTests`, `UsersControllerTests`…). Entegrasyon testi altyapısı yok; uç davranışı için izole laboratuvar probları: `kanit/probe*_*.py` (+ önce / sonra çıktıları).

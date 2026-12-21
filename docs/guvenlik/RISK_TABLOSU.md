@@ -20,7 +20,7 @@ Her bulgunun düzeltmeden **önceki** ve **sonraki** (kalan) riski. Bulgu ayrın
 | B-05 | Token URL sorgusunda kabul ediliyor | Güvensiz oturum yönetimi | 3×4 | 12 Yüksek | Düzeltildi | 1×4 | 4 Düşük | Token hâlâ `localStorage`'da: arayüzde XSS çıkarsa okunur (şu an XSS bulunamadı) |
 | B-06 | Güvenlik başlıkları yok | Yanlış yapılandırma | 3×3 | 9 Orta | Düzeltildi (yalnız API) | 2×3 | 6 Orta | React arayüzünde CSP yok (barındırma kararı bekliyor); HSTS labda gözlenemedi |
 | B-07 | Dosya yüklemede tür denetimi yok | Güvensiz dosya yükleme | 3×4 | 12 Yüksek | Düzeltildi | 2×3 | 6 Orta | Yalnız ilk bayt denetimi; zip içi ve derin içerik / virüs taraması yok; eski ekler olduğu gibi |
-| B-08 | Zafiyetli bağımlılıklar | Bilinen zafiyetli bileşen | 3×4 | 12 Yüksek | **Kısmen** | 2×3 | 6 Orta | `xlsx` 0.18.5 (prototype pollution, ReDoS) açık; yalnız kullanıcının kendi tarayıcısında çalışır, gerçek etki **doğrulanmadı** |
+| B-08 | Zafiyetli bağımlılıklar | Bilinen zafiyetli bileşen | 3×4 | 12 Yüksek | Düzeltildi | 1×3 | 3 Düşük | `npm audit` 0 / NuGet temiz; `xlsx` kaldırıldı (yerine `read-excel-file` + `write-excel-file`). Yeni kütüphanelerin ileride açığı çıkabilir (`npm audit` düzenli koşulmalı); eski `.xls` içe aktarılamaz |
 | B-09 | Parola değiştirme akışı yok | Zayıf parola yönetimi | 3×3 | 9 Orta | Düzeltildi | 1×3 | 3 Düşük | — |
 | B-10 | Ziyaretçi herkese açık görevde not yazabiliyor | Bozuk erişim denetimi | 3×2 | 6 Orta | Düzeltildi | 1×2 | 2 Düşük | **Açık karar:** Ziyaretçi rapor oluşturabiliyor (`POST /tasks/{id}/reports`); salt-okur sayılırsa kapatılır |
 | B-11 | 400 yanıtı iç sınıf adı sızdırıyor | Bilgi sızması | 3×1 | 3 Düşük | Düzeltildi | 1×1 | 1 Düşük | — |
@@ -28,7 +28,7 @@ Her bulgunun düzeltmeden **önceki** ve **sonraki** (kalan) riski. Bulgu ayrın
 
 ## Toplam etki (puan toplamı; yalnız göstergedir)
 
-Önce: 25+12+16+12+12+9+12+12+9+6+3+6 = **134**. Sonra: 5+3+8+6+4+6+6+6+3+2+1+2 = **52**. Yaklaşık %61 azalma. Bu, benim puanlarımın toplamıdır; olasılık / etki tahminleri değiştikçe oynar, ölçülmüş bir risk azalması değildir. Ölçülmüş olanlar: önce/sonra probları (`kanit/probe*`) ve B-04 gecikme ölçümü (`BULGULAR.md`).
+Önce: 25+12+16+12+12+9+12+12+9+6+3+6 = **134**. Sonra: 5+3+8+6+4+6+6+3+3+2+1+2 = **49**. Yaklaşık %63 azalma. Bu, benim puanlarımın toplamıdır; olasılık / etki tahminleri değiştikçe oynar, ölçülmüş bir risk azalması değildir. Ölçülmüş olanlar: önce/sonra probları (`kanit/probe*`) ve B-04 gecikme ölçümü (`BULGULAR.md`).
 
 ## Savunmanın tuttuğu yerler (test edildi, bulgu çıkmadı)
 
@@ -42,4 +42,4 @@ Puanlanmaz; raporda "çalışan kontroller" olarak geçer. Kanıt: `BULGULAR.md`
 
 ## Denenmedi (raporda açıkça "sınır" olarak yazılır)
 
-Excel dosyasının kötü amaçlı içeriği (formül / CSV enjeksiyonu), ZAP otomatik taraması, gerçek yük / DoS, arayüzde CSP, HSTS'in gerçek HTTPS'te gözlemi, BCrypt maliyet ayarının incelenmesi.
+Büyük / bozuk / kötü amaçlı Excel dosyasıyla zorlama (yalnız formül gibi görünen bir metin denendi, düz metin geldi), ZAP otomatik taraması, gerçek yük / DoS, arayüzde CSP, HSTS'in gerçek HTTPS'te gözlemi, BCrypt maliyet ayarının incelenmesi.

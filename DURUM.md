@@ -6,7 +6,7 @@ Yeni oturum yalnızca bu dosya + `CLAUDE.md` ile kaldığı yerden devam edebilm
 
 ## Nerede kaldık
 
-- **Kod tarafı bitti:** güvenlik bulguları B-01…B-07 ve B-09…B-12 düzeltildi; **B-08 kısmen** (npm'de 6/7 uyarı ve NuGet kapandı, `xlsx` açık). Backend testleri **247/247**, `npm run build` hatasız. Git temiz, **push edilmedi**; son commit `c5d492f` (+ bu devir notu). Uzak depo: github.com/ermdn007/Project-Management-System.
+- **Kod tarafı bitti:** güvenlik bulguları B-01…B-07 ve B-09…B-12 düzeltildi; B-08 dahil **tüm bulgular kapandı** (`xlsx` kaldırıldı, `npm audit` 0). Backend testleri **247/247**, `npm run build` hatasız. Git temiz, **push edilmedi**; son commit `0765df5` (+ belge güncellemesi). Uzak depo: github.com/ermdn007/Project-Management-System.
 - **Gerçek veritabanı** (`Backend/projetakip.db`): B-04 migration'ı uygulandı (önce özdeş yedek `Backend/backups/B04-migration-oncesi_2026-12-21.db`), uygulama açılışı doğrulandı. Bundan sonraki her migration'dan önce yine yedek al (yedek betiği 30 günden eski yedekleri siler; elle kopyala).
 - **Bulgu kaydı:** `docs/guvenlik/BULGULAR.md` (her bulgu: ne, kanıt, önce/sonra, sınır). Kanıt betikleri ve çıktıları `docs/guvenlik/kanit/` (`probe1…9`, `bench_*`). **Güvenlik mekanizmaları rehberi:** `docs/guvenlik/MEKANIZMALAR.md` (auth, yetki, dosya, token, başlıklara dokunmadan önce oku).
 - Özellik tarafı büyük ölçüde hazır (görevler, özel tablo, günlük iş kaydı, notlar + ekler, etiketler, raporlar, aktivite günlüğü, çöp kutusu, bildirimler, takvim, roller, Excel aktarımı, görev bazlı yetki, tema / ayar / gizlilik sayfaları).
@@ -19,9 +19,8 @@ Sonra: **rapor** (İngilizce PDF; ders gereksinimi `docs/guvenlik/PLAN.md`: kapa
 
 ## Geliştiriciye sorulacak / açık
 
-- **`xlsx` kütüphanesi** (Excel içe / dışa aktarma): npm'de yamalı sürüm yok; SheetJS'in resmi CDN paketine geçilsin mi? (harici adresten paket indirir, onay gerekir; gerçek etki sınırlı olabilir, doğrulanmadı).
 - **Ziyaretçi herkese açık görevde rapor oluşturabilsin mi?** (şimdilik oluşturabiliyor; ders önceliği nedeniyle açık not, `docs/KARARLAR.md`).
-- **ZAP** kurulsun mu? (isteğe bağlı otomatik tarama; Java var, Docker yok; denenmedi.) **Denenmeyen:** Excel dosyasının kötü amaçlı içeriği, yük / DoS.
+- **ZAP** kurulsun mu? (isteğe bağlı otomatik tarama; Java var, Docker yok; denenmedi.) **Denenmeyen:** büyük / bozuk Excel dosyası, yük / DoS.
 - Ek türü izin listesi (png, jpg, gif, webp, mp4, webm, pdf, Office, zip, txt, csv) benim önerimdi; değiştirilebilir (`Backend/Common/FileTypePolicy.cs` + `Frontend/src/lib/attachmentFiles.ts`).
 
 ## Nasıl çalıştırılır / doğrulanır
