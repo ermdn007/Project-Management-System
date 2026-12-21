@@ -205,4 +205,59 @@ public class AuthServiceTests
 
         Assert.NotNull(response);
     }
+
+    // B-09 (docs/guvenlik/BULGULAR.md): kullanıcı parolasını değiştiremiyordu; Admin'in ilettiği
+    // ilk parola kalıcı kalıyordu.
+    [Fact]
+    public async Task ChangePassword_CorrectCurrent_ReplacesPassword()
+    {
+        using var test = new TestDatabase();
+        var auth = new AuthService(test.Db, TestConfig.Jwt());
+        var user = await auth.CreateUserAsync(new CreateUserRequest("u@test.local", "OldPassword123", "A", "B", "555"), Role.CalismaYetkisi);
+
+        var changed = await auth.ChangePasswordAsync(user!.Id, "OldPassword123", "NewPassword456");
+
+        Assert.True(changed);
+        Assert.NotNull(await auth.LoginAsync(new LoginRequest("u@test.local", "NewPassword456")));
+        Assert.Null(await auth.LoginAsync(new LoginRequest("u@test.local", "OldPassword123")));
+    }
+
+    [Fact]
+    public async Task ChangePassword_WrongCurrent_ReturnsFalseAndKeepsPassword()
+    {
+        using var test = new TestDatabase();
+        var auth = new AuthService(test.Db, TestConfig.Jwt());
+        var user = await auth.CreateUserAsync(new CreateUserRequest("u@test.local", "OldPassword123", "A", "B", "555"), Role.CalismaYetkisi);
+
+        var changed = await auth.ChangePasswordAsync(user!.Id, "WrongPassword999", "NewPassword456");
+
+        Assert.False(changed);
+        Assert.NotNull(await auth.LoginAsync(new LoginRequest("u@test.local", "OldPassword123")));
+    }
+
+    [Theory]
+    [InlineData("short")]
+    [InlineData("OldPassword123")]
+    public async Task ChangePassword_WeakOrUnchangedNewPassword_Throws(string newPassword)
+    {
+        using var test = new TestDatabase();
+        var auth = new AuthService(test.Db, TestConfig.Jwt());
+        var user = await auth.CreateUserAsync(new CreateUserRequest("u@test.local", "OldPassword123", "A", "B", "555"), Role.CalismaYetkisi);
+
+        await Assert.ThrowsAsync<ValidationException>(() => auth.ChangePasswordAsync(user!.Id, "OldPassword123", newPassword));
+        Assert.NotNull(await auth.LoginAsync(new LoginRequest("u@test.local", "OldPassword123")));
+    }
+
+    [Fact]
+    public async Task ChangePassword_UnknownOrAnonymizedUser_ReturnsFalse()
+    {
+        using var test = new TestDatabase();
+        var auth = new AuthService(test.Db, TestConfig.Jwt());
+        var user = await auth.CreateUserAsync(new CreateUserRequest("u@test.local", "OldPassword123", "A", "B", "555"), Role.CalismaYetkisi);
+        (await test.Db.Users.FindAsync(user!.Id))!.AnonymizedAt = DateTime.UtcNow;
+        await test.Db.SaveChangesAsync();
+
+        Assert.False(await auth.ChangePasswordAsync(user.Id, "OldPassword123", "NewPassword456"));
+        Assert.False(await auth.ChangePasswordAsync(424242, "OldPassword123", "NewPassword456"));
+    }
 }

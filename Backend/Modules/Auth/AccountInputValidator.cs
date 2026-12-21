@@ -19,15 +19,7 @@ public static class AccountInputValidator
             throw new ValidationException("Geçerli bir e-posta adresi girin.");
         }
 
-        if (string.IsNullOrEmpty(password) || password.Length < MinPasswordLength)
-        {
-            throw new ValidationException($"Parola en az {MinPasswordLength} karakter olmalı.");
-        }
-
-        if (Encoding.UTF8.GetByteCount(password) > MaxPasswordBytes)
-        {
-            throw new ValidationException($"Parola en fazla {MaxPasswordBytes} bayt (yaklaşık {MaxPasswordBytes} karakter) olabilir.");
-        }
+        ValidatePassword(password);
 
         if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName))
         {
@@ -37,6 +29,19 @@ public static class AccountInputValidator
         if (string.IsNullOrWhiteSpace(phone))
         {
             throw new ValidationException("Telefon numarası boş olamaz.");
+        }
+    }
+
+    public static void ValidatePassword(string? password)
+    {
+        if (string.IsNullOrEmpty(password) || password.Length < MinPasswordLength)
+        {
+            throw new ValidationException($"Parola en az {MinPasswordLength} karakter olmalı.");
+        }
+
+        if (Encoding.UTF8.GetByteCount(password) > MaxPasswordBytes)
+        {
+            throw new ValidationException($"Parola en fazla {MaxPasswordBytes} bayt (yaklaşık {MaxPasswordBytes} karakter) olabilir.");
         }
     }
 

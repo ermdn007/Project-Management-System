@@ -8,3 +8,7 @@ export function getMyProfile() {
 export function updateMyProfile(payload: UpdateProfilePayload) {
   return api.put<UserProfile>('/api/users/me', payload)
 }
+
+export function changeMyPassword(currentPassword: string, newPassword: string) {
+  return api.put('/api/users/me/password', { currentPassword, newPassword })
+}

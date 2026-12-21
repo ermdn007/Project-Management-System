@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import * as profileApi from '../features/profile/profileApi'
 import StringListField from '../features/profile/StringListField'
+import ChangePasswordForm from '../features/profile/ChangePasswordForm'
 
 export default function ProfilePage() {
   const [loading, setLoading] = useState(true)
@@ -141,6 +142,8 @@ export default function ProfilePage() {
             </>
           )}
         </div>
+
+        <ChangePasswordForm />
       </div>
     </div>
   )

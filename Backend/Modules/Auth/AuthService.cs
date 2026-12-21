@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Backend.Common;
 using Backend.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -60,6 +61,28 @@ public class AuthService(AppDbContext db, IConfiguration config)
         }
 
         return new AuthResponse(GenerateToken(user), user.Id, user.Email, user.Role);
+    }
+
+    // B-09: kullanıcı kendi parolasını mevcut parolayı doğrulayarak değiştirir. Yanlış mevcut parola,
+    // bilinmeyen ya da anonimleştirilmiş kullanıcı → false; zayıf / eskisiyle aynı yeni parola → ValidationException.
+    public async Task<bool> ChangePasswordAsync(int userId, string? currentPassword, string? newPassword)
+    {
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId);
+        if (user is null || user.AnonymizedAt is not null || string.IsNullOrEmpty(currentPassword)
+            || !BCrypt.Net.BCrypt.Verify(currentPassword, user.PasswordHash))
+        {
+            return false;
+        }
+
+        AccountInputValidator.ValidatePassword(newPassword);
+        if (newPassword == currentPassword)
+        {
+            throw new ValidationException("Yeni parola mevcut parolayla aynı olamaz.");
+        }
+
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+        await db.SaveChangesAsync();
+        return true;
     }
 
     private string GenerateToken(User user)

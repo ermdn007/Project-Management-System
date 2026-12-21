@@ -4,6 +4,7 @@ using Backend.Modules.Auth;
 using Backend.Modules.Notifications;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Modules.Users;
@@ -326,6 +327,22 @@ public class UsersController(
             phoneNumbers.Select(p => p.Number).ToList(),
             contactEmails.Select(e => e.Email).ToList()
         ));
+    }
+
+    // B-09: yanlış mevcut parola 401 değil 400 döner; arayüz 401'i "oturum bitti" sayıp çıkış yaptırabilir.
+    [HttpPut("me/password")]
+    [EnableRateLimiting("login")]
+    public async Task<IActionResult> ChangeMyPassword(ChangePasswordRequest request)
+    {
+        var changed = await authService.ChangePasswordAsync(currentUser.UserId, request.CurrentPassword, request.NewPassword);
+        if (!changed)
+        {
+            return BadRequest(new { message = "Mevcut parola hatalı." });
+        }
+
+        activityLog.Log(currentUser.UserId, "Hesap parolasını değiştirdi.", ActivityCategory.Edit);
+        await db.SaveChangesAsync();
+        return NoContent();
     }
 
     private static UserProfileResponse ToProfileResponse(User user) => new(

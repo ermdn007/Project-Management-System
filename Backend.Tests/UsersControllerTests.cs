@@ -174,4 +174,31 @@ public class UsersControllerTests
 
         Assert.IsType<ConflictObjectResult>(result.Result);
     }
+
+    [Fact]
+    public async Task ChangeMyPassword_WrongCurrent_ReturnsBadRequest()
+    {
+        var (test, controller, currentUser) = Setup();
+        var auth = new AuthService(test.Db, TestConfig.Jwt());
+        var user = await auth.CreateUserAsync(new CreateUserRequest("me@test.local", "OldPassword123", "A", "B", "555"), Role.CalismaYetkisi);
+        currentUser.UserId = user!.Id;
+
+        var result = await controller.ChangeMyPassword(new ChangePasswordRequest("WrongPassword999", "NewPassword456"));
+
+        Assert.IsType<BadRequestObjectResult>(result);
+    }
+
+    [Fact]
+    public async Task ChangeMyPassword_CorrectCurrent_ReturnsNoContent()
+    {
+        var (test, controller, currentUser) = Setup();
+        var auth = new AuthService(test.Db, TestConfig.Jwt());
+        var user = await auth.CreateUserAsync(new CreateUserRequest("me@test.local", "OldPassword123", "A", "B", "555"), Role.CalismaYetkisi);
+        currentUser.UserId = user!.Id;
+
+        var result = await controller.ChangeMyPassword(new ChangePasswordRequest("OldPassword123", "NewPassword456"));
+
+        Assert.IsType<NoContentResult>(result);
+        Assert.Contains(test.Db.ActivityLogs, l => l.UserId == user.Id && l.Message.Contains("parola"));
+    }
 }
