@@ -1,0 +1,31 @@
+# probe6 Ã–NCE (B-10 dÃ¼zeltmesinden Ã¶nce): commit b10d155, izole lab
+uç                      Cali/acik   Cali/ozel   Ziya/acik   Ziya/ozel  
+R GET task              200         404         200         404        
+R GET subtasks          200         404         200         404        
+R GET notes             200         403         200         403        
+R GET note attachment   200         403         200         403        
+R GET table             200         403         200         403        
+R GET worklogs          200         403         200         403        
+W POST note             200         403         200         403        
+W PUT note (not mine)   403         403         403         403        
+W DELETE note           403         403         403         403        
+W POST column           403         403         403         403        
+W PUT cell              403         403         403         403        
+W PUT table name        403         403         403         403        
+W PUT task              403         403         403         403        
+W PUT resolve/me        404         404         404         404        
+W PUT editors (admin)   403         403         403         403        
+W POST report           200         404         200         404        
+D DELETE table          403         403         403         403        
+D DELETE task           403         403         403         403        
+Cali  GET /api/activity-log -> 403
+Ziya  GET /api/activity-log -> 403
+Cali  GET /api/reports -> 200
+Ziya  GET /api/reports -> 200
+Cali  GET /api/trash -> 200
+Ziya  GET /api/trash -> 200
+Cali  GET /api/tags/report -> 200
+Ziya  GET /api/tags/report -> 200
+Cali  GET /api/notifications -> 200
+Ziya  GET /api/notifications -> 200
+activity-log (CalismaYetkisi) kayýt sayýsý: None
