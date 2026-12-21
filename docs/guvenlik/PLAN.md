@@ -1,6 +1,6 @@
 # Güvenlik projesi planı (COEN423, Option 3)
 
-Kaynak: `Information and Network Security Project.pdf` (geliştiricinin Üniversite klasöründe; repoya kopyalanmadı).
+Kaynak (hocanın PDF'i, repoya kopyalanmadı): `C:\Users\erdem\OneDrive\Desktop\University\IV\Security of Computer Systems & Networks\Information and Network Security Project.pdf`
 
 ## Ne isteniyor (Option 3)
 Basit bir web uygulaması geliştir / kullan, zafiyetleri bul, **laboratuvar ortamında** yaygın saldırıları göster (SQLi, XSS, bozuk kimlik doğrulama, zayıf parola saklama, güvensiz oturum). Her biri için: saldırı nasıl çalışır, güvenli gösterim, güvenli kodlama çözümü.

@@ -1,0 +1,27 @@
+# probe1 çıktısı: 21 Aralık 2026, commit 3f50ad9, izole lab örneği (localhost:5199, boş DB)
+A1 first register => (200, 'Admin')
+A1 second register => (200, 'CalismaYetkisi')
+A2 register pw='1' => (200, 'accepted')
+A2 register bad email => (200, 'accepted')
+A2 register empty names => (200, 'accepted')
+A2 60 wrong logins => {401: 60}
+A2 correct login after => 200
+A3 token exp-iat days => no iat
+A3 claims => ['aud', 'email', 'exp', 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role', 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier', 'iss', 'sub']
+A3 b /me before => 200
+A3 anonymize b by admin => 200
+A3 b old token /me after anonymize => 200
+A3 b login after anonymize => 401
+A8 c GET /api/users/permissions => 403
+A8 c PATCH /api/users/3/permissions => 403
+A8 c GET /api/users/1/export => 403
+A8 c POST /api/users/1/anonymize => 403
+statuses => (200, 1)
+admin create private task => (200, {'id': 1, 'title': 'SECRET', 'status': {'id': 1, 'name': 'Yap�lacak', 'order': 1, 'color': None}, 'priority': 'Orta', 'startDate': None, 'endDate': None, 'assignees': [{'id': 1, 'email': 'admin@lab.test', 'firstName': 'Lab', 'lastName': 'User', 'role': 'Admin'}], 'createdAt': '2026-12-21T11:29:30.2825276Z', 'createdByUserId': 1, 'parentTaskId': None, 'isRoutine': False, 'requester': None, 'description': None, 'dutyDescription': None, 'editorGrants': [], 'isResolved': False, 'resultNote': None, 'resolvedAt': None, 'resolvedBy': None, 'reopenedAt': None, 'reopenedBy': None, 'resolutions': [{'userId': 1, 'userName': 'Lab User', 'isResolved': False, 'report': None, 'resolvedAt': None}], 'isPrivate': True})
+A5 c GET private task => 404
+admin note => (200, 1)
+A6 upload .html as text/html => (200, [{'id': 1, 'fileName': 'secret.html', 'contentType': 'text/html', 'sizeBytes': 35, 'createdAt': '2026-12-21T11:29:30.6288107Z', 'uploadedByName': 'Lab User'}])
+A5 c download general-note attachment of private task => (403, b'', None, None)
+A4 token in query accepted (no header) => (200, "attachment; filename=secret.html; filename*=UTF-8''secret.html")
+A5 c download w/ wrong task+note ids, real attachment id => (403, b'')
+A7 response headers => {'Server': 'Kestrel'}

@@ -31,9 +31,13 @@ Yeni oturum yalnızca bu dosya + `CLAUDE.md` ile kaldığı yerden devam edebilm
 
 ## Sıradaki iş
 
-1. **Güvenlik taraması (ilk adım):** kodu okuyup (kimlik doğrulama, yetki / IDOR, dosya yükleme, JWT saklama, XSS, başlıklar / CORS) yerelde ZAP + elle test; bulgular `docs/guvenlik/BULGULAR.md` (ilk bulguyla açılır). Tüm zafiyet maddeleri henüz **tahmin**, doğrulanmadı.
-2. Bulguları risk tablosuna dök, düzelt, önce/sonra ölç; sonra rapor (İngilizce PDF) + sunum. Uygulama zaten iyi korunuyorsa "önce/sonra" için ayrı `security-lab` dalı seçeneği var (geliştiriciye sorulur).
-3. İngilizce dil seçeneği (i18n; kütüphane seçimi öncesi geliştiriciye sorulur).
+**Güvenlik projesi, 2. adım yapıldı (21 Aralık):** izole lab örneğinde doğrulama turu; sonuçlar `docs/guvenlik/BULGULAR.md` (B-01…B-08 doğrulandı, IDOR tahmini çürüdü).
+Lab: `localhost:5199`, boş DB, scratchpad'de (geçici; gerekirse betiği yeniden kur: `dotnet ef database update --connection ...` + `ConnectionStrings__Default`, `Jwt__Key` ortam değişkenleriyle `dotnet run --no-launch-profile`). **Gerçek `projetakip.db` kullanılmaz.** Test yüklemeleri `Backend/Uploads`'a düşer, işten sonra silinir.
+
+Sıradaki:
+1. Kalan denemeler (BULGULAR "Henüz denenmedi"): XSS, Excel içe aktarma, yatay yetki, hata sızması; ZAP kurulumu geliştiriciye sorulacak (Java var, Docker yok).
+2. Risk tablosu (`docs/guvenlik/RISK_TABLOSU.md`, olasılık × etki), düzeltmelerin kapsamı için geliştiriciye sorulacaklar: ana dal mı `security-lab` dalı mı, kayıt akışı (B-01) bilerek mi, parola politikası / hız sınırı eklensin mi.
+3. Düzelt, önce/sonra ölç, test ekle; sonra rapor (İngilizce PDF) + sunum; İngilizce dil seçeneği (kütüphane seçimi öncesi sorulur).
 
 Bekleyen (ders işi sonrası): tarih aralığı kontrolü (UI'ye bakıp sorulacak), Postgres/Docker, dağıtım.
 
