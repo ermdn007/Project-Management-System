@@ -594,14 +594,14 @@ public class CustomTableService(AppDbContext db, ICurrentUserService currentUser
     // matching tag is reused instead of creating a duplicate.
     private async Task<Tag> GetOrCreateTagAsync(string name)
     {
-        var lowerName = name.ToLower();
+        var lowerName = name.ToLowerInvariant();
 
         // Restoring a table can create several cells that reference the same brand-new tag
         // name in one batch, before any of them are saved — check pending adds first so we
         // don't insert duplicate rows that then collide on the unique Name index.
         var pending = db.ChangeTracker.Entries<Tag>()
             .Select(e => e.Entity)
-            .FirstOrDefault(t => t.Name.ToLower() == lowerName);
+            .FirstOrDefault(t => t.Name.ToLowerInvariant() == lowerName);
         if (pending is not null)
         {
             return pending;
