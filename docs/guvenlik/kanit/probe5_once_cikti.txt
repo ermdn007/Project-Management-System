@@ -1,0 +1,37 @@
+# probe5 ÖNCE (B-06 düzeltmesinden önce): commit 8035e07, izole lab
+200 JSON (/api/users/me) -> 200
+    x-content-type-options: (yok)
+    x-frame-options: (yok)
+    referrer-policy: (yok)
+    content-security-policy: (yok)
+    cache-control: (yok)
+    permissions-policy: (yok)
+    strict-transport-security: (yok)
+    server: Kestrel
+401 (tokensiz) -> 401
+    x-content-type-options: (yok)
+    x-frame-options: (yok)
+    referrer-policy: (yok)
+    content-security-policy: (yok)
+    cache-control: (yok)
+    permissions-policy: (yok)
+    strict-transport-security: (yok)
+    server: Kestrel
+404 -> 404
+    x-content-type-options: (yok)
+    x-frame-options: (yok)
+    referrer-policy: (yok)
+    content-security-policy: (yok)
+    cache-control: (yok)
+    permissions-policy: (yok)
+    strict-transport-security: (yok)
+    server: Kestrel
+200 dosya indirme (a.html, text/html) -> 200
+    x-content-type-options: (yok)
+    x-frame-options: (yok)
+    referrer-policy: (yok)
+    content-security-policy: (yok)
+    cache-control: (yok)
+    permissions-policy: (yok)
+    strict-transport-security: (yok)
+    server: Kestrel

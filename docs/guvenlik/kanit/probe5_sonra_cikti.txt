@@ -1,0 +1,55 @@
+# probe5 SONRA (B-06 düzeltmesinden sonra): çalışma ağacı (henüz commitlenmedi), izole lab
+200 JSON (/api/users/me) -> 200
+    x-content-type-options: nosniff
+    x-frame-options: DENY
+    referrer-policy: no-referrer
+    content-security-policy: default-src 'none'; frame-ancestors 'none'
+    cache-control: no-store
+    permissions-policy: camera=(), microphone=(), geolocation=()
+    strict-transport-security: (yok)
+    server: (yok)
+401 (tokensiz) -> 401
+    x-content-type-options: nosniff
+    x-frame-options: DENY
+    referrer-policy: no-referrer
+    content-security-policy: default-src 'none'; frame-ancestors 'none'
+    cache-control: no-store
+    permissions-policy: camera=(), microphone=(), geolocation=()
+    strict-transport-security: (yok)
+    server: (yok)
+404 -> 404
+    x-content-type-options: nosniff
+    x-frame-options: DENY
+    referrer-policy: no-referrer
+    content-security-policy: default-src 'none'; frame-ancestors 'none'
+    cache-control: no-store
+    permissions-policy: camera=(), microphone=(), geolocation=()
+    strict-transport-security: (yok)
+    server: (yok)
+200 dosya indirme (a.html, text/html) -> 200
+    x-content-type-options: nosniff
+    x-frame-options: DENY
+    referrer-policy: no-referrer
+    content-security-policy: default-src 'none'; frame-ancestors 'none'
+    cache-control: no-store
+    permissions-policy: camera=(), microphone=(), geolocation=()
+    strict-transport-security: (yok)
+    server: (yok)
+403 (ForbiddenException -> hata i�leyicisi) -> 403
+    x-content-type-options: nosniff
+    x-frame-options: DENY
+    referrer-policy: no-referrer
+    content-security-policy: default-src 'none'; frame-ancestors 'none'
+    cache-control: no-cache,no-store
+    permissions-policy: camera=(), microphone=(), geolocation=()
+    strict-transport-security: (yok)
+    server: (yok)
+400 (ValidationException -> hata i�leyicisi) -> 400
+    x-content-type-options: nosniff
+    x-frame-options: DENY
+    referrer-policy: no-referrer
+    content-security-policy: default-src 'none'; frame-ancestors 'none'
+    cache-control: no-cache,no-store
+    permissions-policy: camera=(), microphone=(), geolocation=()
+    strict-transport-security: (yok)
+    server: (yok)
