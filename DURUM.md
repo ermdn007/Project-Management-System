@@ -15,7 +15,9 @@ Yeni oturum yalnızca bu dosya + `CLAUDE.md` ile kaldığı yerden devam edebilm
 
 **Risk tablosu yazıldı** (`docs/guvenlik/RISK_TABLOSU.md`); puanlar benim yargım, geliştiriciyle gözden geçirilecek (B-13 / B-14 dahil, toplam 139 → 51).
 
-Sonra: **rapor** (İngilizce PDF; ders gereksinimi `docs/guvenlik/PLAN.md`: kapak, giriş, problem, hedefler, literatür **en az 5 akademik kaynak** (kaynakları geliştirici doğrular, uydurma kaynak yazılmaz), metodoloji, sistem tanımı, tehdit / zafiyet analizi, risk tablosu, uygulama / önce-sonra, sonuçlar, öneriler, sınırlar, kaynakça) → **sunum** (7-10 dk, Week 13/14) → **İngilizce dil seçeneği** (react-i18next önerildi, kütüphane eklemeden önce geliştiriciye sorulur; kapsam: ≈43 dosya, ≥400 Türkçe metin, 15 `tr-TR` tarih yeri, backend hata mesajları; aktivite günlüğü metinleri veritabanında Türkçe saklı, bilinçli sınır).
+**Rapor iskeleti yazıldı:** `docs/guvenlik/rapor/RAPOR.md` (hocanın bölüm sırası; her bölümde hangi belgeden veri çekileceği yorum satırında; [TODO] yerleri boş). Sıradaki: geliştiriciden **kapak bilgileri** (ad, numara, hoca adı, teslim tarihi) ve **akademik kaynaklar** (en az 5, doğrulanır), PDF üretim aracı kararı, sonra bölümleri doldurma. Ayrıntı (eski not):
+
+Rapor (İngilizce PDF; ders gereksinimi `docs/guvenlik/PLAN.md`: kapak, giriş, problem, hedefler, literatür **en az 5 akademik kaynak** (kaynakları geliştirici doğrular, uydurma kaynak yazılmaz), metodoloji, sistem tanımı, tehdit / zafiyet analizi, risk tablosu, uygulama / önce-sonra, sonuçlar, öneriler, sınırlar, kaynakça) → **sunum** (7-10 dk, Week 13/14) → **İngilizce dil seçeneği** (react-i18next önerildi, kütüphane eklemeden önce geliştiriciye sorulur; kapsam: ≈43 dosya, ≥400 Türkçe metin, 15 `tr-TR` tarih yeri, backend hata mesajları; aktivite günlüğü metinleri veritabanında Türkçe saklı, bilinçli sınır).
 
 ## Geliştiriciye sorulacak / açık
 
