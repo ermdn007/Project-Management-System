@@ -1,4 +1,5 @@
 import { useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useTheme } from '../../context/ThemeContext'
 import { paletteSwatch, paletteVivid } from '../../lib/colorAdapt'
 import type { Tag } from '../tags/types'
@@ -29,6 +30,7 @@ function detectMention(text: string, cursor: number) {
 }
 
 export default function CellEditor({ value, tags, allTags, canEdit, onCommitValue, onAddTag, onRemoveTag }: Props) {
+  const { t } = useTranslation()
   const { mode } = useTheme()
   const isDark = mode === 'dark'
   const [draft, setDraft] = useState(value ?? '')
@@ -130,7 +132,7 @@ export default function CellEditor({ value, tags, allTags, canEdit, onCommitValu
               onClick={() => resolveMention(mentionQuery)}
               className="block w-full rounded px-1.5 py-1 text-left text-xs text-[var(--accent-600)] hover:bg-gray-50 dark:hover:bg-gray-700"
             >
-              + "{normalizeTagName(mentionQuery)}" oluştur
+              {t('cellEditor.createTag', { name: normalizeTagName(mentionQuery) })}
             </button>
           )}
         </div>
@@ -150,7 +152,7 @@ export default function CellEditor({ value, tags, allTags, canEdit, onCommitValu
                   type="button"
                   onClick={() => onRemoveTag(tag.id)}
                   className="leading-none hover:text-red-700"
-                  title="Etiketi kaldır"
+                  title={t('cellEditor.removeTag')}
                 >
                   ×
                 </button>

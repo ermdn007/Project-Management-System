@@ -2,6 +2,8 @@
 // Kütüphaneler (read-excel-file, write-excel-file) yalnız gerektiğinde, dinamik olarak yüklenir.
 // Not: eski ikili .xls biçimi desteklenmez (bkz. docs/guvenlik/BULGULAR.md, B-08).
 
+import i18n from '../i18n'
+
 export type SpreadsheetRows = (string | number | boolean | Date | null)[][]
 
 export const IMPORT_ACCEPT = '.xlsx,.csv'
@@ -18,14 +20,14 @@ export class UnsupportedSpreadsheetError extends Error {}
 export function ensureWithinImportLimits(rows: SpreadsheetRows): void {
   const columnCount = rows.reduce((max, row) => Math.max(max, row.length), 0)
   if (columnCount > MAX_IMPORT_COLUMNS) {
-    throw new UnsupportedSpreadsheetError(`Dosyada en fazla ${MAX_IMPORT_COLUMNS} kolon olabilir.`)
+    throw new UnsupportedSpreadsheetError(i18n.t('spreadsheetFiles.tooManyColumns', { max: MAX_IMPORT_COLUMNS }))
   }
   if (rows.length - 1 > MAX_IMPORT_ROWS) {
-    throw new UnsupportedSpreadsheetError(`Dosyada en fazla ${MAX_IMPORT_ROWS} satır olabilir.`)
+    throw new UnsupportedSpreadsheetError(i18n.t('spreadsheetFiles.tooManyRows', { max: MAX_IMPORT_ROWS }))
   }
   const tooLong = rows.some((row) => row.some((value) => (cellToText(value) ?? '').length > MAX_IMPORT_TEXT_LENGTH))
   if (tooLong) {
-    throw new UnsupportedSpreadsheetError(`Hücreler en fazla ${MAX_IMPORT_TEXT_LENGTH} karakter olabilir.`)
+    throw new UnsupportedSpreadsheetError(i18n.t('spreadsheetFiles.textTooLong', { max: MAX_IMPORT_TEXT_LENGTH }))
   }
 }
 
@@ -39,7 +41,9 @@ export async function readSpreadsheetRows(file: File): Promise<SpreadsheetRows> 
   const extension = extensionOf(file.name)
 
   if (file.size > MAX_IMPORT_FILE_BYTES) {
-    throw new UnsupportedSpreadsheetError(`Dosya en fazla ${MAX_IMPORT_FILE_BYTES / 1024 / 1024} MB olabilir.`)
+    throw new UnsupportedSpreadsheetError(
+      i18n.t('spreadsheetFiles.fileTooLarge', { max: MAX_IMPORT_FILE_BYTES / 1024 / 1024 }),
+    )
   }
 
   if (extension === '.csv') {
@@ -57,8 +61,8 @@ export async function readSpreadsheetRows(file: File): Promise<SpreadsheetRows> 
 
   throw new UnsupportedSpreadsheetError(
     extension === '.xls'
-      ? 'Eski .xls biçimi desteklenmiyor. Dosyayı Excel\'de ".xlsx" olarak kaydedip tekrar dene.'
-      : 'Yalnızca .xlsx ve .csv dosyaları içe aktarılabilir.',
+      ? i18n.t('spreadsheetFiles.oldXlsFormat')
+      : i18n.t('spreadsheetFiles.unsupportedFormat'),
   )
 }
 

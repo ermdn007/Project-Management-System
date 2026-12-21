@@ -1,0 +1,10 @@
+{
+  "spreadsheetFiles": {
+    "tooManyColumns": "Dosyada en fazla {{max}} kolon olabilir.",
+    "tooManyRows": "Dosyada en fazla {{max}} satır olabilir.",
+    "textTooLong": "Hücreler en fazla {{max}} karakter olabilir.",
+    "fileTooLarge": "Dosya en fazla {{max}} MB olabilir.",
+    "oldXlsFormat": "Eski .xls biçimi desteklenmiyor. Dosyayı Excel'de \".xlsx\" olarak kaydedip tekrar dene.",
+    "unsupportedFormat": "Yalnızca .xlsx ve .csv dosyaları içe aktarılabilir."
+  }
+}

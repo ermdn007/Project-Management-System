@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { COLOR_PALETTE, QUICK_COLORS } from './types'
 
 interface Props {
@@ -19,6 +20,7 @@ function Swatch({ hex, name, selected, onClick }: { hex: string; name: string; s
 }
 
 export default function ColorPicker({ currentColor, onSelect }: Props) {
+  const { t } = useTranslation()
   const [showAll, setShowAll] = useState(false)
 
   return (
@@ -28,7 +30,7 @@ export default function ColorPicker({ currentColor, onSelect }: Props) {
           <Swatch
             key={color.hex}
             hex={color.hex}
-            name={color.name}
+            name={t(color.labelKey)}
             selected={currentColor === color.hex}
             onClick={() => onSelect(color.hex)}
           />
@@ -38,7 +40,7 @@ export default function ColorPicker({ currentColor, onSelect }: Props) {
           onClick={() => setShowAll((prev) => !prev)}
           className="text-xs text-gray-500 hover:underline dark:text-gray-400"
         >
-          {showAll ? 'Gizle' : 'Diğer renkler'}
+          {showAll ? t('colorPicker.hide') : t('colorPicker.moreColors')}
         </button>
       </div>
 
@@ -48,7 +50,7 @@ export default function ColorPicker({ currentColor, onSelect }: Props) {
             <Swatch
               key={color.hex}
               hex={color.hex}
-              name={color.name}
+              name={t(color.labelKey)}
               selected={currentColor === color.hex}
               onClick={() => onSelect(color.hex)}
             />
@@ -61,7 +63,7 @@ export default function ColorPicker({ currentColor, onSelect }: Props) {
         onClick={() => onSelect(null)}
         className="text-xs text-red-600 hover:underline dark:text-red-400"
       >
-        Rengi Kaldır
+        {t('colorPicker.removeColor')}
       </button>
     </div>
   )

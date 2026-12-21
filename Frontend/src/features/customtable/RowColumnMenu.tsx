@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useTranslation } from 'react-i18next'
 import ColorPicker from './ColorPicker'
 
 interface Props {
@@ -23,6 +24,7 @@ export default function RowColumnMenu({
   onDelete,
   onCreateSubTable,
 }: Props) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [showColorPicker, setShowColorPicker] = useState(false)
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null)
@@ -110,7 +112,7 @@ export default function RowColumnMenu({
         type="button"
         onClick={handleToggle}
         className="rounded px-1 leading-none text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-300"
-        title="Seçenekler"
+        title={t('customTableMenu.options')}
       >
         ⋮
       </button>
@@ -130,7 +132,7 @@ export default function RowColumnMenu({
               }}
               className="block w-full px-3 py-1.5 text-left text-xs text-gray-900 hover:bg-gray-50 dark:text-gray-100 dark:hover:bg-gray-700"
             >
-              Kopyala
+              {t('customTableMenu.copy')}
             </button>
             <button
               type="button"
@@ -141,14 +143,14 @@ export default function RowColumnMenu({
               }}
               className="block w-full px-3 py-1.5 text-left text-xs text-gray-900 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:bg-transparent dark:text-gray-100 dark:hover:bg-gray-700 dark:disabled:text-gray-600"
             >
-              Yapıştır
+              {t('customTableMenu.paste')}
             </button>
             <button
               type="button"
               onClick={() => setShowColorPicker((prev) => !prev)}
               className="block w-full px-3 py-1.5 text-left text-xs text-gray-900 hover:bg-gray-50 dark:text-gray-100 dark:hover:bg-gray-700"
             >
-              Renklendir
+              {t('customTableMenu.color')}
             </button>
             {showColorPicker && (
               <ColorPicker
@@ -168,7 +170,7 @@ export default function RowColumnMenu({
                 }}
                 className="block w-full border-t border-gray-100 px-3 py-1.5 text-left text-xs text-gray-900 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-gray-700"
               >
-                Alt Tablo Oluştur
+                {t('customTableMenu.createSubTable')}
               </button>
             )}
             <div className="border-t border-gray-100 dark:border-gray-700">
@@ -180,7 +182,7 @@ export default function RowColumnMenu({
                 }}
                 className="block w-full px-3 py-1.5 text-left text-xs text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
               >
-                Sil
+                {t('common.delete')}
               </button>
             </div>
           </div>,

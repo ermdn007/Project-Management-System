@@ -1,0 +1,10 @@
+{
+  "spreadsheetFiles": {
+    "tooManyColumns": "A file can have at most {{max}} columns.",
+    "tooManyRows": "A file can have at most {{max}} rows.",
+    "textTooLong": "Cells can be at most {{max}} characters long.",
+    "fileTooLarge": "The file can be at most {{max}} MB.",
+    "oldXlsFormat": "The old .xls format is not supported. Save the file as \".xlsx\" in Excel and try again.",
+    "unsupportedFormat": "Only .xlsx and .csv files can be imported."
+  }
+}

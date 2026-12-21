@@ -1,0 +1,27 @@
+{
+  "customTable": {
+    "loading": "Tablo yükleniyor...",
+    "customTableName": "Özel Tablo",
+    "subTable": "Alt Tablo",
+    "emptyColumns": "Önce bir kolon ekle.",
+    "columnNamePlaceholder": "Kolon adı",
+    "newColumnNamePlaceholder": "Yeni kolon adı",
+    "addRow": "+ Satır Ekle",
+    "addColumn": "+ Kolon",
+    "dragToReorder": "Sürükleyerek sırala",
+    "renameColumnDenied": "Sütun adını değiştirme yetkin yok.",
+    "import": "İçe Aktar",
+    "importing": "Aktarılıyor...",
+    "export": "Dışa Aktar",
+    "importFailed": "Dosya okunamadı. Geçerli bir .xlsx veya .csv dosyası seçtiğinden emin ol.",
+    "importTitle": "Excel dosyasını içe aktar",
+    "importMessage": "\"{{fileName}}\" dosyasındaki veriler bu tablonun yerine geçecek. Mevcut kolon ve satırlar değiştirilecek (Geri Al ile eski haline dönebilirsin). Devam edilsin mi?",
+    "deleteTable": "Tabloyu Sil",
+    "deleteTableTitle": "Tabloyu sil",
+    "deleteTableMessage": "Tablo geri dönüşüm kutusuna taşınacak, 30 gün içinde geri alabilirsin.",
+    "deleteSubTable": "Alt Tabloyu Sil",
+    "deleteSubTableTitle": "Alt tabloyu sil",
+    "deleteSubTableMessage": "Alt tablo geri dönüşüm kutusuna taşınacak, 30 gün içinde geri alabilirsin.",
+    "undo": "Geri Al"
+  }
+}

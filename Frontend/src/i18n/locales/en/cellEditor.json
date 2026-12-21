@@ -1,0 +1,6 @@
+{
+  "cellEditor": {
+    "createTag": "+ Create \"{{name}}\"",
+    "removeTag": "Remove tag"
+  }
+}

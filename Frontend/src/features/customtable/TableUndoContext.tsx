@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import * as customTableApi from './customTableApi'
 import type { CustomTable } from './types'
 
@@ -103,6 +104,7 @@ export function useTableUndo() {
 }
 
 export function UndoButton() {
+  const { t } = useTranslation()
   const { historyLength, undo } = useTableUndo()
   return (
     <button
@@ -111,7 +113,7 @@ export function UndoButton() {
       disabled={historyLength === 0}
       className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
     >
-      ↺ Geri Al
+      ↺ {t('customTable.undo')}
     </button>
   )
 }

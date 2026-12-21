@@ -1,0 +1,6 @@
+{
+  "cellEditor": {
+    "createTag": "+ \"{{name}}\" oluştur",
+    "removeTag": "Etiketi kaldır"
+  }
+}

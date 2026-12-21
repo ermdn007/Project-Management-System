@@ -1,0 +1,9 @@
+{
+  "customTableMenu": {
+    "options": "Seçenekler",
+    "copy": "Kopyala",
+    "paste": "Yapıştır",
+    "color": "Renklendir",
+    "createSubTable": "Alt Tablo Oluştur"
+  }
+}

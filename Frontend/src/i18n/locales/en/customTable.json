@@ -1,0 +1,27 @@
+{
+  "customTable": {
+    "loading": "Loading table...",
+    "customTableName": "Custom table",
+    "subTable": "Sub-table",
+    "emptyColumns": "Add a column first.",
+    "columnNamePlaceholder": "Column name",
+    "newColumnNamePlaceholder": "New column name",
+    "addRow": "+ Add row",
+    "addColumn": "+ Column",
+    "dragToReorder": "Drag to reorder",
+    "renameColumnDenied": "You don't have permission to rename columns.",
+    "import": "Import",
+    "importing": "Importing...",
+    "export": "Export",
+    "importFailed": "The file could not be read. Make sure you selected a valid .xlsx or .csv file.",
+    "importTitle": "Import Excel file",
+    "importMessage": "\"{{fileName}}\" will replace this table's contents. Current columns and rows will be replaced (you can undo it). Continue?",
+    "deleteTable": "Delete table",
+    "deleteTableTitle": "Delete table",
+    "deleteTableMessage": "The table will be moved to the recycle bin; you can restore it within 30 days.",
+    "deleteSubTable": "Delete sub-table",
+    "deleteSubTableTitle": "Delete sub-table",
+    "deleteSubTableMessage": "The sub-table will be moved to the recycle bin; you can restore it within 30 days.",
+    "undo": "Undo"
+  }
+}

@@ -17,8 +17,9 @@ function loadLocale(files: Record<string, { default: Record<string, unknown> }>)
 const en = loadLocale(import.meta.glob('./locales/en/*.json', { eager: true }))
 const tr = loadLocale(import.meta.glob('./locales/tr/*.json', { eager: true }))
 
+// localStorage and document do not exist outside the browser (e.g. in the Node test runner).
 function loadLanguage(): Language {
-  const stored = localStorage.getItem(STORAGE_KEY)
+  const stored = typeof localStorage === 'undefined' ? null : localStorage.getItem(STORAGE_KEY)
   return stored === 'tr' ? 'tr' : 'en' // English is the default and the fallback
 }
 
@@ -29,11 +30,11 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false }, // React already escapes output
 })
 
-document.documentElement.lang = i18n.language
+if (typeof document !== 'undefined') document.documentElement.lang = i18n.language
 
 export function setLanguage(next: Language) {
-  localStorage.setItem(STORAGE_KEY, next)
-  document.documentElement.lang = next
+  if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY, next)
+  if (typeof document !== 'undefined') document.documentElement.lang = next
   void i18n.changeLanguage(next)
 }
 

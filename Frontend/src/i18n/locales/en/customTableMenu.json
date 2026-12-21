@@ -1,0 +1,9 @@
+{
+  "customTableMenu": {
+    "options": "Options",
+    "copy": "Copy",
+    "paste": "Paste",
+    "color": "Color",
+    "createSubTable": "Create sub-table"
+  }
+}

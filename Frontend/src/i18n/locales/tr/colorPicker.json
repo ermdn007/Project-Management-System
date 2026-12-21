@@ -1,0 +1,29 @@
+{
+  "colorPicker": {
+    "hide": "Gizle",
+    "moreColors": "Diğer renkler",
+    "removeColor": "Rengi Kaldır",
+    "colors": {
+      "red": "Kırmızı",
+      "orange": "Turuncu",
+      "amber": "Kehribar",
+      "yellow": "Sarı",
+      "lime": "Limon",
+      "green": "Yeşil",
+      "emerald": "Zümrüt",
+      "teal": "Deniz Yeşili",
+      "cyan": "Camgöbeği",
+      "sky": "Gökyüzü",
+      "blue": "Mavi",
+      "indigo": "Çivit",
+      "violet": "Menekşe",
+      "purple": "Mor",
+      "fuchsia": "Fuşya",
+      "pink": "Pembe",
+      "rose": "Gül",
+      "gray": "Gri",
+      "slate": "Arduvaz",
+      "stone": "Taş"
+    }
+  }
+}

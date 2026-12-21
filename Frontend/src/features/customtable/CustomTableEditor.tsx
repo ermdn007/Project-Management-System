@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { useTheme } from '../../context/ThemeContext'
 import {
@@ -51,6 +52,7 @@ export default function CustomTableEditor({
   onDeleted,
   parentIsEditing,
 }: Props) {
+  const { t } = useTranslation()
   const isSubTable = rowId !== undefined
   const undoKey = isSubTable ? `row:${rowId}` : `task:${taskId}`
   const { mode } = useTheme()
@@ -198,7 +200,7 @@ export default function CustomTableEditor({
       setImportError(
         error instanceof UnsupportedSpreadsheetError
           ? error.message
-          : 'Dosya okunamadı. Geçerli bir .xlsx veya .csv dosyası seçtiğinden emin ol.',
+          : t('customTable.importFailed'),
       )
     } finally {
       setImporting(false)
@@ -446,12 +448,12 @@ export default function CustomTableEditor({
   }
 
   if (loading || !table) {
-    return <p className="text-sm text-gray-500 dark:text-gray-400">Tablo yükleniyor...</p>
+    return <p className="text-sm text-gray-500 dark:text-gray-400">{t('customTable.loading')}</p>
   }
 
   const hasColumns = table.columns.length > 0
   const canInteract = canEdit && isEditing
-  const defaultTableLabel = isSubTable ? 'Alt Tablo' : 'Özel Tablo'
+  const defaultTableLabel = isSubTable ? t('customTable.subTable') : t('customTable.customTableName')
 
   return (
     <div
@@ -461,9 +463,9 @@ export default function CustomTableEditor({
     >
       {confirmDeleteTable && (
         <ConfirmDialog
-          title="Tabloyu sil"
-          message="Tablo geri dönüşüm kutusuna taşınacak, 30 gün içinde geri alabilirsin."
-          confirmLabel="Sil"
+          title={t('customTable.deleteTableTitle')}
+          message={t('customTable.deleteTableMessage')}
+          confirmLabel={t('common.delete')}
           onCancel={() => setConfirmDeleteTable(false)}
           onConfirm={() => {
             setConfirmDeleteTable(false)
@@ -473,9 +475,9 @@ export default function CustomTableEditor({
       )}
       {confirmDeleteSubTable && (
         <ConfirmDialog
-          title="Alt tabloyu sil"
-          message="Alt tablo geri dönüşüm kutusuna taşınacak, 30 gün içinde geri alabilirsin."
-          confirmLabel="Sil"
+          title={t('customTable.deleteSubTableTitle')}
+          message={t('customTable.deleteSubTableMessage')}
+          confirmLabel={t('common.delete')}
           onCancel={() => setConfirmDeleteSubTable(false)}
           onConfirm={() => {
             setConfirmDeleteSubTable(false)
@@ -485,9 +487,9 @@ export default function CustomTableEditor({
       )}
       {pendingImportFile && (
         <ConfirmDialog
-          title="Excel dosyasını içe aktar"
-          message={`"${pendingImportFile.name}" dosyasındaki veriler bu tablonun yerine geçecek. Mevcut kolon ve satırlar değiştirilecek (Geri Al ile eski haline dönebilirsin). Devam edilsin mi?`}
-          confirmLabel={importing ? 'Aktarılıyor...' : 'İçe Aktar'}
+          title={t('customTable.importTitle')}
+          message={t('customTable.importMessage', { fileName: pendingImportFile.name })}
+          confirmLabel={importing ? t('customTable.importing') : t('customTable.import')}
           onCancel={() => setPendingImportFile(null)}
           onConfirm={handleImportExcel}
         />
@@ -516,7 +518,7 @@ export default function CustomTableEditor({
               onClick={() => setConfirmDeleteSubTable(true)}
               className="text-xs text-red-600 hover:underline dark:text-red-400"
             >
-              Alt Tabloyu Sil
+              {t('customTable.deleteSubTable')}
             </button>
           )}
           {!isSubTable && canInteract && (
@@ -538,7 +540,7 @@ export default function CustomTableEditor({
                 onClick={() => importFileInputRef.current?.click()}
                 className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
               >
-                İçe Aktar
+                {t('customTable.import')}
               </button>
             </>
           )}
@@ -548,7 +550,7 @@ export default function CustomTableEditor({
               onClick={handleExportExcel}
               className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
             >
-              Dışa Aktar
+              {t('customTable.export')}
             </button>
           )}
           {!isSubTable && canInteract && hasColumns && (
@@ -557,7 +559,7 @@ export default function CustomTableEditor({
               onClick={() => setConfirmDeleteTable(true)}
               className="text-xs text-red-600 hover:underline dark:text-red-400"
             >
-              Tabloyu Sil
+              {t('customTable.deleteTable')}
             </button>
           )}
           {!isSubTable && canEdit && (
@@ -566,7 +568,7 @@ export default function CustomTableEditor({
               onClick={() => setLocalIsEditing((prev) => !prev)}
               className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
             >
-              {isEditing ? 'Kapat' : 'Düzenle'}
+              {isEditing ? t('common.close') : t('common.edit')}
             </button>
           )}
         </div>
@@ -578,7 +580,7 @@ export default function CustomTableEditor({
       )}
 
       {!hasColumns ? (
-        <p className="text-sm text-gray-500 dark:text-gray-400">Önce bir kolon ekle.</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">{t('customTable.emptyColumns')}</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[500px] border-collapse text-sm">
@@ -601,7 +603,7 @@ export default function CustomTableEditor({
                             draggedColumnId.current = column.id
                           }}
                           className="shrink-0 cursor-move select-none text-gray-400 dark:text-gray-600"
-                          title="Sürükleyerek sırala"
+                          title={t('customTable.dragToReorder')}
                         >
                           ⠿
                         </span>
@@ -609,9 +611,9 @@ export default function CustomTableEditor({
                       <input
                         key={column.name}
                         defaultValue={column.name}
-                        placeholder="Kolon adı"
+                        placeholder={t('customTable.columnNamePlaceholder')}
                         readOnly={!canInteract || !canRenameColumns}
-                        title={!canRenameColumns ? 'Sütun adını değiştirme yetkin yok.' : undefined}
+                        title={!canRenameColumns ? t('customTable.renameColumnDenied') : undefined}
                         onBlur={(e) => {
                           if (!canInteract || !canRenameColumns) return
                           const value = e.target.value.trim()
@@ -655,7 +657,7 @@ export default function CustomTableEditor({
                             draggedRowId.current = row.id
                           }}
                           className="cursor-move select-none text-gray-400"
-                          title="Sürükleyerek sırala"
+                          title={t('customTable.dragToReorder')}
                         >
                           ⠿
                         </span>
@@ -723,7 +725,7 @@ export default function CustomTableEditor({
                           className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
                         >
                           <span>{expandedSubTables.has(row.id) ? '▾' : '▸'}</span>
-                          <span>↳ Alt Tablo</span>
+                          <span>↳ {t('customTable.subTable')}</span>
                         </button>
                         {expandedSubTables.has(row.id) && (
                           <div className="mt-2 pl-6">
@@ -756,21 +758,21 @@ export default function CustomTableEditor({
             disabled={table.columns.length === 0}
             className="rounded-md border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
           >
-            + Satır Ekle
+            {t('customTable.addRow')}
           </button>
 
           <form onSubmit={handleAddColumn} className="flex items-center gap-2">
             <input
               value={newColumnName}
               onChange={(e) => setNewColumnName(e.target.value)}
-              placeholder="Yeni kolon adı"
+              placeholder={t('customTable.newColumnNamePlaceholder')}
               className="rounded-md border border-gray-300 px-2 py-1 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
             />
             <button
               type="submit"
               className="rounded-md bg-[var(--accent-600)] px-3 py-1 text-xs font-medium text-white hover:bg-[var(--accent-700)]"
             >
-              + Kolon
+              {t('customTable.addColumn')}
             </button>
           </form>
         </div>
