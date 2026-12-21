@@ -14,9 +14,9 @@ PDF üretimi: henüz seçilmedi (Markdown -> PDF aracı geliştiriciyle konuşul
 - **Course code:** COEN423
 - **Course title:** Security of Computer Systems & Networks
 - **Project title:** [TODO: final title]
-- **Student name / ID:** [TODO: geliştiriciden]
-- **Lecturer:** [TODO: geliştiriciden]
-- **Submission date:** [TODO: Week 13 teslim tarihi]
+- **Student name / ID:** Erdem Duman / 22101830
+- **Lecturer:** Ahmed Hussain
+- **Submission date:** [TODO: teslimden bir hafta önce girilecek]
 - **Selected option:** Option 3 – Web Application Security Analysis
 
 ## Table of contents
